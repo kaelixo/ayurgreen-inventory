@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Ayurgreen Spices & Herbals - Inventory System") }}</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ayurgreen Inventory — Developer Designs</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ayur: {
+              sidebar: '#13382c',
+              sidebarHover: '#1a4939',
+              sidebarActive: '#1d5341',
+              darkCard: '#0d271f',
+              brandGreen: '#1b4d3e',
+              accentGreen: '#22c55e',
+              lightBg: '#f8faf9',
+              border: '#e2e8f0',
+              pillActive: '#184737',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="w-64 bg-[#13382c] text-slate-200 flex flex-col justify-between py-5 px-3 select-none shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+    <div>
+      <!-- Brand Logo & Header -->
+      <a href="/" class="block px-3 mb-6 group">
+        <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
+          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+        </div>
+
+        <!-- Role Badge & Dashboard Return Link -->
+        <div class="mt-4 space-y-2">
+          <div class="px-3 py-1.5 rounded-md bg-[#0d271f] border border-emerald-900/50 flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-emerald-400">Management</span>
+            <span class="text-[10px] text-slate-400">Manager · Inventory</span>
+          </div>
+          <a href="/dashboard" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-300 hover:text-white hover:bg-[#1a4939] text-xs font-semibold transition border border-emerald-800/40 bg-[#0d271f]/60 group">
+            <i class="fa-solid fa-arrow-left text-[10px] group-hover:-translate-x-0.5 transition-transform"></i>
+            <span>Main Dashboard</span>
+          </a>
+        </div>
+      </a>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1 text-sm font-medium">
+        <a href="/overview" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'overview' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-table-cells-large w-4 text-center {{ 'text-emerald-400' if active_tab == 'overview' else 'text-slate-400' }}"></i>
+          <span>Overview</span>
+        </a>
+
+        <a href="/products" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'products' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-boxes-stacked w-4 text-center {{ 'text-emerald-400' if active_tab == 'products' else 'text-slate-400' }}"></i>
+          <span>Products</span>
+        </a>
+
+        <a href="/suppliers" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'suppliers' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-truck-field w-4 text-center {{ 'text-emerald-400' if active_tab == 'suppliers' else 'text-slate-400' }}"></i>
+          <span>Suppliers</span>
+        </a>
+
+        <a href="/purchase-orders" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'purchase-orders' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-file-invoice w-4 text-center {{ 'text-emerald-400' if active_tab == 'purchase-orders' else 'text-slate-400' }}"></i>
+          <span>Purchase orders</span>
+        </a>
+
+        <a href="/stock-in" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-in' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-arrow-down w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-in' else 'text-slate-400' }}"></i>
+          <span>Stock in</span>
+        </a>
+
+        <div class="pt-2 pb-1 px-3">
+          <div class="h-px bg-emerald-950/80"></div>
+        </div>
+
+        <a href="/stock-out" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-out' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-arrow-up-from-bracket w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-out' else 'text-slate-400' }}"></i>
+          <span>Stock out</span>
+        </a>
+
+        <a href="/barcode-labels" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'barcode-labels' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-barcode w-4 text-center {{ 'text-emerald-400' if active_tab == 'barcode-labels' else 'text-slate-400' }}"></i>
+          <span>Barcode labels</span>
+        </a>
+
+        <a href="/batches-expiry" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'batches-expiry' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-regular fa-calendar-xmark w-4 text-center {{ 'text-emerald-400' if active_tab == 'batches-expiry' else 'text-slate-400' }}"></i>
+          <span>Batches & expiry</span>
+        </a>
+
+        <a href="/returns-damage" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'returns-damage' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-triangle-exclamation w-4 text-center {{ 'text-emerald-400' if active_tab == 'returns-damage' else 'text-slate-400' }}"></i>
+          <span>Returns & damage</span>
+        </a>
+
+        <a href="/stock-audit" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-audit' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-clipboard-check w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-audit' else 'text-slate-400' }}"></i>
+          <span>Stock audit</span>
+        </a>
+
+        <a href="/stock-ledger" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-ledger' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-book w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-ledger' else 'text-slate-400' }}"></i>
+          <span>Stock ledger</span>
+        </a>
+
+        <a href="/reports" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'reports' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-regular fa-file-lines w-4 text-center {{ 'text-emerald-400' if active_tab == 'reports' else 'text-slate-400' }}"></i>
+          <span>Reports</span>
+        </a>
+
+        <a href="/data-cleanup" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'data-cleanup' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-broom w-4 text-center {{ 'text-emerald-400' if active_tab == 'data-cleanup' else 'text-slate-400' }}"></i>
+          <span>Data cleanup</span>
+        </a>
+
+        <a href="/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'settings' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-gear w-4 text-center {{ 'text-emerald-400' if active_tab == 'settings' else 'text-slate-400' }}"></i>
+          <span>Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Card -->
+    <div class="px-2 pt-4">
+      <div class="bg-[#0d271f] p-3.5 rounded-xl border border-emerald-950/60 shadow-inner">
+        <p class="text-xs font-semibold text-white mb-1">One product. Clear stock.</p>
+        <p class="text-[11px] text-slate-300 leading-relaxed mb-3">
+          Resolve duplicates and barcode conflicts before posting opening stock.
+        </p>
+        <p class="text-[9px] font-mono tracking-widest text-emerald-500 font-bold uppercase">Ayurgreen One Core</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Main Area -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+    <!-- Top Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-3 text-sm">
+        <span class="font-bold text-slate-900 tracking-wider">AYURGREEN</span>
+        <span class="text-slate-400">·</span>
+        <span id="breadcrumb-section" class="text-slate-700 font-semibold capitalize">{{ active_tab | replace('-', ' ') }}</span>
+      </div>
+      
+      <div class="flex items-center gap-4 text-sm">
+        <span class="text-slate-500 font-medium text-xs">24 Oct 2026 · Manager</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected
+        </span>
+        <a href="/docs" target="_blank" title="API Documentation (Swagger UI)" class="text-slate-500 hover:text-emerald-700 transition flex items-center gap-1.5">
+          <i class="fa-solid fa-book-bookmark text-xs"></i>
+          <span class="text-xs font-medium">API Docs</span>
+        </a>
+        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300 shadow-xs">
+          M
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Slot -->
+    <main class="flex-1 overflow-y-auto p-8">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Common Scripts -->
+  <script>
+    // Toast Notification System
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-[#13382c] text-white border-emerald-600/60 shadow-emerald-950/20',
+        warning: 'bg-amber-900 text-white border-amber-600/60 shadow-amber-950/20',
+        error: 'bg-rose-900 text-white border-rose-600/60 shadow-rose-950/20',
+        info: 'bg-slate-900 text-white border-slate-700 shadow-slate-950/20'
+      };
+      const icons = {
+        success: 'fa-circle-check text-emerald-400',
+        warning: 'fa-triangle-exclamation text-amber-400',
+        error: 'fa-circle-xmark text-rose-400',
+        info: 'fa-circle-info text-sky-400'
+      };
+
+      toast.className = `pointer-events-auto flex items-start gap-3 p-3.5 rounded-xl text-xs font-medium border shadow-2xl transition-all duration-300 transform translate-y-3 opacity-0 ${styles[type] || styles.success}`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icons[type] || icons.success} text-sm mt-0.5 shrink-0"></i>
+        <div class="flex-1 leading-snug">${message}</div>
+        <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white transition ml-1 shrink-0">
+          <i class="fa-solid fa-xmark text-xs"></i>
+        </button>
+      `;
+
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-3', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-x-6');
+        setTimeout(() => toast.remove(), 350);
+      }, 4000);
+    }
+
+    // Override browser native alert
+    window.alert = function(msg) {
+      const lower = (msg || '').toLowerCase();
+      let type = 'success';
+      if (lower.includes('error') || lower.includes('fail') || lower.includes('blocked') || lower.includes('cannot')) {
+        type = 'error';
+      } else if (lower.includes('warning') || lower.includes('required') || lower.includes('fill') || lower.includes('please')) {
+        type = 'warning';
+      } else if (lower.includes('info') || lower.includes('notice')) {
+        type = 'info';
+      }
+      showToast(msg, type);
+    };
+  </script>
+
+  <!-- Page-specific Scripts -->
+  {% block scripts %}{% endblock %}
+
+</body>
+</html>

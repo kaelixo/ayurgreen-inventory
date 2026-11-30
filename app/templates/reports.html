@@ -1,0 +1,338 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-reports" class="space-y-6 w-full">
+
+  <!-- Top Title & Controls -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight">Inventory & Purchase Reports</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Reconcile quantities and follow stock flow, purchases and supplier balances.</p>
+    </div>
+    <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold">
+      Single branch
+    </span>
+  </div>
+
+  <!-- 4 KPI Cards (Exact Figma 1:1) -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">On hand</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">3,754</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Reconciled example units</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Low-stock SKUs</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5">8</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">At or below reorder level</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Supplier outstanding</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">₹42,000</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Invoice-based balances</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-file-invoice"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Legacy valuation</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">₹20.0L</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Unverified estimate</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar -->
+  <div class="flex items-center justify-between gap-3">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" id="report-search-input" onkeyup="filterReportTable()" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+    </div>
+    <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs">
+        <i class="fa-regular fa-calendar text-slate-400"></i>
+        <span>24 Oct 2026 · Today</span>
+      </div>
+      <a href="/purchase-orders" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+        <i class="fa-solid fa-truck text-[11px]"></i> Supplier Follow-up Report
+      </a>
+      <a href="/stock-ledger" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-book text-[11px]"></i> Stock ledger
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Grid: Stock Movements & Reports (8 cols) + Reporting Controls (4 cols) -->
+  <div class="grid grid-cols-12 gap-6">
+
+    <!-- Left Column: Movements Bar Chart & Reports Table -->
+    <div class="col-span-8 space-y-5">
+
+      <!-- Stock movements today (Bar Chart Card) -->
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Stock movements today</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Units · movements are counted once per ledger entry.</p>
+        </div>
+
+        <!-- Horizontal Bar Charts -->
+        <div class="space-y-3 pt-2 text-xs">
+          <!-- Stock In: 480 units (96% of 500) -->
+          <div class="flex items-center gap-4">
+            <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Stock in</span>
+            <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
+              <div class="bg-[#184737] h-full rounded-full transition-all duration-500" style="width: 96%;"></div>
+            </div>
+            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">480</span>
+          </div>
+
+          <!-- Sales Out: 224 units (44.8% of 500) -->
+          <div class="flex items-center gap-4">
+            <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Sales out</span>
+            <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
+              <div class="bg-[#184737] h-full rounded-full transition-all duration-500" style="width: 44.8%;"></div>
+            </div>
+            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">224</span>
+          </div>
+
+          <!-- Accepted returns: 4 units (1% of 500) -->
+          <div class="flex items-center gap-4">
+            <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Accepted returns</span>
+            <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
+              <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 3%;"></div>
+            </div>
+            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">4</span>
+          </div>
+
+          <!-- Write-offs: 6 units (1.2% of 500) -->
+          <div class="flex items-center gap-4">
+            <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Write-offs</span>
+            <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
+              <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 4%;"></div>
+            </div>
+            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">6</span>
+          </div>
+        </div>
+
+        <p class="text-[10px] text-slate-400 pt-1">Scale: 0-500. Bar chart starts at zero.</p>
+      </div>
+
+      <!-- Reports & supplier communication table -->
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">Reports & supplier communication</h3>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-sm text-slate-600">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3">Report</th>
+                <th class="py-2.5 px-3">Scope / Definition</th>
+                <th class="py-2.5 px-3">Records</th>
+                <th class="py-2.5 px-3">Result</th>
+                <th class="py-2.5 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="reports-tbody" class="divide-y divide-slate-100">
+              <!-- Row 1: Stock balance (Highlighted matching Figma) -->
+              <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">Stock balance</span>
+                  <span class="block text-[11px] text-slate-400">Ledger snapshot</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Opening and movements</span>
+                  <span class="block text-[11px] text-slate-400">All product batches</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">128 SKUs</span>
+                  <span class="block text-[11px] text-slate-400">Example records</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-emerald-800 font-mono">3,754 units</span>
+                  <span class="block text-[11px] text-slate-400">On hand · Includes blocked units</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    Reconciled
+                  </span>
+                </td>
+              </tr>
+
+              <!-- Row 2: Supplier follow-up -->
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">Supplier follow-up</span>
+                  <span class="block text-[11px] text-slate-400">Pending deliveries</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">PO / Expected date</span>
+                  <span class="block text-[11px] text-slate-400">Short and rejected goods</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">3 orders</span>
+                  <span class="block text-[11px] text-slate-400">Still open</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-amber-700">1 overdue</span>
+                  <span class="block text-[11px] text-slate-400">Supplier follow-up</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                    Action required
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Open purchase order</span>
+                </td>
+              </tr>
+
+              <!-- Row 3: Low stock / Expiry -->
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">Low stock / Expiry</span>
+                  <span class="block text-[11px] text-slate-400">Front-line reports</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Reorder / 30-day expiry</span>
+                  <span class="block text-[11px] text-slate-400">Available quantity</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono">8 / 5</span>
+                  <span class="block text-[11px] text-slate-400">Example status</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Review</span>
+                  <span class="block text-[11px] text-slate-400">Purchasing</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                    Needs review
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Inspect product batches</span>
+                </td>
+              </tr>
+
+              <!-- Row 4: Stock valuation -->
+              <tr class="hover:bg-slate-50 transition bg-rose-50/20">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">Stock valuation</span>
+                  <span class="block text-[11px] text-slate-400">Approved cost method</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Physical count / Costs</span>
+                  <span class="block text-[11px] text-slate-400">Legacy value provisional</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono">₹20.0L</span>
+                  <span class="block text-[11px] text-slate-400">Legacy estimate</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-rose-700">Unverified</span>
+                  <span class="block text-[11px] text-rose-500">Do not certify</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                    Blocked
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Opening approval pending</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-[11px] text-slate-400">Export and print options belong to each report. All rows shown are illustrative review data.</p>
+      </div>
+
+    </div>
+
+    <!-- Right Column: Reporting Controls (Exact Figma 1:1) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Reporting controls</h3>
+
+        <!-- Status list -->
+        <div class="space-y-2 text-xs text-slate-600">
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Opening / Closing</span>
+            <span class="font-mono font-bold text-slate-900">3,500 / 3,754 units</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Receipt / Sales units</span>
+            <span class="font-mono font-bold text-slate-900">480 / 224</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Returns / Write-offs</span>
+            <span class="font-mono font-bold text-slate-900">4 / 6</span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span class="text-slate-500">Valuation approval</span>
+            <span class="font-semibold text-amber-700">Pending count / cost review</span>
+          </div>
+        </div>
+
+        <!-- Report definitions card -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5 text-[11px] text-slate-500">
+          <p class="font-bold text-slate-800 text-xs">Report definitions</p>
+          <ul class="list-disc pl-4 space-y-0.5">
+            <li>Supplier dues differ from undelivered order value.</li>
+            <li>Stock valuation uses the agreed cost method.</li>
+            <li>Blocked stock is separated from available stock.</li>
+            <li>Daily sales reporting also needs reliable billing / cash data.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <a href="/purchase-orders" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-truck text-[11px]"></i> Supplier Follow-up Report
+          </a>
+          <a href="/stock-ledger" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-book text-[11px]"></i> Open Stock Ledger
+          </a>
+          <a href="/batches-expiry" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-tags text-[11px]"></i> Review Valuation Inputs
+          </a>
+          <button onclick="handlePublishValuation()" class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-400 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-triangle-exclamation text-[11px]"></i> Publish Verified Valuation
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterReportTable() {
+    const q = document.getElementById('report-search-input').value.toLowerCase();
+    document.querySelectorAll('#reports-tbody tr').forEach(r => {
+      r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+    });
+  }
+
+  function handlePublishValuation() {
+    showToast('Valuation Guard: Opening stock count and cost basis must be reconciled and approved by Management first!', 'error');
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,315 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-overview" class="space-y-6 w-full">
+
+  <!-- Top Title & Controls -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Inventory Control Centre</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Resolve data issues, follow purchases and keep every stock movement traceable.</p>
+    </div>
+    <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 font-sans flex items-center gap-2 shadow-xs">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Single branch
+    </span>
+  </div>
+
+  <!-- 4 KPI Cards (Clear, prominent typography & vivid contrast) -->
+  <div class="grid grid-cols-4 gap-5">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Legacy stock value</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">₹20.0L</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Reported estimate · Unverified</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stock on hand</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">3,754</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Illustrative ledger units</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate groups</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5">12</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Review before opening import</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode conflicts</p>
+        <p class="text-3xl font-black text-rose-600 mt-1.5">6</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Blocked from scan lookup</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-barcode"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" id="overview-search-input" onkeyup="filterOverviewQueue()" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs font-medium">
+    </div>
+    <div class="flex items-center gap-3">
+      <select id="overview-filter-select" onchange="filterOverviewQueue()" class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+        <option value="">All records</option>
+        <option value="Priority">Priority Queue</option>
+        <option value="Critical">Critical Warnings</option>
+      </select>
+      <a href="/products" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-xs transition hover:shadow-md">
+        <i class="fa-solid fa-clone text-xs"></i> Review Duplicate Products
+      </a>
+      <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl flex items-center gap-2 shadow-2xs transition">
+        <i class="fa-regular fa-file-lines text-xs"></i> Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Grid: Priority Work Queue (8 cols) + Today's Actions (4 cols) -->
+  <div class="grid grid-cols-12 gap-6">
+
+    <!-- Left Column: Priority Work Queue -->
+    <div class="col-span-8 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Priority work queue</h3>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                <th class="py-3 px-4">Task / Reference</th>
+                <th class="py-3 px-4">Issue / Owner</th>
+                <th class="py-3 px-4">Records</th>
+                <th class="py-3 px-4">Impact</th>
+                <th class="py-3 px-4">Next action</th>
+              </tr>
+            </thead>
+            <tbody id="overview-tbody" class="divide-y divide-slate-100">
+              <!-- Row 1: Product duplicates (Highlighted matching Figma) -->
+              <tr class="bg-emerald-50/70 hover:bg-emerald-50 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-extrabold text-slate-900">Product duplicates</span>
+                  <span class="block text-xs text-slate-500 font-medium">Review queue</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Cardamom · 80 g</span>
+                  <span class="block text-xs text-slate-500 font-medium">Manager approval</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono">3 records</span>
+                  <span class="block text-xs text-slate-500 font-medium">1 review group</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Count pending</span>
+                  <span class="block text-xs text-slate-500 font-medium">No auto-summing</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                    Review required
+                  </span>
+                  <a href="/products" class="block text-xs text-emerald-800 font-bold hover:underline mt-1">Open duplicate comparison</a>
+                </td>
+              </tr>
+
+              <!-- Row 2: Barcode conflicts -->
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Barcode conflicts</span>
+                  <span class="block text-xs text-slate-500">6 unresolved codes</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">One code / two SKUs</span>
+                  <span class="block text-xs text-slate-500">Mapping review</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono">6 codes</span>
+                  <span class="block text-xs text-slate-500">Sales lookup blocked</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-rose-700">Price confusion</span>
+                  <span class="block text-xs text-slate-500">Relabel required</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300">
+                    Blocked
+                  </span>
+                  <a href="/barcode-labels" class="block text-xs text-slate-600 hover:text-slate-900 font-medium mt-1">Resolve mapping first</a>
+                </td>
+              </tr>
+
+              <!-- Row 3: Purchase follow-up -->
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Purchase follow-up</span>
+                  <span class="block text-xs text-slate-500 font-mono">PO-000041</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Malabar Spice Traders</span>
+                  <span class="block text-xs text-slate-500">Expected 26 Oct</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono">80 packs</span>
+                  <span class="block text-xs text-slate-500">Goods pending</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono">₹24,000</span>
+                  <span class="block text-xs text-slate-500">Before tax</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                    Partial delivery
+                  </span>
+                  <a href="/purchase-orders" class="block text-xs text-emerald-800 font-bold hover:underline mt-1">Open supplier follow-up</a>
+                </td>
+              </tr>
+
+              <!-- Row 4: Opening migration -->
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Opening migration</span>
+                  <span class="block text-xs text-slate-500 font-mono">IMP-000001</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900">Physical count pending</span>
+                  <span class="block text-xs text-slate-500">Manager review</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono">128 products</span>
+                  <span class="block text-xs text-slate-500">Draft import</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono">₹20.0L</span>
+                  <span class="block text-xs text-slate-500">Legacy estimate</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-200 text-slate-800">
+                    Not published
+                  </span>
+                  <a href="/data-cleanup" class="block text-xs text-slate-600 hover:text-slate-900 font-medium mt-1">Validate and reconcile</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Warning Callout Banner (Exact Figma text & high-contrast coloring) -->
+        <div class="bg-amber-100/90 border-2 border-amber-300 rounded-xl p-4 flex items-start gap-3.5 text-amber-950 mt-4 shadow-2xs">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-black text-amber-950 text-sm">Data quality comes first</p>
+            <p class="text-amber-900 text-xs font-medium leading-relaxed mt-0.5">
+              Legacy values and quantities remain provisional until the opening count and mapping are approved.
+            </p>
+          </div>
+        </div>
+
+        <!-- Action buttons below banner -->
+        <div class="flex items-center gap-3 pt-2">
+          <a href="/products" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-2 transition hover:shadow-sm">
+            <i class="fa-solid fa-clone text-xs"></i> Review 12 Duplicate Groups
+          </a>
+          <a href="/barcode-labels" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-barcode text-xs"></i> Resolve 6 Barcode Conflicts
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Today's Inventory Actions -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Today's inventory actions</h3>
+
+        <!-- Status list -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Branch</span>
+            <span class="font-semibold text-slate-900 text-xs">Ayurgreen · One branch</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Review date</span>
+            <span class="font-semibold text-slate-900 text-xs">24 Oct 2026</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Purchase receipts</span>
+            <span class="font-bold text-slate-900 font-mono text-xs">4 posted</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Low-stock products</span>
+            <span class="font-bold text-amber-600 font-mono text-xs">8</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Expiring within 30 days</span>
+            <span class="font-bold text-amber-600 font-mono text-xs">5</span>
+          </div>
+        </div>
+
+        <!-- Connected workflow card -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Connected workflow</p>
+          <p class="leading-relaxed">Receive stock → Create labels → Scan exact item.</p>
+          <p class="leading-relaxed">Record each movement once with its source.</p>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <a href="/products" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-sm">
+            <i class="fa-solid fa-clone text-xs"></i> Review Duplicate Products
+          </a>
+          <a href="/barcode-labels" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-barcode text-xs"></i> Resolve Barcode Conflicts
+          </a>
+          <a href="/stock-in" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-arrow-down text-xs"></i> Receive Purchase Stock
+          </a>
+          <a href="/data-cleanup" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-broom text-xs"></i> Open Data Cleanup
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterOverviewQueue() {
+    const q = (document.getElementById('overview-search-input')?.value || '').toLowerCase().trim();
+    const filter = (document.getElementById('overview-filter-select')?.value || '');
+
+    document.querySelectorAll('#overview-tbody tr').forEach(r => {
+      const text = r.innerText.toLowerCase();
+      const matchesSearch = !q || text.includes(q);
+
+      let matchesFilter = true;
+      if (filter === 'Priority') {
+        matchesFilter = text.includes('review required') || text.includes('partial delivery');
+      } else if (filter === 'Critical') {
+        matchesFilter = text.includes('blocked') || text.includes('price confusion');
+      }
+
+      r.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
+    });
+  }
+</script>
+{% endblock %}

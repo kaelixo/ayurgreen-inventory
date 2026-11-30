@@ -1,0 +1,313 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-stock-audit" class="space-y-6 w-full">
+
+  <!-- Top Title & Controls -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight">Physical Stock Audit</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Count stock, explain variances and obtain approval before adjusting the ledger.</p>
+    </div>
+    <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold">
+      Single branch
+    </span>
+  </div>
+
+  <!-- 4 KPI Cards (Exact Figma 1:1) -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">System balance</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5" id="kpi-sys-balance">124</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Cardamom · 80 g</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Physical count</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5" id="kpi-physical-count">122</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Counted in this example</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-regular fa-circle-check"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Variance</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5" id="kpi-variance">-2</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Not yet posted</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Approval</p>
+        <p class="text-xl font-black text-amber-600 mt-1" id="kpi-approval-status">Pending</p>
+        <p class="text-[11px] text-slate-400 mt-0.5" id="kpi-approval-sub">Manager review required</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-user-check"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar -->
+  <div class="flex items-center justify-between gap-3">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+    </div>
+    <div class="flex items-center gap-2">
+      <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <option>All records</option>
+        <option>AUD-STK-000012</option>
+        <option>AUD-STK-000011</option>
+        <option>AUD-STK-000010</option>
+      </select>
+      <a href="/stock-ledger" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+        <i class="fa-solid fa-book text-[11px]"></i> Review Movement Ledger
+      </a>
+      <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+        <i class="fa-regular fa-file-lines text-[11px]"></i> Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Grid: Count Details (8 cols) + Audit Adjustment Preview (4 cols) -->
+  <div class="grid grid-cols-12 gap-6">
+
+    <!-- Left Column: Count Details -->
+    <div class="col-span-8 space-y-4">
+      <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-5">
+        <h3 class="text-sm font-bold text-slate-900">Count details · AUD-STK-000012</h3>
+
+        <div class="space-y-4 text-xs">
+          <!-- Row 1: Product / Pack & Counted by -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">Product / Pack</label>
+              <input type="text" value="AG-SP-001 · Cardamom 80 g" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">Counted by</label>
+              <input type="text" value="Nikhil · Inventory" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Row 2: System quantity & Physical quantity -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">System quantity</label>
+              <input type="text" value="124 packs" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 text-[11px] mb-1">Physical quantity *</label>
+              <input type="number" id="input-physical-qty" value="122" oninput="updateAuditCalculations()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+
+        <!-- Breakdown Table (Exact Figma layout) -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden mt-4">
+          <table class="w-full text-left text-sm text-slate-600">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3">Batch</th>
+                <th class="py-2.5 px-3">System / Count</th>
+                <th class="py-2.5 px-3">Variance</th>
+                <th class="py-2.5 px-3">Proposed</th>
+                <th class="py-2.5 px-3">Approval</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <!-- Row 1: BT-1026-01 (Highlighted matching Figma) -->
+              <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono">BT-1026-01</span>
+                  <span class="block text-[10px] text-slate-400">Newer batch</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono" id="table-batch1-count">104 / 102</span>
+                  <span class="block text-[10px] text-slate-400">Packs</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-amber-700 font-mono" id="table-batch1-var">-2</span>
+                  <span class="block text-[10px] text-slate-400">Packs</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono" id="table-batch1-prop">102 packs</span>
+                  <span class="block text-[10px] text-slate-400">After approval</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800" id="badge-batch1-status">
+                    Pending
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Recount / reason needed</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: BT-0926-03 -->
+              <tr class="hover:bg-slate-50 transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono">BT-0926-03</span>
+                  <span class="block text-[10px] text-slate-400">Earlier batch</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono">20 / 20</span>
+                  <span class="block text-[10px] text-slate-400">Packs</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-600 font-mono">0</span>
+                  <span class="block text-[10px] text-slate-400">Packs</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900 font-mono">20 packs</span>
+                  <span class="block text-[10px] text-slate-400">No adjustment · Count agrees</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    Matched
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Count agrees</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Variance explanation input -->
+        <div class="space-y-1 pt-1">
+          <label class="block font-bold text-slate-700 text-xs">Variance explanation *</label>
+          <textarea id="audit-explanation" rows="3" placeholder="Enter the recount result and the reason for the two-pack difference before requesting approval." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">Physical recount verified twice by Nikhil Sharma and Sunil Varma. 2 packs missing from Shelf B-12; carton outer seal showed tear damage; suspected transport count loss logged on delivery 24 Oct.</textarea>
+        </div>
+
+        <!-- Callout Banner (Exact Figma text) -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-900 mt-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-amber-950">No ledger change yet</p>
+            <p class="text-amber-800/90 text-[11px] leading-relaxed mt-0.5">
+              The proposed <span id="banner-var-text">-2</span> adjustment is excluded from the current 3,754-unit balance until approved and posted.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Audit Adjustment Preview (Exact Figma 1:1) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Audit adjustment preview</h3>
+
+        <!-- Key metrics list -->
+        <div class="space-y-2 text-xs text-slate-600">
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Audit</span>
+            <span class="font-mono font-bold text-slate-900">AUD-STK-000012</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Product</span>
+            <span class="font-semibold text-slate-900">AG-SP-001 · 80 g</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">System quantity</span>
+            <span class="font-bold text-slate-900 font-mono">124 packs</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Counted quantity</span>
+            <span class="font-bold text-slate-900 font-mono" id="prev-counted-qty">122 packs</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Proposed correction</span>
+            <span class="font-bold text-amber-700 font-mono" id="prev-correction-qty">-2 packs</span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span class="text-slate-500">Ledger changed</span>
+            <span class="font-semibold text-slate-700" id="prev-ledger-status">No</span>
+          </div>
+        </div>
+
+        <!-- Before approval card -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5 text-[11px] text-slate-500">
+          <p class="font-bold text-slate-800 text-xs">Before approval</p>
+          <ul class="list-disc pl-4 space-y-0.5">
+            <li>Recount both batches.</li>
+            <li>Check unposted receipts and sales imports.</li>
+            <li>Explain the discrepancy and retain evidence.</li>
+            <li>An approved adjustment keeps the original history.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <a href="/stock-ledger" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-book text-[11px]"></i> Review Movement Ledger
+          </a>
+          <a href="/products" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-clone text-[11px]"></i> Review Duplicate Group
+          </a>
+          <button id="btn-apply-adjustment" onclick="handleApplyAuditAdjustment()" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-check text-[11px]"></i> Apply Stock Adjustment
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function updateAuditCalculations() {
+    const physical = parseInt(document.getElementById('input-physical-qty').value) || 0;
+    const sysTotal = 124;
+    const variance = physical - sysTotal;
+    const sign = variance > 0 ? `+${variance}` : `${variance}`;
+
+    document.getElementById('kpi-physical-count').innerText = physical;
+    document.getElementById('kpi-variance').innerText = sign;
+    document.getElementById('prev-counted-qty').innerText = `${physical} packs`;
+    document.getElementById('prev-correction-qty').innerText = `${sign} packs`;
+    document.getElementById('banner-var-text').innerText = sign;
+
+    // Batch 1 count is total - 20 (from batch 2)
+    const b1Count = physical - 20;
+    const b1Var = b1Count - 104;
+    const b1Sign = b1Var > 0 ? `+${b1Var}` : `${b1Var}`;
+
+    document.getElementById('table-batch1-count').innerText = `104 / ${b1Count}`;
+    document.getElementById('table-batch1-var').innerText = b1Sign;
+    document.getElementById('table-batch1-prop').innerText = `${b1Count} packs`;
+  }
+
+  function handleApplyAuditAdjustment() {
+    const variance = document.getElementById('kpi-variance').innerText;
+    showToast(`Audit AUD-STK-000012 approved by Manager! ${variance} packs posted to immutable ledger.`, 'success');
+
+    document.getElementById('kpi-approval-status').innerText = 'Approved';
+    document.getElementById('kpi-approval-status').className = 'text-xl font-black text-emerald-700 mt-1';
+    document.getElementById('kpi-approval-sub').innerText = 'Posted to ledger';
+    document.getElementById('prev-ledger-status').innerText = 'Yes (Immutable)';
+    document.getElementById('prev-ledger-status').className = 'font-semibold text-emerald-800';
+    document.getElementById('badge-batch1-status').innerText = 'Approved';
+    document.getElementById('badge-batch1-status').className = 'inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+
+    const btn = document.getElementById('btn-apply-adjustment');
+    btn.disabled = true;
+    btn.className = 'w-full py-2 bg-slate-100 text-slate-400 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 cursor-not-allowed';
+    btn.innerHTML = '<i class="fa-solid fa-check-double text-[11px]"></i> Adjustment Posted';
+  }
+</script>
+{% endblock %}

@@ -1,0 +1,744 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-stock-out" class="space-y-6 w-full">
+
+  <!-- ========================================== -->
+  <!-- VIEW 1: STOCK OUT & SALES CONNECTION REGISTER -->
+  <!-- ========================================== -->
+  <div id="stockout-view-register" class="space-y-6">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Stock Out & Sales Connection</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Deduct confirmed sales and authorised stock issues exactly once.</p>
+      </div>
+      <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold">
+        Single branch
+      </span>
+    </div>
+
+    <!-- 4 KPI Cards (Matching Exact Figma Design) -->
+    <div class="grid grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Stock received</p>
+          <p class="text-3xl font-black text-slate-900 mt-1.5">480</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Posted units today</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Sales deducted</p>
+          <p class="text-3xl font-black text-slate-900 mt-1.5">224</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Confirmed paid-sale units</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Write-offs</p>
+          <p class="text-3xl font-black text-amber-600 mt-1.5">6</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Approved damage units</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Stock on hand</p>
+          <p class="text-2xl font-black text-emerald-800 mt-1">3,754</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Includes blocked batches</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-leaf"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Action Bar -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="relative flex-1 max-w-md">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input type="text" id="deductions-search" onkeyup="filterDeductionsTable()" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+      </div>
+      <div class="flex items-center gap-2">
+        <select id="deductions-type-filter" onchange="filterDeductionsTable()" class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="">All records</option>
+          <option value="Paid Sales">Paid Sales</option>
+          <option value="Manual Issues">Manual Issues</option>
+          <option value="Damage Write-offs">Damage Write-offs</option>
+        </select>
+        <a href="/stock-ledger" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-book text-[11px]"></i> View Source Ledger
+        </a>
+        <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+          <i class="fa-regular fa-file-lines text-[11px]"></i> Reports
+        </a>
+      </div>
+    </div>
+
+    <!-- Two-Column Grid: Table (8 cols) + Sales Posting Controls (4 cols) -->
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Left Column -->
+      <div class="col-span-8 space-y-4">
+        <!-- New Manual Issue Button -->
+        <div>
+          <button onclick="openManualIssueForm()" class="px-5 py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-lg shadow-sm flex items-center gap-2 transition">
+            <i class="fa-solid fa-plus text-[11px]"></i> Manual Stock Issue
+          </button>
+        </div>
+
+        <!-- Recent Stock Deductions Table -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">Recent stock deductions</h3>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm text-slate-600">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Source / Date</th>
+                  <th class="py-2.5 px-3">Customer / Product</th>
+                  <th class="py-2.5 px-3">Type</th>
+                  <th class="py-2.5 px-3 text-right">Quantity</th>
+                  <th class="py-2.5 px-3">Posting status</th>
+                </tr>
+              </thead>
+              <tbody id="deductions-tbody" class="divide-y divide-slate-100">
+                <!-- Row 1: Sale V2 (Light Green highlight matching Figma) -->
+                <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">BILL-008126 - V2</span>
+                    <span class="block text-[11px] text-slate-400">24 Oct · 11:15 AM</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Asha Menon</span>
+                    <span class="block text-[11px] text-slate-400">Visit 830</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Sale</span>
+                    <span class="block text-[11px] text-slate-400">Paid reference</span>
+                  </td>
+                  <td class="py-3 px-3 text-right">
+                    <span class="font-bold text-slate-900 font-mono text-sm">-4 packs</span>
+                    <span class="block text-[11px] text-slate-400">4 products</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                      Posted once
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">Sales source matched</span>
+                  </td>
+                </tr>
+
+                <!-- Row 2: Sale V1 -->
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">BILL-008125 - V1</span>
+                    <span class="block text-[11px] text-slate-400">24 Oct · 11:10 AM</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Riya Thomas</span>
+                    <span class="block text-[11px] text-slate-400">Visit 508</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Sale</span>
+                    <span class="block text-[11px] text-slate-400">Paid reference</span>
+                  </td>
+                  <td class="py-3 px-3 text-right">
+                    <span class="font-bold text-slate-900 font-mono text-sm">-2 packs</span>
+                    <span class="block text-[11px] text-slate-400">2 products</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                      Posted once
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">Source matched</span>
+                  </td>
+                </tr>
+
+                <!-- Row 3: Manual Issue STO-000032 -->
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">STO-000032</span>
+                    <span class="block text-[11px] text-slate-400">24 Oct · 10:20 AM</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Ashwagandha · 100 g</span>
+                    <span class="block text-[11px] text-slate-400 font-mono">BT-0926-05</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-amber-700">Damage</span>
+                    <span class="block text-[11px] text-slate-400">WO-000032</span>
+                  </td>
+                  <td class="py-3 px-3 text-right">
+                    <span class="font-bold text-amber-800 font-mono text-sm">-6 packs</span>
+                    <span class="block text-[11px] text-slate-400">Approved issue</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                      Posted
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">Manager authorised</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Warning Callout Banner (Exact Figma text) -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-900">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-amber-950">Choose and validate the sales connection before launch</p>
+            <p class="text-amber-800/90 text-[11px] leading-relaxed mt-0.5">
+              While Winsys billing remains, use a tested integration or controlled sales-file import. The example movements show the required posted state.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Sales Posting Controls Card (Exact Figma 1:1) -->
+      <div class="col-span-4 space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-5">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Sales posting controls</h3>
+
+          <div class="space-y-2.5 text-xs text-slate-600">
+            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+              <span class="text-slate-500">Source reference</span>
+              <span class="font-semibold text-slate-900">Bill + revision + line</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+              <span class="text-slate-500">Duplicate source</span>
+              <span class="font-semibold text-slate-900">Reject repeat posting</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+              <span class="text-slate-500">Unpaid bill</span>
+              <span class="font-semibold text-slate-900">No sale deduction</span>
+            </div>
+            <div class="flex justify-between items-center py-1 border-b border-slate-100">
+              <span class="text-slate-500">Insufficient stock</span>
+              <span class="font-semibold text-slate-900">Block issue</span>
+            </div>
+            <div class="flex justify-between items-center py-1">
+              <span class="text-slate-500">Delivery handover</span>
+              <span class="font-semibold text-slate-900">No second deduction</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <p class="text-[11px] font-bold text-slate-800 mb-1">Import reconciliation</p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Match imported bills against source totals. Review missing or rejected rows. Manual issues need a reason and authorisation.
+            </p>
+          </div>
+
+          <div class="space-y-2.5 pt-2">
+            <a href="/stock-ledger" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-sm">
+              <i class="fa-solid fa-book text-xs"></i> View Source Ledger
+            </a>
+            <button onclick="openSalesImportModal()" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+              <i class="fa-solid fa-file-import text-xs"></i> Review Sales Import
+            </button>
+            <a href="/returns-damage" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+              <i class="fa-solid fa-triangle-exclamation text-xs"></i> Returns & Damage
+            </a>
+            <button onclick="openDuplicateSaleWarningModal()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-ban text-xs"></i> Post This Sale Again
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW 2: MANUAL STOCK ISSUE FORM (FIGMA SCREEN 2) -->
+  <!-- ========================================== -->
+  <div id="stockout-view-new" class="space-y-6 hidden">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Manual Stock Issue</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Draft an authorised stock-out request with a reason, batch and source reference.</p>
+      </div>
+      <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold">
+        Single branch
+      </span>
+    </div>
+
+    <!-- 4 KPI Cards (Screen 2) -->
+    <div class="grid grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Available before</p>
+          <p id="kpi-available-before" class="text-3xl font-black text-slate-900 mt-1.5">22</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Turmeric 100 g</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Proposed issue</p>
+          <p id="kpi-proposed-issue" class="text-3xl font-black text-slate-900 mt-1.5">2</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Draft quantity only</p>
+        </div>
+        <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Balance if approved</p>
+          <p id="kpi-balance-after" class="text-2xl font-black text-emerald-800 mt-1">20</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Current ledger is unchanged</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-shield-check"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Approval</p>
+          <p class="text-xl font-black text-amber-600 mt-1">Pending</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Manager authorisation needed</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-user-check"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Action Bar -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="relative flex-1 max-w-md">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input type="text" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+      </div>
+      <div class="flex items-center gap-2">
+        <button class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs">All records</button>
+        <button onclick="showToast('Rules: Manager approval required for quantities > 5 packs', 'info')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-gavel text-[11px]"></i> Review Approval Rules
+        </button>
+        <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs">Reports</a>
+      </div>
+    </div>
+
+    <!-- Two-Column Grid: Form (8 cols) + Preview (4 cols) -->
+    <div class="grid grid-cols-12 gap-6">
+      <!-- Left Column: Form -->
+      <div class="col-span-8 bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-5">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Issue request · STO-000033</h3>
+          <p class="text-[11px] text-slate-400">Specify reason and verification evidence before submitting for manager approval</p>
+        </div>
+
+        <div class="space-y-4 text-xs">
+          <!-- Row 1: Product & Batch -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Product</label>
+              <input type="text" id="issue-product" value="AG-HB-003 · Turmeric 100 g" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Batch</label>
+              <input type="text" id="issue-batch" value="BT-0926-04" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 font-mono font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <!-- Row 2: Issue reason & Source reference -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Issue reason *</label>
+              <select id="issue-reason" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option selected>Damage - Pending verification</option>
+                <option>Sample / Marketing Test</option>
+                <option>Internal Quality Audit</option>
+                <option>Expiry Quarantine Transfer</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Source reference *</label>
+              <input type="text" id="issue-source-ref" value="WO-000033" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <!-- Row 3: Quantity to issue & Available before -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Quantity to issue *</label>
+              <input type="number" id="issue-qty" value="2" min="1" max="22" oninput="updateIssueCalculations()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Available before issue</label>
+              <input type="text" value="22 packs" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-100 font-medium text-slate-600 cursor-not-allowed">
+            </div>
+          </div>
+
+          <!-- Row 4: Requested by & Authorised by -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Requested by</label>
+              <input type="text" value="Nikhil - Inventory" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-100 font-medium text-slate-700">
+            </div>
+            <div>
+              <label class="block font-bold text-slate-700 mb-1">Authorised by</label>
+              <input type="text" value="Awaiting management approval" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-amber-50 font-medium text-amber-800">
+            </div>
+          </div>
+
+          <!-- Row 5: Reason / Evidence Textarea -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Reason / Evidence *</label>
+            <textarea id="issue-notes" rows="3" placeholder="Enter the condition, verification details and evidence for this proposed issue." class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">Packs damaged during transport shelf stacking. Carton seal broken with visible physical seal tear. Verification photo attached to WO-000033.</textarea>
+          </div>
+        </div>
+
+        <!-- Warning Callout Banner -->
+        <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 flex items-start gap-3 text-xs text-amber-900">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-amber-950">Draft only - Stock remains unchanged</p>
+            <p class="text-amber-800/90 text-[11px] leading-relaxed mt-0.5">
+              If approved and posted, <span id="banner-deduct-qty">2</span> packs will be deducted and <span id="banner-remain-qty">20</span> packs will remain. Negative stock and duplicate source entries are blocked.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Manual Issue Preview & Action Controls -->
+      <div class="col-span-4 space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Manual issue preview</h3>
+
+          <div class="space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Request</span>
+              <span class="font-mono font-bold text-slate-900">STO-000033 · Draft</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Batch</span>
+              <span class="font-mono font-medium text-slate-900">BT-0926-04</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Available stock</span>
+              <span class="font-medium text-slate-900">22 packs</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Proposed issue</span>
+              <span id="preview-issue-qty" class="font-bold text-amber-700 font-mono">-2 packs</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Ledger changed</span>
+              <span class="font-semibold text-slate-700">No</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 space-y-1.5 text-[11px] text-slate-500">
+            <p class="font-bold text-slate-800">Posting rules</p>
+            <ul class="list-disc pl-4 space-y-1">
+              <li>Specify damage, return or another approved reason.</li>
+              <li>Retain the source reference and explanation.</li>
+              <li>Check available quantity again before posting.</li>
+              <li>Never duplicate a paid-sale deduction here.</li>
+            </ul>
+          </div>
+
+          <div class="space-y-2 pt-3 border-t border-slate-100">
+            <button onclick="handleSaveIssueDraft()" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg shadow-sm transition">
+              <i class="fa-solid fa-floppy-disk text-[11px] mr-1"></i> Save as Draft
+            </button>
+            <button onclick="handleApproveAndPostIssue()" class="w-full py-2 bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold rounded-lg shadow-sm transition">
+              <i class="fa-solid fa-check text-[11px] mr-1"></i> Approve & Post Stock Out
+            </button>
+            <button onclick="closeManualIssueForm()" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg transition">
+              <i class="fa-solid fa-arrow-left text-[11px] mr-1"></i> Back to Stock Out
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function openManualIssueForm() {
+    document.getElementById('stockout-view-register').classList.add('hidden');
+    document.getElementById('stockout-view-new').classList.remove('hidden');
+  }
+
+  function closeManualIssueForm() {
+    document.getElementById('stockout-view-register').classList.remove('hidden');
+    document.getElementById('stockout-view-new').classList.add('hidden');
+  }
+
+  function updateIssueCalculations() {
+    const qty = parseInt(document.getElementById('issue-qty').value) || 0;
+    const available = 22;
+    const remain = Math.max(0, available - qty);
+
+    document.getElementById('kpi-proposed-issue').innerText = qty;
+    document.getElementById('kpi-balance-after').innerText = remain;
+    document.getElementById('banner-deduct-qty').innerText = qty;
+    document.getElementById('banner-remain-qty').innerText = remain;
+    document.getElementById('preview-issue-qty').innerText = `-${qty} packs`;
+  }
+
+  function handleSaveIssueDraft() {
+    showToast('Manual Issue STO-000033 saved as Draft! Stock remains unchanged.', 'info');
+    setTimeout(() => {
+      closeManualIssueForm();
+    }, 1000);
+  }
+
+  function handleApproveAndPostIssue() {
+    const qty = document.getElementById('issue-qty').value;
+    showToast(`Stock Issue STO-000033 approved and posted! -${qty} packs deducted in immutable ledger.`, 'success');
+    
+    // Add row to register table
+    const tbody = document.getElementById('deductions-tbody');
+    const tr = document.createElement('tr');
+    tr.className = 'hover:bg-slate-50 transition bg-amber-50/20';
+    tr.innerHTML = `
+      <td class="py-3 px-3">
+        <span class="font-bold text-slate-900">STO-000033</span>
+        <span class="block text-[11px] text-slate-400">24 Oct · Just now</span>
+      </td>
+      <td class="py-3 px-3">
+        <span class="font-bold text-slate-800">Turmeric · 100 g</span>
+        <span class="block text-[11px] text-slate-400 font-mono">BT-0926-04</span>
+      </td>
+      <td class="py-3 px-3">
+        <span class="font-bold text-amber-700">Damage</span>
+        <span class="block text-[11px] text-slate-400">WO-000033</span>
+      </td>
+      <td class="py-3 px-3 text-right">
+        <span class="font-bold text-amber-800 font-mono text-sm">-${qty} packs</span>
+        <span class="block text-[11px] text-slate-400">Approved issue</span>
+      </td>
+      <td class="py-3 px-3">
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+          Posted
+        </span>
+        <span class="block text-[10px] text-slate-400 mt-0.5">Manager authorised</span>
+      </td>
+    `;
+    tbody.insertBefore(tr, tbody.firstChild);
+
+    setTimeout(() => {
+      closeManualIssueForm();
+    }, 1200);
+  }
+
+  function filterDeductionsTable() {
+    const q = (document.getElementById('deductions-search')?.value || '').toLowerCase().trim();
+    const filterType = (document.getElementById('deductions-type-filter')?.value || '');
+
+    document.querySelectorAll('#deductions-tbody tr').forEach(r => {
+      const text = r.innerText.toLowerCase();
+      const matchesSearch = !q || text.includes(q);
+
+      let matchesType = true;
+      if (filterType === 'Paid Sales') {
+        matchesType = text.includes('sale');
+      } else if (filterType === 'Manual Issues') {
+        matchesType = text.includes('sto-') || text.includes('damage') || text.includes('manual');
+      } else if (filterType === 'Damage Write-offs') {
+        matchesType = text.includes('damage') || text.includes('write-off');
+      }
+
+      r.style.display = (matchesSearch && matchesType) ? '' : 'none';
+    });
+  }
+
+  function openSalesImportModal() {
+    document.getElementById('sales-import-modal').classList.remove('hidden');
+  }
+
+  function closeSalesImportModal() {
+    document.getElementById('sales-import-modal').classList.add('hidden');
+  }
+
+  function openDuplicateSaleWarningModal() {
+    document.getElementById('duplicate-warning-modal').classList.remove('hidden');
+  }
+
+  function closeDuplicateSaleWarningModal() {
+    document.getElementById('duplicate-warning-modal').classList.add('hidden');
+  }
+</script>
+
+<!-- Interactive Sales Import Review Modal -->
+<div id="sales-import-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <!-- Header -->
+    <div class="bg-[#13382c] px-6 py-4 flex items-center justify-between text-white">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-base">
+          <i class="fa-solid fa-file-import"></i>
+        </div>
+        <div>
+          <h3 class="text-base font-bold tracking-wide">Review Sales Import & Reconciliation</h3>
+          <p class="text-xs text-emerald-300 font-medium">Batch: WINSYS-SYNC-20261024-01 · 48 bills processed</p>
+        </div>
+      </div>
+      <button onclick="closeSalesImportModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <!-- Modal Body -->
+    <div class="p-6 space-y-5">
+      <!-- 4 Quick Stats -->
+      <div class="grid grid-cols-4 gap-3 text-center">
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Total Bills</p>
+          <p class="text-xl font-black text-slate-900 mt-0.5">48</p>
+        </div>
+        <div class="p-3 bg-emerald-50 rounded-xl border border-emerald-200">
+          <p class="text-[11px] font-bold text-emerald-700 uppercase">Deducted</p>
+          <p class="text-xl font-black text-emerald-800 mt-0.5">224 pk</p>
+        </div>
+        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+          <p class="text-[11px] font-bold text-slate-500 uppercase">Matched</p>
+          <p class="text-xl font-black text-slate-900 mt-0.5">46</p>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200">
+          <p class="text-[11px] font-bold text-amber-700 uppercase">Exceptions</p>
+          <p class="text-xl font-black text-amber-800 mt-0.5">2</p>
+        </div>
+      </div>
+
+      <!-- Import Records Table -->
+      <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs max-h-60 overflow-y-auto">
+        <table class="w-full text-left text-xs text-slate-700">
+          <thead class="bg-slate-100/90 text-slate-600 font-bold uppercase tracking-wider sticky top-0">
+            <tr>
+              <th class="py-2.5 px-3">Bill / Revision</th>
+              <th class="py-2.5 px-3">Customer / Item</th>
+              <th class="py-2.5 px-3">Qty</th>
+              <th class="py-2.5 px-3">Reconciliation Status</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100">
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-900">BILL-008126-V2</td>
+              <td class="py-2.5 px-3">Asha Menon · Cardamom 80g</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 font-mono">-4 packs</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                  <i class="fa-solid fa-check"></i> Posted once
+                </span>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80">
+              <td class="py-2.5 px-3 font-mono font-bold text-slate-900">BILL-008125-V1</td>
+              <td class="py-2.5 px-3">Riya Thomas · Turmeric 100g</td>
+              <td class="py-2.5 px-3 font-bold text-slate-900 font-mono">-2 packs</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                  <i class="fa-solid fa-check"></i> Posted once
+                </span>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80 bg-rose-50/30">
+              <td class="py-2.5 px-3 font-mono font-bold text-rose-800">BILL-008125-V2</td>
+              <td class="py-2.5 px-3">Riya Thomas · Turmeric 100g</td>
+              <td class="py-2.5 px-3 font-bold text-slate-500 font-mono">0 packs</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-100 text-rose-800">
+                  <i class="fa-solid fa-ban"></i> Repeat bill ignored
+                </span>
+              </td>
+            </tr>
+            <tr class="hover:bg-slate-50/80 bg-amber-50/30">
+              <td class="py-2.5 px-3 font-mono font-bold text-amber-800">BILL-008127-V1</td>
+              <td class="py-2.5 px-3">Counter Walk-in · Ashwagandha</td>
+              <td class="py-2.5 px-3 font-bold text-amber-800 font-mono">Hold (6)</td>
+              <td class="py-2.5 px-3">
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
+                  <i class="fa-solid fa-triangle-exclamation"></i> Insufficient stock
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Idempotency Safe Notice -->
+      <div class="bg-emerald-50/90 border border-emerald-300 rounded-xl p-3.5 flex items-start gap-3 text-xs text-emerald-950">
+        <i class="fa-solid fa-shield-halved text-emerald-600 text-base mt-0.5 shrink-0"></i>
+        <div>
+          <p class="font-bold text-emerald-950">Strict Idempotency Active</p>
+          <p class="text-emerald-800 text-[11px] mt-0.5 leading-relaxed">
+            Re-running or re-importing this billing file is 100% safe. Each unique bill + revision is hashed and recorded only once in the immutable ledger.
+          </p>
+        </div>
+      </div>
+
+      <!-- Footer Actions -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+        <a href="/stock-ledger" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl flex items-center gap-2 transition">
+          <i class="fa-solid fa-book"></i> View Movement Ledger
+        </a>
+        <div class="flex items-center gap-2">
+          <button onclick="showToast('Reconciliation CSV exported to downloads', 'success')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+            <i class="fa-solid fa-download mr-1"></i> Export Audit
+          </button>
+          <button onclick="closeSalesImportModal()" class="px-5 py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition">
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Idempotency Guard Warning Modal -->
+<div id="duplicate-warning-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div class="bg-amber-600 px-6 py-4 flex items-center justify-between text-white">
+      <div class="flex items-center gap-3">
+        <i class="fa-solid fa-shield-halved text-xl"></i>
+        <h3 class="text-base font-bold">Idempotency Protection Active</h3>
+      </div>
+      <button onclick="closeDuplicateSaleWarningModal()" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+    <div class="p-6 space-y-4">
+      <p class="text-sm text-slate-700 leading-relaxed font-medium">
+        Sale deduction for <strong class="text-slate-900 font-mono">BILL-008126-V2</strong> has already been posted to the immutable stock movement ledger on <strong>24 Oct 2026 at 11:15 AM</strong>.
+      </p>
+      <div class="bg-rose-50 border border-rose-200 rounded-xl p-3.5 text-xs text-rose-900 font-medium space-y-1">
+        <p class="font-bold flex items-center gap-1.5"><i class="fa-solid fa-ban text-rose-600"></i> Double Deduction Prevented</p>
+        <p class="text-[11px] leading-relaxed text-rose-800">To maintain exact stock integrity, confirmed bill lines are locked against duplicate deductions. The inventory balance was already reduced by -4 packs.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+        <button onclick="closeDuplicateSaleWarningModal()" class="px-5 py-2.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl shadow-xs transition">
+          Understood
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

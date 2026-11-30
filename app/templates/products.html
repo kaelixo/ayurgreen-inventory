@@ -1,0 +1,1841 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-products" class="space-y-6 w-full">
+
+  <!-- Top Title & Controls Header -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 id="view-title" class="text-2xl font-black text-slate-900 tracking-tight">Product Master</h2>
+      <p id="view-subtitle" class="text-sm font-medium text-slate-500 mt-1">One sellable variant per SKU, with controlled categories, pack sizes and prices.</p>
+    </div>
+    <div id="view-badge">
+      <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 font-sans flex items-center gap-2 shadow-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Single branch
+      </span>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4 KPI CARDS: STANDARD PRODUCT MASTER & ALL OTHER TABS -->
+  <!-- ======================================================== -->
+  <div id="products-kpi-standard" class="grid grid-cols-4 gap-5">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Products</p>
+        <p id="stat-products-count" class="text-3xl font-black text-slate-900 mt-1.5">128</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Example master records</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Categories</p>
+        <p id="stat-categories-count" class="text-3xl font-black text-slate-900 mt-1.5">4</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Example total · Auto-updates</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-boxes-stacked"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate groups</p>
+        <p id="stat-duplicate-count" class="text-3xl font-black text-amber-600 mt-1.5">12</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Require manual review</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode conflicts</p>
+        <p id="stat-barcode-count" class="text-3xl font-black text-rose-600 mt-1.5">6</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Blocked until resolved</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-barcode"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- 4 KPI CARDS: DEDICATED NEW PRODUCT VIEW (FIGMA SCREEN 2) -->
+  <!-- ======================================================== -->
+  <div id="products-kpi-new-product" class="grid grid-cols-4 gap-5 hidden">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Record status</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">Draft</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Required fields incomplete</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-file-pen"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Pack identity</p>
+        <p class="text-2xl font-black text-slate-900 mt-1.5">Separate SKU</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">One sellable size per record</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-tag"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate check</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5">Pending</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Check before approval</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Opening quantity</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Stock added by receipt only</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-box-open"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar for New Product View -->
+  <div id="new-product-search-bar" class="flex items-center justify-between gap-4 hidden">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+    </div>
+    <div class="flex items-center gap-3">
+      <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs">
+        <option>All records</option>
+      </select>
+      <button onclick="switchProductSubTab('product-master')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-xs transition hover:shadow-md">
+        <i class="fa-solid fa-list text-xs"></i> Review Existing Products
+      </button>
+      <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl flex items-center gap-2 shadow-2xs transition">
+        <i class="fa-regular fa-file-lines text-xs"></i> Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- 5 Sub-Tabs Navigation Bar (Split Across Both Sides Matching 8-Col / 4-Col Grid) -->
+  <div id="product-subtabs-nav" class="grid grid-cols-12 gap-6">
+    <!-- Left Side (8 Columns): Product master, Pack sizes & prices, Categories -->
+    <div class="col-span-8 grid grid-cols-3 gap-4">
+      <button onclick="switchProductSubTab('product-master')" id="subtab-product-master" class="subtab-btn py-2.5 px-4 text-xs font-bold rounded-xl bg-[#184737] text-white transition shadow-sm text-center">
+        Product master
+      </button>
+      <button onclick="switchProductSubTab('pack-sizes')" id="subtab-pack-sizes" class="subtab-btn py-2.5 px-4 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-2xs text-center">
+        Pack sizes & prices
+      </button>
+      <button onclick="switchProductSubTab('categories')" id="subtab-categories" class="subtab-btn py-2.5 px-4 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-2xs text-center">
+        Categories
+      </button>
+    </div>
+
+    <!-- Right Side (4 Columns): Duplicate review, Barcode mapping -->
+    <div class="col-span-4 grid grid-cols-2 gap-4">
+      <button onclick="switchProductSubTab('duplicate-review')" id="subtab-duplicate-review" class="subtab-btn py-2.5 px-4 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-2xs text-center">
+        Duplicate review
+      </button>
+      <button onclick="switchProductSubTab('barcode-mapping')" id="subtab-barcode-mapping" class="subtab-btn py-2.5 px-4 text-xs font-medium rounded-xl border border-slate-200 bg-white text-slate-600 hover:text-slate-900 hover:bg-slate-50 transition shadow-2xs text-center">
+        Barcode mapping
+      </button>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- SUBPANE 1: PRODUCT MASTER (EXACT FIGMA SCREEN 1)         -->
+  <!-- ======================================================== -->
+  <div id="subpane-product-master" class="subpane grid grid-cols-12 gap-6">
+    <!-- Left Column: Master Table (8 cols) -->
+    <div class="col-span-8 space-y-4">
+      <!-- New Product Button & Search Filter Bar -->
+      <div class="flex items-center justify-between gap-4">
+        <button onclick="switchProductSubTab('new-product')" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-2 transition hover:shadow-md shrink-0">
+          <i class="fa-solid fa-plus text-xs"></i> New Product
+        </button>
+        <div class="relative flex-1 max-w-sm">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+          <input type="text" id="pm-search-input" placeholder="Search product name, SKU or category..." oninput="handleProductSearch(event)" class="w-full pl-9 pr-3.5 py-2 text-xs border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+        </div>
+      </div>
+
+      <!-- Approved Products and Stock Box -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900 tracking-tight">Approved products and stock</h3>
+          <span id="pm-records-count-badge" class="text-xs font-semibold text-slate-500">5 records</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-2xs">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead>
+              <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                <th class="py-3 px-4">Product / SKU</th>
+                <th class="py-3 px-4">Batch / Expiry</th>
+                <th class="py-3 px-4">Selling price</th>
+                <th class="py-3 px-4">On hand</th>
+                <th class="py-3 px-4">Status</th>
+              </tr>
+            </thead>
+            <tbody id="product-master-tbody" class="divide-y divide-slate-100">
+              <!-- Rendered dynamically by renderProductMasterTable() -->
+            </tbody>
+          </table>
+        </div>
+
+        <p class="text-xs text-slate-500 font-medium">
+          4 example records · Exact pack, batch and selling price stay visible.
+        </p>
+
+        <!-- Informational Banner matching Figma -->
+        <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 flex items-start gap-3.5 text-blue-950 shadow-2xs">
+          <i class="fa-regular fa-circle-check text-blue-600 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-bold text-blue-950 text-xs">Different prices need context</p>
+            <p class="text-blue-900 text-xs leading-relaxed mt-0.5">
+              Show the pack size and the selected batch price. A price difference alone is not proof of a duplicate.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Product Control Tools (4 cols) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Product control tools</h3>
+
+        <!-- Product detail rows -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Selected product</span>
+            <span id="dt-name" class="font-semibold text-slate-900 text-xs">Cardamom · 80 g</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Permanent SKU</span>
+            <span id="dt-sku" class="font-mono font-bold text-slate-900 text-xs">AG-SP-001</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Stock unit</span>
+            <span id="dt-unit" class="font-semibold text-slate-800 text-xs">Retail pack</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Valid batches</span>
+            <span id="dt-batches" class="font-bold text-slate-900 text-xs">2</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Category</span>
+            <span id="dt-cat" class="font-semibold text-slate-800 text-xs">C01 · Draft example</span>
+          </div>
+        </div>
+
+        <!-- Master-data rules box -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Master-data rules</p>
+          <ul class="space-y-1 text-slate-600 leading-relaxed">
+            <li>• Each pack size has its own SKU.</li>
+            <li>• Prices have approval and effective dates.</li>
+            <li>• Retired records retain transaction references.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <button onclick="switchProductSubTab('pack-sizes')" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-sm">
+            <i class="fa-solid fa-tags text-xs"></i> Open Product & Price Details
+          </button>
+          <button onclick="switchProductSubTab('duplicate-review')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-triangle-exclamation text-xs text-amber-600"></i> Review Duplicate Groups
+          </button>
+          <button onclick="switchProductSubTab('categories')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-boxes-stacked text-xs"></i> Manage Categories
+          </button>
+          <button onclick="switchProductSubTab('barcode-mapping')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-barcode text-xs"></i> Review Barcode Mapping
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- SUBPANE 2: NEW PRODUCT FORM (EXACT FIGMA SCREEN 2)       -->
+  <!-- ======================================================== -->
+  <div id="subpane-new-product" class="subpane hidden grid grid-cols-12 gap-6">
+    <!-- Left Column: Product Identity Form (8 cols) -->
+    <div class="col-span-8 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Product identity</h3>
+
+        <div class="space-y-4 text-sm">
+          <!-- Row 1: Name and SKU -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Product name *</label>
+              <input type="text" id="np-name" placeholder="Enter product name" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">SKU</label>
+              <input type="text" value="Assigned after validation" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 text-slate-500 font-mono font-medium focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Row 2: Category and Pack Size -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Category *</label>
+              <select id="np-category" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+                <option value="">Select approved category</option>
+                <option value="SPICES">Spices (C01)</option>
+                <option value="HERBAL_POWDERS">Herbal powders (C02)</option>
+                <option value="HERBAL_OILS">Herbal oils (C03)</option>
+                <option value="OTHER">Other products (C04)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Sellable pack size *</label>
+              <input type="text" id="np-pack-size" placeholder="Enter pack size" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+            </div>
+          </div>
+
+          <!-- Row 3: Stock/Sale unit and Purchase conversion -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Stock / Sale unit *</label>
+              <select id="np-unit" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+                <option value="PACK">Retail pack (PACK)</option>
+                <option value="JAR">Jar (JAR)</option>
+                <option value="POUCH">Pouch (POUCH)</option>
+                <option value="CARTON">Carton (CARTON)</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Purchase conversion</label>
+              <input type="text" id="np-conversion" placeholder="Define cartons / packs if used" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+            </div>
+          </div>
+
+          <!-- Row 4: Purchase cost and Selling price / MRP -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Default purchase cost</label>
+              <input type="text" id="np-cost" placeholder="Enter cost" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Default selling price / MRP</label>
+              <input type="text" id="np-price" placeholder="Enter approved prices" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+            </div>
+          </div>
+
+          <!-- Row 5: Optional existing barcode -->
+          <div>
+            <label class="block text-slate-600 font-medium text-xs mb-1.5">
+              <i class="fa-solid fa-barcode text-slate-400 mr-1"></i> Optional existing barcode · Check before mapping
+            </label>
+            <input type="text" id="np-barcode" placeholder="Enter 8-13 digit manufacturer barcode if present" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white shadow-2xs">
+          </div>
+        </div>
+
+        <!-- Duplicate Prevention Alert Banner -->
+        <div class="bg-amber-100/90 border-2 border-amber-300 rounded-xl p-4 text-amber-950 shadow-2xs space-y-3">
+          <div class="flex items-start gap-3">
+            <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+            <div>
+              <p class="font-black text-amber-950 text-xs">Duplicate prevention</p>
+              <p class="text-amber-900 text-xs font-medium leading-relaxed mt-0.5">
+                Compare name, category, pack size, SKU and barcode against existing products before saving.
+              </p>
+            </div>
+          </div>
+          <div>
+            <button onclick="switchProductSubTab('duplicate-review')" class="px-4 py-2 bg-white border border-amber-300 hover:bg-amber-50 text-amber-950 text-xs font-bold rounded-lg shadow-2xs transition flex items-center gap-1.5">
+              <i class="fa-solid fa-clone text-amber-700"></i> Review Duplicate Products
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Product Creation Controls (4 cols) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Product creation controls</h3>
+
+        <!-- Control checklist -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Product name</span>
+            <span class="font-bold text-slate-900 text-xs">Required</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Category / Pack</span>
+            <span class="font-bold text-slate-900 text-xs">Required</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Permanent SKU</span>
+            <span class="font-semibold text-slate-700 text-xs">Assigned after validation</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Barcode conflict check</span>
+            <span class="font-bold text-slate-900 text-xs">Required</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Stock balance</span>
+            <span class="font-semibold text-slate-700 text-xs">No change</span>
+          </div>
+        </div>
+
+        <!-- Before approval notice -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Before approval</p>
+          <ul class="space-y-1 text-slate-600 leading-relaxed">
+            <li>• Check spelling, pack size and existing aliases.</li>
+            <li>• Do not create a new SKU only to change a batch price.</li>
+            <li>• Opening stock is a separate approved process.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <button onclick="switchProductSubTab('product-master')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-list text-xs"></i> Review Existing Products
+          </button>
+          <button onclick="switchProductSubTab('duplicate-review')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-triangle-exclamation text-xs text-amber-600"></i> Check Duplicate Groups
+          </button>
+          <button onclick="handleSaveNewProduct()" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-sm">
+            <i class="fa-solid fa-check text-xs"></i> Save Product
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- SUBPANE 3: CATEGORIES & CLASSIFICATION                   -->
+  <!-- ======================================================== -->
+  <div id="subpane-categories" class="subpane hidden grid grid-cols-12 gap-6">
+    <div class="col-span-8 space-y-5">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-bold text-slate-900 tracking-tight">Category list · System records</h3>
+          <span id="cat-list-count-badge" class="text-xs font-semibold text-slate-500">4 active categories</span>
+        </div>
+        <div id="category-cards-container" class="grid grid-cols-2 gap-4">
+          <!-- Rendered dynamically by renderCategoriesList() -->
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-100/80 border-2 border-amber-300 flex items-start gap-3 shadow-2xs">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-base"></i>
+          <div>
+            <p class="text-xs font-black text-amber-950">Management approval required</p>
+            <p class="text-xs text-amber-900 leading-relaxed mt-0.5 font-medium">
+              Category names and counts are examples. Add only the categories Ayurgreen needs; there is no fixed count.
+            </p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100 space-y-4">
+          <h4 class="text-sm font-bold text-slate-900">Add a Category</h4>
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1.5">Category name *</label>
+              <input type="text" id="cat-name-input" placeholder="Enter a unique category name" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 mb-1.5">Description</label>
+              <input type="text" id="cat-desc-input" placeholder="Optional description" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs">
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <button onclick="handleSaveCategory()" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md">
+              Save Category
+            </button>
+            <span class="text-xs text-slate-500">Category names must be unique.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">Category settings</h4>
+        <div class="space-y-2.5 pb-4 border-b border-slate-100 text-sm">
+          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Current categories</span><span id="cat-settings-total-count" class="font-semibold text-slate-800 text-xs">4 · Example total</span></div>
+          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Example products</span><span class="font-bold text-slate-900 text-xs">128</span></div>
+          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Name approval</span><span class="font-bold text-amber-700 text-xs">Pending management</span></div>
+          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Delete with transactions</span><span class="font-bold text-rose-600 text-xs">Not allowed</span></div>
+        </div>
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Classification controls</p>
+          <ul class="text-xs text-slate-600 space-y-1 leading-relaxed">
+            <li>• Require a category on every product.</li>
+            <li>• Merge categories only after a product review.</li>
+            <li>• Keep historical category changes traceable.</li>
+          </ul>
+        </div>
+        <button onclick="switchProductSubTab('product-master')" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition">
+          <i class="fa-solid fa-arrow-left text-xs"></i> Return to Product Master
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- SUBPANE 4: PACK SIZES & PRICES (EXACT FIGMA SCREEN V2-04)-->
+  <!-- ======================================================== -->
+  <div id="subpane-pack-sizes" class="subpane hidden grid grid-cols-12 gap-6">
+    <!-- Left Column: Approved Identity & Batch-Specific Prices (8 cols) -->
+    <div class="col-span-8 space-y-5">
+      <!-- Card 1: Approved Product Identity Form -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Approved product identity</h3>
+
+        <div class="space-y-4 text-sm">
+          <!-- Row 1: Product name and Permanent SKU -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Product name *</label>
+              <input type="text" id="psp-name" value="Cardamom" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Permanent SKU</label>
+              <input type="text" id="psp-sku" value="AG-SP-001" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 text-slate-700 font-mono font-medium focus:outline-none">
+            </div>
+          </div>
+
+          <!-- Row 2: Category and Sellable pack size -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Category *</label>
+              <input type="text" id="psp-cat" value="C01 · Spices (sample)" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Sellable pack size *</label>
+              <input type="text" id="psp-pack" value="80 g" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+            </div>
+          </div>
+
+          <!-- Row 3: Stock / Sale unit and Purchase conversion -->
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Stock / Sale unit</label>
+              <input type="text" id="psp-unit" value="Pack" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-medium text-xs mb-1.5">Purchase conversion · Example</label>
+              <input type="text" id="psp-conversion" value="1 carton = 12 packs" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-white font-medium text-slate-900 focus:ring-2 focus:ring-emerald-500 focus:outline-none shadow-2xs">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Batch-specific prices -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Batch-specific prices</h3>
+
+        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Batch / Label</th>
+                <th class="py-3 px-4">Dates</th>
+                <th class="py-3 px-4">Cost</th>
+                <th class="py-3 px-4">Sell / MRP</th>
+                <th class="py-3 px-4">Approval</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <!-- Row 1: Selected active batch (Cardamom BT-1026-01) with light green highlight -->
+              <tr class="bg-emerald-50/70 hover:bg-emerald-50/90 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono text-sm">BT-1026-01</span>
+                  <span class="block text-xs font-mono text-slate-400 mt-0.5">Token 26010001</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold text-slate-800 text-xs">Packed 01 Oct 26</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Expiry 30 Sep 27</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono text-sm">₹350</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Per pack</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono text-sm">₹500</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5 font-mono">MRP ₹500</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                    Approved
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Manager · 01 Oct</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: Earlier batch BT-0926-03 -->
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono text-sm">BT-0926-03</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Earlier batch</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold text-slate-800 text-xs">Packed 01 Sep 26</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Expiry 31 Aug 27</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono text-sm">₹330</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Per pack</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold text-slate-900 font-mono text-sm">₹480</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5 font-mono">MRP ₹480</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-slate-100 text-slate-700">
+                    Approved
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Manager · 01 Sep</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Price Change History Box -->
+        <div class="bg-slate-50/90 border border-slate-200/90 rounded-xl p-4 shadow-2xs space-y-1">
+          <p class="font-bold text-slate-900 text-xs">Price change history</p>
+          <p class="text-xs text-slate-600 font-medium">01 Oct: ₹500 price approved for BT-1026-01. Earlier-batch ₹480 pricing remains valid.</p>
+          <p class="text-xs text-slate-500 font-medium">Price changes retain approver, effective date and reason. Old bills retain their original amounts.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Selected Product & Controls (4 cols) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">
+          Selected product · <span id="psp-side-sku">AG-SP-001</span>
+        </h3>
+
+        <!-- Product detail rows -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Product</span>
+            <span id="psp-side-product" class="font-semibold text-slate-900 text-xs">Cardamom · 80 g</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">On hand</span>
+            <span id="psp-side-onhand" class="font-bold text-slate-900 text-xs font-mono">124 packs</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Current batch price</span>
+            <span id="psp-side-curprice" class="font-bold text-slate-900 text-xs font-mono">₹500</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Earlier batch price</span>
+            <span id="psp-side-oldprice" class="font-bold text-slate-700 text-xs font-mono">₹480</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Price approval</span>
+            <span class="font-semibold text-slate-800 text-xs">Manager only</span>
+          </div>
+        </div>
+
+        <!-- Pack-size separation info card -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Pack-size separation</p>
+          <ul class="space-y-1 text-slate-600 leading-relaxed">
+            <li>80 g → AG-SP-001.</li>
+            <li>100 g → Separate SKU AG-SP-009.</li>
+            <li>A pack-size change cannot rewrite old bills.</li>
+          </ul>
+        </div>
+
+        <!-- Price selection info card -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Price selection</p>
+          <ul class="space-y-1 text-slate-600 leading-relaxed">
+            <li>Batch-specific code resolves its exact price.</li>
+            <li>Product-only code needs a clear batch choice.</li>
+            <li>No silent highest-price or latest-price selection.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <button onclick="handleSavePackSizeAndPrices()" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-md">
+            <i class="fa-solid fa-floppy-disk text-xs"></i> Save Identity & Price Changes
+          </button>
+          <button onclick="switchProductSubTab('barcode-mapping')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-barcode text-xs"></i> Review Barcode Mapping
+          </button>
+          <button onclick="switchProductSubTab('product-master')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-arrow-left text-xs"></i> Back to Products
+          </button>
+          <button onclick="showToast('Access & Change History: Audit trail loaded for ' + (document.getElementById('psp-sku')?.value || 'AG-SP-001'), 'info')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-gear text-xs"></i> Access & Change History
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- SUBPANE 5: DUPLICATE REVIEW (EXACT FIGMA SCREEN V2-05)   -->
+  <!-- ======================================================== -->
+  <div id="subpane-duplicate-review" class="subpane hidden grid grid-cols-12 gap-6">
+    <!-- Left Column: Review Group Table & Warning (8 cols) -->
+    <div class="col-span-8 space-y-5">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Review group · Cardamom 80 g</h3>
+
+        <!-- Duplicate Comparison Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Legacy record</th>
+                <th class="py-3 px-4">Identity / Pack</th>
+                <th class="py-3 px-4">Price</th>
+                <th class="py-3 px-4">Legacy qty</th>
+                <th class="py-3 px-4">Review state</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <!-- Row 1: Candidate Master (AG-SP-001) with light green highlight -->
+              <tr class="bg-emerald-50/70 hover:bg-emerald-50/90 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">AG-SP-001</span>
+                  <span class="block text-xs text-slate-500 mt-0.5">Cardamom 80g</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold text-slate-900 text-sm">Cardamom</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">80 g pack</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">₹500</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Batch price</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">82 packs</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Legacy record</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="text-xs font-bold text-emerald-800 block">Candidate master</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Permanent SKU retained</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: CARD80 (Needs evidence) -->
+              <tr id="dup-row-card80" class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">CARD80</span>
+                  <span class="block text-xs font-mono text-slate-500 mt-0.5 uppercase">CARDAMOM 80 GM</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold text-slate-900 text-sm">Cardamom</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">80 g pack</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">₹480</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Earlier batch</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span id="dup-row-card80-qty" class="font-bold font-mono text-slate-900 text-sm">82 packs</span>
+                  <span class="block text-[11px] text-amber-600 font-semibold mt-0.5">Possible repeated count</span>
+                </td>
+                <td id="dup-row-card80-status" class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">
+                    Needs evidence
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Compare receipt references</span>
+                </td>
+              </tr>
+
+              <!-- Row 3: CARDAMOM-80 (Needs count) -->
+              <tr id="dup-row-cardamom80" class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">CARDAMOM-80</span>
+                  <span class="block text-xs text-slate-500 mt-0.5">Cardamom 80 grams</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold text-slate-900 text-sm">Cardamom</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">80 g pack</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">₹500</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Price matches</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span id="dup-row-cardamom80-qty" class="font-bold font-mono text-slate-900 text-sm">12 packs</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Source unclear</span>
+                </td>
+                <td id="dup-row-cardamom80-status" class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">
+                    Needs count
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Physical verification</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Warning / Resolution Banner Matching Figma Screen -->
+        <div id="dup-warning-banner" class="bg-rose-50/80 border border-rose-200 rounded-xl p-4 flex items-start gap-3.5 text-rose-950 shadow-2xs">
+          <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-bold text-rose-950 text-xs">Do not add the three quantities together</p>
+            <p class="text-rose-900 text-xs font-medium leading-relaxed mt-0.5">
+              Repeated receipts may be present. Confirm the physical balance and source movements before publishing a merged balance.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Resolution Checklist (4 cols) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Resolution checklist</h3>
+
+        <!-- Checklist details -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Canonical SKU</span>
+            <span class="font-mono font-bold text-slate-900 text-xs">AG-SP-001</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Pack / Unit</span>
+            <span class="font-semibold text-slate-800 text-xs">80 g · Pack</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Physical count</span>
+            <span id="dup-check-count" class="font-bold text-amber-700 text-xs">Pending review</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Receipt reconciliation</span>
+            <span id="dup-check-reconcile" class="font-semibold text-slate-700 text-xs">Not completed</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Approval</span>
+            <span id="dup-check-approval" class="font-bold text-slate-900 text-xs">Required</span>
+          </div>
+        </div>
+
+        <!-- Safe resolution guidelines -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Safe resolution</p>
+          <ul class="space-y-1 text-slate-600 leading-relaxed">
+            <li>• Map genuine duplicates to the canonical SKU.</li>
+            <li>• Keep old IDs for historical bill lookup.</li>
+            <li>• Preserve legitimate batch price differences.</li>
+            <li>• Apply only an approved stock correction.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <a href="/stock-audit" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-regular fa-circle-check text-xs text-emerald-700"></i> Send for Stock Audit
+          </a>
+          <a href="/stock-ledger" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-book-open text-xs text-slate-500"></i> Review Source Ledger
+          </a>
+          <button id="btn-merge-duplicates" onclick="handleMergeDuplicatesAction()" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-md">
+            <i class="fa-solid fa-code-merge text-xs"></i> Merge &amp; Apply Balances
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ======================================================== -->
+  <!-- SUBPANE 6: BARCODE MAPPING (EXACT FIGMA SCREEN V2-09)    -->
+  <!-- ======================================================== -->
+  <div id="subpane-barcode-mapping" class="subpane hidden grid grid-cols-12 gap-6">
+    <!-- Left Column: Barcode Lookup Register & Conflict Warning (8 cols) -->
+    <div class="col-span-8 space-y-5">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Barcode lookup register</h3>
+
+        <!-- Lookup Register Table -->
+        <div class="border border-slate-200 rounded-xl overflow-hidden shadow-2xs">
+          <table class="w-full text-left text-sm text-slate-700">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold text-xs uppercase tracking-wider">
+              <tr>
+                <th class="py-3 px-4">Barcode / Type</th>
+                <th class="py-3 px-4">Product / Variant</th>
+                <th class="py-3 px-4">Batch</th>
+                <th class="py-3 px-4">Price</th>
+                <th class="py-3 px-4">Lookup status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <!-- Row 1: 26010001 (Resolved) with light green highlight -->
+              <tr class="bg-emerald-50/70 hover:bg-emerald-50/90 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">26010001</span>
+                  <span class="block text-xs font-mono text-slate-400 mt-0.5">Code 128 · Batch</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">AG-SP-001</span>
+                  <span class="block text-xs text-slate-500 mt-0.5">Cardamom · 80 g</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">BT-1026-01</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Expiry Sep 27</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">₹500</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Batch price</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                    Resolved
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Exact batch lookup</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: 26010002 (Resolved) -->
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">26010002</span>
+                  <span class="block text-xs font-mono text-slate-400 mt-0.5">Code 128 · Batch</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">AG-SP-002</span>
+                  <span class="block text-xs text-slate-500 mt-0.5">Black Pepper · 100 g</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">BT-1026-02</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Expiry Sep 27</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">₹300</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Batch price</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                    Resolved
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Exact batch lookup</span>
+                </td>
+              </tr>
+
+              <!-- Row 3: AG-SP-001 (Choose batch) -->
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">AG-SP-001</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Legacy product code</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">AG-SP-001</span>
+                  <span class="block text-xs text-slate-500 mt-0.5">Cardamom · 80 g</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-semibold text-amber-700 text-sm">Multiple</span>
+                  <span class="block text-xs text-slate-400 mt-0.5">Batch required</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="font-bold font-mono text-slate-900 text-sm">₹480–500</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Select valid batch</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-amber-100 text-amber-800">
+                    Choose batch
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">No arbitrary price</span>
+                </td>
+              </tr>
+
+              <!-- Row 4: 8901234500012 (Conflict row) -->
+              <tr id="barcode-row-conflict" class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-4">
+                  <span id="barcode-code-conflict" class="font-bold font-mono text-rose-700 text-sm">8901234500012</span>
+                  <span id="barcode-type-conflict" class="block text-xs text-rose-600 mt-0.5">Legacy conflict</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span id="barcode-var-conflict" class="font-bold font-mono text-slate-900 text-sm">AG-SP-001 / 009</span>
+                  <span id="barcode-pack-conflict" class="block text-xs text-slate-500 mt-0.5">80 g / 100 g</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span id="barcode-batch-conflict" class="font-semibold text-rose-700 text-sm">Unresolved</span>
+                  <span id="barcode-note-conflict" class="block text-xs text-slate-400 mt-0.5">Two variants</span>
+                </td>
+                <td class="py-3.5 px-4">
+                  <span id="barcode-price-conflict" class="font-bold font-mono text-slate-900 text-sm">₹500 / 650</span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Different packs</span>
+                </td>
+                <td id="barcode-status-cell-conflict" class="py-3.5 px-4">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-rose-100 text-rose-800">
+                    Blocked
+                  </span>
+                  <span class="block text-[11px] text-slate-400 mt-0.5">Review physical labels</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Warning / Resolution Banner Matching Figma Screen -->
+        <div id="barcode-warning-banner" class="bg-rose-50/80 border border-rose-200 rounded-xl p-4 flex items-start gap-3.5 text-rose-950 shadow-2xs">
+          <i class="fa-solid fa-triangle-exclamation text-rose-500 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-bold text-rose-950 text-xs">Conflicting codes cannot add a bill item</p>
+            <p class="text-rose-900 text-xs font-medium leading-relaxed mt-0.5">
+              Inspect the packs, relabel the conflicting stock and verify a scan before enabling the new mapping.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Scanner Feedback & Controls (4 cols) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Scanner feedback</h3>
+
+        <!-- Scanner Details -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Scanner</span>
+            <span class="font-bold text-slate-900 text-xs">BOXP BPS120</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Connection</span>
+            <span class="font-semibold text-slate-800 text-xs">USB keyboard mode</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Recognised scan</span>
+            <span class="font-semibold text-slate-800 text-xs">Show exact item</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Unknown / Conflict</span>
+            <span class="font-bold text-rose-600 text-xs">Block item selection</span>
+          </div>
+        </div>
+
+        <!-- Expected Scan Behaviour info card -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-1.5 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Expected scan behaviour</p>
+          <ul class="space-y-1 text-slate-600 leading-relaxed">
+            <li>• Product + pack size + batch + price appear together.</li>
+            <li>• A repeat scan may add another unit with feedback.</li>
+            <li>• Unknown codes require authorised mapping.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <a href="/barcode-labels" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-sm">
+            <i class="fa-solid fa-barcode text-xs"></i> Generate Batch Labels
+          </a>
+          <button onclick="switchProductSubTab('pack-sizes')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-tags text-xs"></i> Review Product Identity
+          </button>
+          <button id="btn-resolve-barcode-conflict" onclick="handleResolveBarcodeConflict()" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-md">
+            <i class="fa-solid fa-shield-halved text-xs"></i> Resolve &amp; Map Barcode
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const subTabHeaders = {
+    'product-master': {
+      title: 'Product Master',
+      subtitle: 'One sellable variant per SKU, with controlled categories, pack sizes and prices.'
+    },
+    'new-product': {
+      title: 'New Product',
+      subtitle: 'Create one sellable variant with an approved category, pack size and unique SKU.'
+    },
+    'pack-sizes': {
+      title: 'Product, Pack Size & Prices',
+      subtitle: 'Keep product identity, units, batch prices and approvals together.'
+    },
+    'categories': {
+      title: 'Categories & Classification',
+      subtitle: 'Create and manage the categories Ayurgreen needs. The total updates as categories are added.'
+    },
+    'duplicate-review': {
+      title: 'Duplicate Product Review',
+      subtitle: 'Compare identities, source transactions and physical counts before resolving duplicates.'
+    },
+    'barcode-mapping': {
+      title: 'Barcode Mapping & Conflicts',
+      subtitle: 'Resolve each scan to one exact product variant or batch.'
+    }
+  };
+
+  function switchProductSubTab(tabName) {
+    // 1. Hide all subpanes
+    document.querySelectorAll('.subpane').forEach(el => el.classList.add('hidden'));
+
+    // 2. Show target subpane
+    const targetPane = document.getElementById(`subpane-${tabName}`);
+    if (targetPane) {
+      targetPane.classList.remove('hidden');
+    }
+
+    // 3. Update Title & Subtitle
+    const headerInfo = subTabHeaders[tabName] || subTabHeaders['product-master'];
+    document.getElementById('view-title').innerText = headerInfo.title;
+    document.getElementById('view-subtitle').innerText = headerInfo.subtitle;
+
+    // Update Header Badge
+    const viewBadge = document.getElementById('view-badge');
+    if (viewBadge) {
+      if (tabName === 'duplicate-review' || tabName === 'barcode-mapping') {
+        viewBadge.innerHTML = `
+          <span class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-300 font-sans flex items-center gap-2 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> Review required
+          </span>
+        `;
+      } else {
+        viewBadge.innerHTML = `
+          <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 font-sans flex items-center gap-2 shadow-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Single branch
+          </span>
+        `;
+      }
+    }
+
+    // 4. Handle New Product vs Standard View Controls & KPI Cards
+    const isNewProduct = (tabName === 'new-product');
+    const standardKpi = document.getElementById('products-kpi-standard');
+    const newProductKpi = document.getElementById('products-kpi-new-product');
+    const newProductSearchBar = document.getElementById('new-product-search-bar');
+    const subtabsNav = document.getElementById('product-subtabs-nav');
+
+    if (isNewProduct) {
+      standardKpi.classList.add('hidden');
+      newProductKpi.classList.remove('hidden');
+      newProductSearchBar.classList.remove('hidden');
+      subtabsNav.classList.add('hidden');
+    } else {
+      standardKpi.classList.remove('hidden');
+      newProductKpi.classList.add('hidden');
+      newProductSearchBar.classList.add('hidden');
+      subtabsNav.classList.remove('hidden');
+
+      // Update Pill Highlight
+      document.querySelectorAll('.subtab-btn').forEach(btn => {
+        btn.classList.remove('bg-[#184737]', 'text-white', 'font-bold', 'shadow-sm');
+        btn.classList.add('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+      });
+      const activeBtn = document.getElementById(`subtab-${tabName}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('bg-white', 'text-slate-600', 'border', 'border-slate-200');
+        activeBtn.classList.add('bg-[#184737]', 'text-white', 'font-bold', 'shadow-sm');
+      }
+    }
+
+    if (tabName === 'categories' || tabName === 'new-product') {
+      renderCategoriesList();
+    } else if (tabName === 'product-master') {
+      renderProductMasterTable();
+    }
+  }
+
+  function selectProductDetail(name, sku, pack, onHand, curPrice, oldPrice, cat, batches) {
+    document.getElementById('dt-name').innerText = name;
+    document.getElementById('dt-sku').innerText = sku;
+    document.getElementById('dt-unit').innerText = 'Retail pack';
+    document.getElementById('dt-batches').innerText = batches || '1';
+    document.getElementById('dt-cat').innerText = cat;
+
+    // Pack sizes subpane form & side panel
+    if (document.getElementById('psp-name')) document.getElementById('psp-name').value = name.replace(/ · .*/, '');
+    if (document.getElementById('psp-sku')) document.getElementById('psp-sku').value = sku;
+    if (document.getElementById('psp-pack')) document.getElementById('psp-pack').value = pack;
+    if (document.getElementById('psp-cat')) document.getElementById('psp-cat').value = cat;
+
+    if (document.getElementById('psp-side-sku')) document.getElementById('psp-side-sku').innerText = sku;
+    if (document.getElementById('psp-side-product')) document.getElementById('psp-side-product').innerText = name;
+    if (document.getElementById('psp-side-onhand')) document.getElementById('psp-side-onhand').innerText = onHand;
+    if (document.getElementById('psp-side-curprice')) document.getElementById('psp-side-curprice').innerText = curPrice;
+    if (document.getElementById('psp-side-oldprice')) document.getElementById('psp-side-oldprice').innerText = oldPrice || curPrice;
+  }
+
+  // ========================================================
+  // DYNAMIC CATEGORIES CATALOG ENGINE (WITH LOCAL PERSISTENCE)
+  // ========================================================
+  const DEFAULT_CATEGORIES = [
+    {
+      id: 'cat_c01',
+      code: 'C01',
+      name: 'Spices (sample)',
+      rawName: 'Spices',
+      value: 'SPICES',
+      badgeText: 'Draft name',
+      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+      count: '42 example products',
+      desc: 'Whole & ground culinary spices'
+    },
+    {
+      id: 'cat_c02',
+      code: 'C02',
+      name: 'Herbal powders (sample)',
+      rawName: 'Herbal powders',
+      value: 'HERBAL_POWDERS',
+      badgeText: 'Draft name',
+      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+      count: '31 example products',
+      desc: 'Single herb & churna preparations'
+    },
+    {
+      id: 'cat_c03',
+      code: 'C03',
+      name: 'Herbal oils (sample)',
+      rawName: 'Herbal oils',
+      value: 'HERBAL_OILS',
+      badgeText: 'Draft name',
+      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
+      count: '12 example products',
+      desc: 'Thailams, hair & massage oils'
+    },
+    {
+      id: 'cat_c04',
+      code: 'C04',
+      name: 'Other products (sample)',
+      rawName: 'Other products',
+      value: 'OTHER',
+      badgeText: 'Name pending',
+      badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
+      count: '43 example products',
+      desc: 'General Ayurvedic retail inventory'
+    }
+  ];
+
+  function getCustomCategories() {
+    try {
+      return JSON.parse(localStorage.getItem('ayurgreen_custom_categories')) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getAllCategories() {
+    const custom = getCustomCategories();
+    const merged = [...DEFAULT_CATEGORIES];
+    custom.forEach(cc => {
+      if (!merged.some(c => c.code === cc.code || c.name.toLowerCase() === cc.name.toLowerCase())) {
+        merged.push(cc);
+      }
+    });
+    return merged;
+  }
+
+  function renderCategoriesList() {
+    const container = document.getElementById('category-cards-container');
+    const allCats = getAllCategories();
+
+    if (container) {
+      container.innerHTML = allCats.map(cat => `
+        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-emerald-300 transition shadow-2xs">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">${cat.code} · ${cat.name}</h4>
+            <span class="text-xs font-semibold ${cat.badgeClass} px-2.5 py-0.5 rounded-full border">${cat.badgeText}</span>
+          </div>
+          <p class="text-xs text-slate-500 font-medium mt-1">${cat.count}</p>
+          ${cat.desc ? `<p class="text-[11px] text-slate-400 mt-0.5">${cat.desc}</p>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // Update KPI counter at top
+    const statCat = document.getElementById('stat-categories-count');
+    if (statCat) statCat.innerText = allCats.length;
+
+    // Update Category list count badge
+    const countBadge = document.getElementById('cat-list-count-badge');
+    if (countBadge) countBadge.innerText = `${allCats.length} active categories`;
+
+    // Update Category Settings panel
+    const catSetting = document.getElementById('cat-settings-total-count');
+    if (catSetting) catSetting.innerText = `${allCats.length} · Total active`;
+
+    // Update the Category select dropdown in "+ New Product" form
+    const npCatSelect = document.getElementById('np-category');
+    if (npCatSelect) {
+      const curVal = npCatSelect.value;
+      npCatSelect.innerHTML = `<option value="">Select approved category</option>` +
+        allCats.map(cat => `<option value="${cat.value || cat.code}">${cat.name} (${cat.code})</option>`).join('');
+      if (curVal) npCatSelect.value = curVal;
+    }
+  }
+
+  function handleSaveCategory() {
+    const name = document.getElementById('cat-name-input').value.trim();
+    const desc = document.getElementById('cat-desc-input').value.trim();
+    if (!name) {
+      showToast('Please enter a category name.', 'warning');
+      return;
+    }
+
+    const allCats = getAllCategories();
+    // Check for duplicate name
+    if (allCats.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+      showToast(`Category "${name}" already exists!`, 'warning');
+      return;
+    }
+
+    const nextNum = allCats.length + 1;
+    const code = `C${String(nextNum).padStart(2, '0')}`;
+    const valKey = name.toUpperCase().replace(/[^A-Z0-9]/g, '_');
+
+    const newCat = {
+      id: 'cat_' + Date.now(),
+      code: code,
+      name: name,
+      rawName: name,
+      desc: desc || 'Custom category',
+      value: valKey,
+      badgeText: 'Active',
+      badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-300',
+      count: '0 products',
+      isCustom: true
+    };
+
+    const custom = getCustomCategories();
+    custom.push(newCat);
+    localStorage.setItem('ayurgreen_custom_categories', JSON.stringify(custom));
+
+    renderCategoriesList();
+
+    document.getElementById('cat-name-input').value = '';
+    document.getElementById('cat-desc-input').value = '';
+
+    showToast(`Category "${code} · ${name}" created and added to categories!`, 'success');
+  }
+
+  // ========================================================
+  // DYNAMIC PRODUCTS CATALOG ENGINE (WITH NEELABRINGATHI & CUSTOM PRODUCTS)
+  // ========================================================
+  const DEFAULT_PRODUCTS = [
+    {
+      id: 'prod_cardamom',
+      name: 'Cardamom · 80 g',
+      rawName: 'Cardamom',
+      sku: 'AG-SP-001',
+      categoryCode: 'C01',
+      category: 'C01 · Spices (sample)',
+      pack: '80 g',
+      batch: 'BT-1026-01 + 1',
+      batchNote: '2 valid batches',
+      price: '₹480–500',
+      oldPrice: '₹480',
+      priceNote: 'By selected batch',
+      stock: '124 packs',
+      stockColor: 'text-slate-900',
+      reorderNote: 'Reorder 40',
+      status: 'Approved',
+      badgeClass: 'bg-emerald-100 text-emerald-800',
+      statusSub: 'One SKU · 80 g',
+      validBatches: '2'
+    },
+    {
+      id: 'prod_neelabringathi',
+      name: 'Neelabringathi Tailam · 200 ml',
+      rawName: 'Neelabringathi Tailam',
+      sku: 'AG-OL-005',
+      categoryCode: 'C03',
+      category: 'C03 · Herbal oils',
+      pack: '200 ml',
+      batch: 'BT-1026-09',
+      batchNote: 'Expiry 31 Oct 28',
+      price: '₹380',
+      oldPrice: '₹380',
+      priceNote: 'Selling price',
+      stock: '45 packs',
+      stockColor: 'text-slate-900',
+      reorderNote: 'Reorder 15',
+      status: 'Approved',
+      badgeClass: 'bg-emerald-100 text-emerald-800',
+      statusSub: 'One SKU · 200 ml',
+      validBatches: '1'
+    },
+    {
+      id: 'prod_pepper',
+      name: 'Black Pepper · 100 g',
+      rawName: 'Black Pepper',
+      sku: 'AG-SP-002',
+      categoryCode: 'C01',
+      category: 'C01 · Spices (sample)',
+      pack: '100 g',
+      batch: 'BT-1026-02',
+      batchNote: 'Expiry 30 Sep 27',
+      price: '₹300',
+      oldPrice: '₹300',
+      priceNote: 'Selling price',
+      stock: '18 packs',
+      stockColor: 'text-amber-700',
+      reorderNote: 'Reorder 25',
+      status: 'Low stock',
+      badgeClass: 'bg-amber-100 text-amber-800',
+      statusSub: '7 below reorder',
+      validBatches: '1'
+    },
+    {
+      id: 'prod_turmeric',
+      name: 'Turmeric · 100 g',
+      rawName: 'Turmeric',
+      sku: 'AG-HB-003',
+      categoryCode: 'C02',
+      category: 'C02 · Herbal powders',
+      pack: '100 g',
+      batch: 'BT-0926-04',
+      batchNote: 'Expiry 12 Nov 26',
+      price: '₹200',
+      oldPrice: '₹200',
+      priceNote: 'Selling price',
+      stock: '22 packs',
+      stockColor: 'text-slate-900',
+      reorderNote: 'Available 22',
+      status: 'Expiring soon',
+      badgeClass: 'bg-amber-100 text-amber-800',
+      statusSub: '19 days left',
+      validBatches: '1'
+    },
+    {
+      id: 'prod_tea',
+      name: 'Green Tea · 100 g',
+      rawName: 'Green Tea',
+      sku: 'AG-TE-004',
+      categoryCode: 'C02',
+      category: 'C02 · Herbal powders',
+      pack: '100 g',
+      batch: 'BT-1026-08',
+      batchNote: 'Expiry 30 Sep 27',
+      price: '₹250',
+      oldPrice: '₹250',
+      priceNote: 'Selling price',
+      stock: '0 packs',
+      stockColor: 'text-rose-700',
+      reorderNote: 'Reorder 20',
+      status: 'Out of stock',
+      badgeClass: 'bg-rose-100 text-rose-800',
+      statusSub: 'Reorder needed',
+      validBatches: '0'
+    }
+  ];
+
+  function getCustomProducts() {
+    try {
+      return JSON.parse(localStorage.getItem('ayurgreen_custom_products')) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function getAllProducts() {
+    const custom = getCustomProducts();
+    let stockBalances = {};
+    try {
+      stockBalances = JSON.parse(localStorage.getItem('ayurgreen_stock_balances')) || {};
+    } catch(e) {}
+
+    const merged = [];
+    custom.forEach(c => merged.push(Object.assign({}, c)));
+    DEFAULT_PRODUCTS.forEach(dp => {
+      if (!merged.some(p => p.sku === dp.sku || p.name.toLowerCase() === dp.name.toLowerCase())) {
+        merged.push(Object.assign({}, dp));
+      }
+    });
+
+    // Apply live dynamic stock balances from sales
+    merged.forEach(p => {
+      if (stockBalances[p.sku] !== undefined) {
+        const bal = stockBalances[p.sku];
+        p.stock = `${bal} packs`;
+        if (bal === 0) {
+          p.status = 'Out of stock';
+          p.badgeClass = 'bg-rose-100 text-rose-800';
+          p.stockColor = 'text-rose-700';
+          p.statusSub = 'Reorder needed';
+        } else if (bal < 20) {
+          p.status = 'Low stock';
+          p.badgeClass = 'bg-amber-100 text-amber-800';
+          p.stockColor = 'text-amber-700';
+          p.statusSub = 'Below reorder';
+        } else {
+          p.status = 'Approved';
+          p.badgeClass = 'bg-emerald-100 text-emerald-800';
+          p.stockColor = 'text-slate-900';
+          p.statusSub = `One SKU · ${p.pack}`;
+        }
+      }
+    });
+
+    return merged;
+  }
+
+  let selectedProductSku = 'AG-SP-001';
+
+  function renderProductMasterTable(filterQuery = '') {
+    const tbody = document.getElementById('product-master-tbody');
+    if (!tbody) return;
+
+    const allProducts = getAllProducts();
+    const query = (filterQuery || '').trim().toLowerCase();
+
+    const filtered = allProducts.filter(p =>
+      !query ||
+      p.name.toLowerCase().includes(query) ||
+      p.sku.toLowerCase().includes(query) ||
+      (p.category && p.category.toLowerCase().includes(query))
+    );
+
+    // Update count badge & KPI
+    const countBadge = document.getElementById('pm-records-count-badge');
+    if (countBadge) countBadge.innerText = `${filtered.length} records`;
+
+    const kpiCount = document.getElementById('stat-products-count');
+    if (kpiCount) kpiCount.innerText = 128 + getCustomProducts().length;
+
+    if (filtered.length === 0) {
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5" class="py-10 text-center text-slate-400">
+            <i class="fa-solid fa-box-open text-3xl text-slate-300 block mb-2"></i>
+            <p class="font-bold text-slate-700">No products match "${filterQuery}"</p>
+            <p class="text-xs text-slate-400 mt-1">Try another search term or click "+ New Product" to add it.</p>
+          </td>
+        </tr>
+      `;
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((p, idx) => {
+      const isSelected = (p.sku === selectedProductSku);
+      const rowHighlight = isSelected
+        ? 'bg-emerald-50/70 hover:bg-emerald-50 border-l-4 border-l-emerald-600'
+        : 'hover:bg-slate-50/80';
+
+      return `
+        <tr class="${rowHighlight} cursor-pointer transition" onclick="handleProductRowClick('${p.sku}')">
+          <td class="py-3.5 px-4">
+            <span class="font-extrabold text-slate-900">${p.name}</span>
+            <span class="block text-xs text-slate-500 font-mono">${p.sku} · ${p.categoryCode || 'C01'}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="font-bold text-slate-900">${p.batch}</span>
+            <span class="block text-xs text-slate-500 font-medium">${p.batchNote}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="font-bold text-slate-900 font-mono">${p.price}</span>
+            <span class="block text-xs text-slate-500">${p.priceNote}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="font-bold ${p.stockColor || 'text-slate-900'} font-mono">${p.stock}</span>
+            <span class="block text-xs text-slate-500">${p.reorderNote}</span>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold ${p.badgeClass}">
+              ${p.status}
+            </span>
+            <span class="block text-[11px] text-slate-400 mt-0.5">${p.statusSub}</span>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function handleProductRowClick(sku) {
+    selectedProductSku = sku;
+    const all = getAllProducts();
+    const p = all.find(item => item.sku === sku);
+    if (p) {
+      selectProductDetail(p.name, p.sku, p.pack, p.stock, p.price, p.oldPrice || p.price, p.category, p.validBatches || '1');
+      renderProductMasterTable(document.getElementById('pm-search-input')?.value || '');
+    }
+  }
+
+  function handleProductSearch(e) {
+    renderProductMasterTable(e.target.value);
+  }
+
+  function handleSaveNewProduct() {
+    const name = document.getElementById('np-name').value.trim();
+    const cat = document.getElementById('np-category').value;
+    const pack = document.getElementById('np-pack-size').value.trim();
+    const cost = document.getElementById('np-cost').value.trim();
+    const price = document.getElementById('np-price').value.trim();
+    const barcode = document.getElementById('np-barcode').value.trim();
+
+    if (!name || !cat || !pack) {
+      showToast('Please fill all required fields (Product name, Category and Pack size).', 'warning');
+      return;
+    }
+
+    // Determine category details & SKU prefix dynamically
+    const allCats = getAllCategories();
+    const chosenCat = allCats.find(c => c.value === cat || c.code === cat);
+
+    let catCode = chosenCat ? chosenCat.code : 'C01';
+    let catName = chosenCat ? `${chosenCat.code} · ${chosenCat.name}` : 'C01 · Spices';
+    let catPrefix = 'AG-SP';
+
+    if (catCode === 'C03' || (chosenCat && chosenCat.name.toLowerCase().includes('oil'))) {
+      catPrefix = 'AG-OL';
+    } else if (catCode === 'C02' || (chosenCat && chosenCat.name.toLowerCase().includes('powder'))) {
+      catPrefix = 'AG-HB';
+    } else if (chosenCat && chosenCat.name.toLowerCase().includes('tea')) {
+      catPrefix = 'AG-TE';
+    } else if (catCode !== 'C01') {
+      catPrefix = 'AG-PRD';
+    }
+
+    const custom = getCustomProducts();
+    const skuSeq = String(5 + custom.length).padStart(3, '0');
+    const generatedSku = `${catPrefix}-${skuSeq}`;
+    const formattedPrice = price ? (price.startsWith('₹') ? price : `₹${price}`) : '₹380';
+
+    const newProd = {
+      id: 'prod_' + Date.now(),
+      name: `${name} · ${pack}`,
+      rawName: name,
+      sku: generatedSku,
+      categoryCode: catCode,
+      category: catName,
+      pack: pack,
+      batch: `BT-1026-${skuSeq}`,
+      batchNote: 'Opening batch pending',
+      price: formattedPrice,
+      oldPrice: formattedPrice,
+      priceNote: 'Selling price',
+      stock: '0 packs',
+      stockColor: 'text-slate-900',
+      reorderNote: 'Opening stock pending',
+      status: 'Approved',
+      badgeClass: 'bg-emerald-100 text-emerald-800',
+      statusSub: `One SKU · ${pack}`,
+      validBatches: '1',
+      isCustom: true
+    };
+
+    custom.unshift(newProd);
+    localStorage.setItem('ayurgreen_custom_products', JSON.stringify(custom));
+
+    selectedProductSku = generatedSku;
+
+    showToast(`Product "${name} · ${pack}" saved and added to Product Master with SKU ${generatedSku}!`, 'success');
+
+    // Reset input fields
+    document.getElementById('np-name').value = '';
+    document.getElementById('np-pack-size').value = '';
+    if (document.getElementById('np-cost')) document.getElementById('np-cost').value = '';
+    if (document.getElementById('np-price')) document.getElementById('np-price').value = '';
+    if (document.getElementById('np-barcode')) document.getElementById('np-barcode').value = '';
+
+    // Switch to Product Master view and render table
+    setTimeout(() => {
+      switchProductSubTab('product-master');
+      renderProductMasterTable();
+      handleProductRowClick(generatedSku);
+    }, 700);
+  }
+
+  // ========================================================
+  // DYNAMIC ACTION HANDLERS FOR REMAINING PRODUCT SUBTABS
+  // ========================================================
+
+  // 1. Save Pack Size and Price Changes
+  function handleSavePackSizeAndPrices() {
+    const sku = (document.getElementById('psp-sku')?.value || selectedProductSku || 'AG-SP-001').trim();
+    const name = (document.getElementById('psp-name')?.value || 'Cardamom').trim();
+    const pack = (document.getElementById('psp-pack')?.value || '80 g').trim();
+    const cat = (document.getElementById('psp-cat')?.value || 'C01 · Spices (sample)').trim();
+
+    if (!name || !pack) {
+      showToast('Product name and pack size cannot be blank.', 'warning');
+      return;
+    }
+
+    const all = getAllProducts();
+    const item = all.find(p => p.sku === sku);
+    if (item) {
+      item.rawName = name;
+      item.pack = pack;
+      item.name = `${name} · ${pack}`;
+      item.category = cat;
+
+      // Update in custom products if present
+      let custom = getCustomProducts();
+      const customIdx = custom.findIndex(p => p.sku === sku);
+      if (customIdx >= 0) {
+        custom[customIdx] = item;
+        localStorage.setItem('ayurgreen_custom_products', JSON.stringify(custom));
+      } else {
+        // Save as override in custom products
+        custom.unshift(item);
+        localStorage.setItem('ayurgreen_custom_products', JSON.stringify(custom));
+      }
+    }
+
+    // Update detail pane
+    selectProductDetail(`${name} · ${pack}`, sku, pack, '124 packs', '₹500', '₹480', cat, '2');
+    renderProductMasterTable(document.getElementById('pm-search-input')?.value || '');
+
+    showToast(`Saved identity & pack size: ${name} · ${pack} (${sku}) updated!`, 'success');
+  }
+
+  // 2. Duplicate Review: Merge & Apply Balances
+  function handleMergeDuplicatesAction() {
+    // Update Row 2 (CARD80)
+    const rowCard80Status = document.getElementById('dup-row-card80-status');
+    if (rowCard80Status) {
+      rowCard80Status.innerHTML = `
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-check text-[10px] mr-1"></i> Merged into AG-SP-001
+        </span>
+        <span class="block text-[11px] text-slate-400 mt-0.5">Alias preserved</span>
+      `;
+    }
+
+    // Update Row 3 (CARDAMOM-80)
+    const rowCardamom80Status = document.getElementById('dup-row-cardamom80-status');
+    if (rowCardamom80Status) {
+      rowCardamom80Status.innerHTML = `
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-check text-[10px] mr-1"></i> Merged into AG-SP-001
+        </span>
+        <span class="block text-[11px] text-slate-400 mt-0.5">Alias preserved</span>
+      `;
+    }
+
+    // Update Checklist
+    const chkCount = document.getElementById('dup-check-count');
+    if (chkCount) chkCount.innerHTML = '<span class="font-bold text-emerald-700 text-xs">Verified 124 packs</span>';
+
+    const chkReconcile = document.getElementById('dup-check-reconcile');
+    if (chkReconcile) chkReconcile.innerHTML = '<span class="font-bold text-emerald-700 text-xs">Reconciled</span>';
+
+    const chkApproval = document.getElementById('dup-check-approval');
+    if (chkApproval) chkApproval.innerHTML = '<span class="font-bold text-emerald-700 text-xs">Approved by Manager</span>';
+
+    // Update Warning Banner to Resolved Success Banner
+    const dupBanner = document.getElementById('dup-warning-banner');
+    if (dupBanner) {
+      dupBanner.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-start gap-3.5 text-emerald-950 shadow-2xs';
+      dupBanner.innerHTML = `
+        <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0"></i>
+        <div>
+          <p class="font-bold text-emerald-950 text-xs">Duplicate group resolved and merged</p>
+          <p class="text-emerald-900 text-xs font-medium leading-relaxed mt-0.5">
+            CARD80 and CARDAMOM-80 successfully mapped to canonical SKU AG-SP-001 with verified balance of 124 packs.
+          </p>
+        </div>
+      `;
+    }
+
+    // Decrement KPI Counter
+    const kpiDup = document.getElementById('stat-duplicate-count');
+    if (kpiDup) {
+      kpiDup.innerText = '11';
+    }
+
+    // Update Button State
+    const btnMerge = document.getElementById('btn-merge-duplicates');
+    if (btnMerge) {
+      btnMerge.innerHTML = '<i class="fa-solid fa-check text-xs"></i> Merged Successfully';
+      btnMerge.disabled = true;
+      btnMerge.className = 'w-full py-2.5 bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 opacity-90 cursor-default';
+    }
+
+    showToast('Duplicate group resolved! CARD80 & CARDAMOM-80 merged into AG-SP-001. Remaining duplicate groups: 11', 'success');
+  }
+
+  // 3. Barcode Conflict Resolution: Map to Primary SKU
+  function handleResolveBarcodeConflict() {
+    // Update Conflict Row Data
+    const bBatch = document.getElementById('barcode-batch-conflict');
+    if (bBatch) bBatch.innerHTML = '<span class="font-semibold text-emerald-700 text-sm">Resolved</span><span class="block text-xs text-slate-400 mt-0.5">Assigned to AG-SP-001</span>';
+
+    const bVar = document.getElementById('barcode-var-conflict');
+    if (bVar) bVar.innerHTML = '<span class="font-bold font-mono text-slate-900 text-sm">AG-SP-001</span><span class="block text-xs text-slate-500 mt-0.5">80 g</span>';
+
+    const bPrice = document.getElementById('barcode-price-conflict');
+    if (bPrice) bPrice.innerHTML = '<span class="font-bold font-mono text-slate-900 text-sm">₹500</span><span class="block text-[11px] text-slate-400 mt-0.5">Per pack</span>';
+
+    const bStatus = document.getElementById('barcode-status-cell-conflict');
+    if (bStatus) {
+      bStatus.innerHTML = `
+        <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800">
+          <i class="fa-solid fa-check text-[10px] mr-1"></i> Active
+        </span>
+        <span class="block text-[11px] text-slate-400 mt-0.5">Unique mapping</span>
+      `;
+    }
+
+    // Update Warning Banner to Resolved Success Banner
+    const barBanner = document.getElementById('barcode-warning-banner');
+    if (barBanner) {
+      barBanner.className = 'bg-emerald-50 border border-emerald-300 rounded-xl p-4 flex items-start gap-3.5 text-emerald-950 shadow-2xs';
+      barBanner.innerHTML = `
+        <i class="fa-solid fa-circle-check text-emerald-600 text-base mt-0.5 shrink-0"></i>
+        <div>
+          <p class="font-bold text-emerald-950 text-xs">Barcode mapping resolved and verified</p>
+          <p class="text-emerald-900 text-xs font-medium leading-relaxed mt-0.5">
+            Barcode 8901234500012 is now uniquely assigned to Cardamom 80g (AG-SP-001). Conflict cleared for billing scanners.
+          </p>
+        </div>
+      `;
+    }
+
+    // Decrement KPI Counter
+    const kpiBar = document.getElementById('stat-barcode-count');
+    if (kpiBar) {
+      kpiBar.innerText = '5';
+    }
+
+    // Update Button State
+    const btnResolve = document.getElementById('btn-resolve-barcode-conflict');
+    if (btnResolve) {
+      btnResolve.innerHTML = '<i class="fa-solid fa-check text-xs"></i> Resolved &amp; Mapped';
+      btnResolve.disabled = true;
+      btnResolve.className = 'w-full py-2.5 bg-emerald-700 text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 opacity-90 cursor-default';
+    }
+
+    showToast('Barcode 8901234500012 resolved and mapped exclusively to AG-SP-001! Remaining conflicts: 5', 'success');
+  }
+
+  // Set default view on load to Product Master, render products & categories
+  document.addEventListener('DOMContentLoaded', () => {
+    switchProductSubTab('product-master');
+    renderProductMasterTable();
+    renderCategoriesList();
+  });
+</script>
+{% endblock %}

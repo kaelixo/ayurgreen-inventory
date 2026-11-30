@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Receipts - Ayurgreen Spices &amp; Herbals</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #printable-receipt-container, #printable-receipt-container * { visibility: visible; }
+      #printable-receipt-container { position: absolute; left: 0; top: 0; width: 100%; display: block !important; }
+    }
+  </style>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 font-sans antialiased min-h-screen flex">
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: CASH COUNTER BRAND & OPERATOR CONSOLE      -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-6 pb-4 border-b border-[#1b4d3b]">
+        <a href="/" class="block group">
+          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+          </div>
+        </a>
+
+        <!-- Cashier Operator Console Pill -->
+        <div class="mt-4 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white tracking-wide">Cash Counter C01</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5">Arun · Cashier</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1 text-xs font-medium">
+        <!-- 1. Cash Desk -->
+        <a href="/cash" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+          <span>Cash desk</span>
+        </a>
+
+        <!-- 2. Pending Payments -->
+        <a href="/pending-payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-regular fa-clock w-4 text-center text-slate-400"></i>
+            <span>Pending payments</span>
+          </div>
+          <span id="nav-pending-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4</span>
+        </a>
+
+        <!-- 3. Paid Bills -->
+        <a href="/paid-bills" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-regular fa-circle-check w-4 text-center text-slate-400"></i>
+          <span>Paid bills</span>
+        </a>
+
+        <!-- 4. Receipts (ACTIVE) -->
+        <a href="/receipts" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition bg-[#1d5341] text-white font-semibold shadow-xs">
+          <i class="fa-solid fa-receipt w-4 text-center text-emerald-400"></i>
+          <span>Receipts</span>
+        </a>
+
+        <!-- 5. Refund Requests -->
+        <a href="/refund-requests" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-arrow-rotate-left w-4 text-center text-slate-400"></i>
+          <span>Refund requests</span>
+        </a>
+
+        <!-- 6. Daily Closing -->
+        <a href="/daily-closing" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-table-cells w-4 text-center text-slate-400"></i>
+          <span>Daily closing</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Notice & Quick Links -->
+    <div class="p-4 space-y-3 border-t border-[#1b4d3b]">
+      <div class="p-3 rounded-xl bg-[#164332] border border-[#205440] text-xs">
+        <p class="font-bold text-white mb-0.5">Collect. Confirm. Complete.</p>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Record the driver incentive before the next customer.
+        </p>
+        <p class="text-[10px] font-bold text-emerald-300 tracking-wider uppercase mt-2 pt-1 border-t border-emerald-900/40">
+          Ayurgreen One Core
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
+        <a href="/" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        <a href="/billing" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          Billing <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE                                           -->
+  <!-- ======================================================== -->
+  <main class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5] pb-12">
+
+    <!-- Top Global Header Bar -->
+    <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+      <div class="flex items-center gap-3 text-xs">
+        <span class="font-black text-slate-800 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-500 font-medium">Cash Counter</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span class="text-slate-500 font-medium">21 Oct 2026 · Counter C01</span>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </div>
+        <button class="text-slate-400 hover:text-slate-600 transition relative">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+        <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Container -->
+    <div class="px-8 pt-6 pb-8 space-y-6 max-w-7xl">
+
+      <!-- Page Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Receipts</h2>
+          <p class="text-xs text-slate-500 mt-1">Print paid receipts, download copies and manage customer delivery.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+          <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 shadow-2xs">Today · 21 Oct</span>
+          <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 shadow-2xs text-emerald-700">Counter C01</span>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TOP 4 METRIC CARDS                                       -->
+      <!-- ======================================================== -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Card 1: Receipts generated -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Receipts generated</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-regular fa-file-lines"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-receipts-count" class="text-2xl font-black text-slate-900 tracking-tight">68</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Today · Paid payments only</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Queued messages -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Queued messages</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-inbox"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-queued-count" class="text-2xl font-black text-slate-900 tracking-tight">3</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Waiting to be sent</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Failed messages -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Failed messages</span>
+            <div class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-failed-count" class="text-2xl font-black text-amber-700 tracking-tight">2</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Retry or print a copy</p>
+          </div>
+        </div>
+
+        <!-- Card 4: Printed today -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Printed today</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-print"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-printed-count" class="text-2xl font-black text-slate-900 tracking-tight">12</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Includes reprints</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SEARCH, DATE & FILTER CONTROLS BAR                       -->
+      <!-- ======================================================== -->
+      <div class="bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-[240px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            id="receipt-search-input"
+            type="text"
+            placeholder="Search receipt, bill, customer or phone..."
+            class="w-full pl-9 pr-4 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-xl text-xs font-medium focus:outline-none transition"
+          >
+        </div>
+
+        <!-- Date Picker Pill -->
+        <div class="flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100 transition">
+          <i class="fa-regular fa-calendar text-slate-400"></i>
+          <span>21 Oct 2026</span>
+        </div>
+
+        <!-- Status Filter Dropdown -->
+        <select id="status-filter" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer hover:bg-slate-100 transition">
+          <option value="ALL">All statuses</option>
+          <option value="WhatsApp sent">WhatsApp sent</option>
+          <option value="WhatsApp queued">WhatsApp queued</option>
+          <option value="Delivery failed">Delivery failed</option>
+          <option value="Printed">Printed</option>
+        </select>
+
+        <!-- Visits Filter Dropdown -->
+        <select id="visit-filter" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer hover:bg-slate-100 transition">
+          <option value="ALL">All visits</option>
+          <option value="B30">Visit B30</option>
+          <option value="S08">Visit S08</option>
+          <option value="B27">Visit B27</option>
+          <option value="V14">Visit V14</option>
+        </select>
+
+        <!-- Export CSV Button -->
+        <button onclick="exportReceiptsCSV()" class="flex items-center gap-2 px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+          <i class="fa-solid fa-download text-slate-400"></i>
+          <span>Export</span>
+        </button>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- MAIN SPLIT WORKSPACE: TABLE (LEFT) + DETAIL (RIGHT)      -->
+      <!-- ======================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ====================================================== -->
+        <!-- LEFT COLUMN: RECEIPT HISTORY TABLE (7 COLS)             -->
+        <!-- ====================================================== -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <!-- Table Header Bar -->
+            <div class="p-4 px-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Receipt history</h3>
+              <span id="records-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">68 records</span>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="text-[11px] font-semibold text-slate-400 border-b border-slate-100 bg-slate-50/50">
+                    <th class="py-2.5 px-4">Receipt / Bill</th>
+                    <th class="py-2.5 px-4">Customer / Phone</th>
+                    <th class="py-2.5 px-4">Payment</th>
+                    <th class="py-2.5 px-4">Amount</th>
+                    <th class="py-2.5 px-4">Receipt delivery</th>
+                  </tr>
+                </thead>
+                <tbody id="receipts-tbody" class="divide-y divide-slate-100 font-medium">
+                  <!-- Dynamically populated via JS, initialized with mock data matching Figma -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="p-3.5 px-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span id="pagination-info">Showing 1-4 of 68</span>
+              <div class="flex items-center gap-1.5">
+                <button class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-600 disabled:opacity-50">Previous</button>
+                <button class="w-7 h-7 rounded-lg bg-[#143e2f] text-white font-bold flex items-center justify-center text-xs">1</button>
+                <button class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Callout Note -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex items-start gap-3">
+            <div class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs">
+              <i class="fa-regular fa-circle-check"></i>
+            </div>
+            <div class="text-xs">
+              <p class="font-bold text-slate-800">A message failure does not change payment</p>
+              <p class="text-slate-500 text-[11px] mt-0.5">
+                Retry delivery or issue a printed copy. Keep the same receipt number when reprinting.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- RIGHT COLUMN: SELECTED RECEIPT DETAIL INSPECTOR (5 COLS)-->
+        <!-- ====================================================== -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 space-y-4 sticky top-20">
+
+            <!-- Receipt Header & Status Badge -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 id="panel-receipt-id" class="text-base font-black text-slate-900 tracking-tight">RCPT-006216</h3>
+              <span id="panel-paid-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                PAID
+              </span>
+            </div>
+
+            <!-- Conditional WhatsApp Failure Banner -->
+            <div id="panel-failure-alert" class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/80 flex items-start gap-3">
+              <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm mt-0.5 shrink-0"></i>
+              <div>
+                <p id="panel-alert-title" class="text-xs font-bold text-rose-800">WhatsApp delivery failed</p>
+                <p id="panel-alert-desc" class="text-[11px] text-rose-700 mt-0.5 leading-relaxed">
+                  Temporary sending error. A printed copy can be issued while the digital message is retried.
+                </p>
+              </div>
+            </div>
+
+            <!-- Customer Details Block -->
+            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100">
+              <p id="panel-customer-name" class="text-sm font-bold text-slate-900">Mohammed Ali</p>
+              <p id="panel-customer-phone" class="text-xs text-slate-500 mt-0.5">+91 9XXXX XX118 · Consent recorded</p>
+            </div>
+
+            <!-- Metadata Key-Value Grid -->
+            <div class="space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 font-medium">Bill</span>
+                <span id="panel-bill-id" class="font-bold text-slate-900">BILL-008124</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 font-medium">Visit / Customer</span>
+                <span id="panel-visit-customer" class="font-semibold text-slate-700">B27 · Customer 05</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 font-medium">Payment</span>
+                <span id="panel-payment-method" class="font-semibold text-slate-700">Card · Approved</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 font-medium">Cashier / Generated</span>
+                <span id="panel-cashier-time" class="font-semibold text-slate-700">Arun · 3:08 PM</span>
+              </div>
+              <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+                <span class="text-xs font-bold text-slate-800">Receipt amount</span>
+                <span id="panel-receipt-amount" class="text-xl font-black text-slate-900">₹850</span>
+              </div>
+            </div>
+
+            <!-- Delivery History Timeline Box -->
+            <div class="space-y-2 pt-1">
+              <p class="text-xs font-bold text-slate-800">Delivery history</p>
+              <div id="panel-delivery-history" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs text-slate-600">
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  <span>3:08 PM · Paid receipt generated</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                  <span>3:08 PM · WhatsApp message queued</span>
+                </div>
+                <div id="panel-history-failed-item" class="flex items-center gap-2 text-rose-600 font-medium">
+                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
+                  <span>3:09 PM · Send failed · Retry available</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="space-y-2 pt-2">
+              <!-- Primary Retry WhatsApp Button -->
+              <button
+                id="btn-retry-whatsapp"
+                onclick="handleRetryWhatsApp()"
+                class="w-full py-3 px-4 bg-[#143e2f] hover:bg-[#1a4f3c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs"
+              >
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                <span id="btn-retry-text">Retry WhatsApp Delivery</span>
+              </button>
+
+              <!-- Secondary Actions: Print Copy & Download PDF -->
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  onclick="triggerPrintCopy()"
+                  class="w-full py-2.5 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition flex items-center justify-center gap-2 shadow-2xs"
+                >
+                  <i class="fa-solid fa-print text-slate-500"></i>
+                  <span>Print Copy</span>
+                </button>
+                <button
+                  onclick="triggerDownloadPDF()"
+                  class="w-full py-2.5 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition flex items-center justify-center gap-2 shadow-2xs"
+                >
+                  <i class="fa-solid fa-download text-slate-500"></i>
+                  <span>Download PDF</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Footnote -->
+            <p class="text-[11px] text-slate-400 text-center leading-relaxed pt-1">
+              Every reprint uses the same receipt ID. Driver incentive information stays off the customer receipt.
+            </p>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ======================================================== -->
+  <!-- THERMAL RECEIPT PRINT MODAL (HIDDEN ON SCREEN, PRINTABLE) -->
+  <!-- ======================================================== -->
+  <div id="receipt-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+        <h4 class="font-bold text-sm text-slate-900">Receipt Preview</h4>
+        <button onclick="closeReceiptModal()" class="text-slate-400 hover:text-slate-600 text-sm">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Printable Thermal Paper Format (80mm) -->
+      <div id="printable-receipt-container" class="font-mono text-xs bg-white text-black p-4 border border-dashed border-slate-300 rounded-lg space-y-2">
+        <div class="text-center space-y-0.5">
+          <p class="font-black text-sm uppercase">AYURGREEN</p>
+          <p class="text-[10px]">SPICES &amp; HERBALS</p>
+          <p class="text-[10px]">Kumily Road, Thekkady, Kerala</p>
+          <p class="text-[10px]">GSTIN: 32AABCU9603R1ZM</p>
+          <p class="text-[10px] font-bold border-y border-dashed border-slate-400 py-1 my-1">TAX INVOICE / CASH RECEIPT</p>
+        </div>
+
+        <div class="text-[11px] space-y-0.5 pt-1">
+          <div class="flex justify-between"><span class="text-slate-600">Receipt:</span><span id="modal-rcpt-id" class="font-bold">RCPT-006216</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Bill Ref:</span><span id="modal-bill-id" class="font-bold">BILL-008124</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Customer:</span><span id="modal-customer" class="font-bold">Mohammed Ali</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Phone:</span><span id="modal-phone">+91 9XXXX XX118</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Date/Time:</span><span>21/10/2026 3:08 PM</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Counter:</span><span>C01 · Arun</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Payment:</span><span id="modal-payment" class="font-bold">Card</span></div>
+        </div>
+
+        <div class="border-t border-dashed border-slate-400 pt-2 space-y-1">
+          <div class="flex justify-between font-bold text-[11px]">
+            <span>Item</span>
+            <span>Total</span>
+          </div>
+          <div id="modal-items-list" class="space-y-1 text-[11px]">
+            <div class="flex justify-between"><span>1x Green Tea (250g)</span><span>₹300.00</span></div>
+            <div class="flex justify-between"><span>1x Cardamom (50g)</span><span>₹550.00</span></div>
+          </div>
+        </div>
+
+        <div class="border-t border-dashed border-slate-400 pt-1.5 space-y-0.5 text-[11px]">
+          <div class="flex justify-between"><span class="text-slate-600">Subtotal:</span><span id="modal-subtotal">₹850.00</span></div>
+          <div class="flex justify-between"><span class="text-slate-600">Discount:</span><span>₹0.00</span></div>
+          <div class="flex justify-between font-black text-sm pt-1 border-t border-slate-400">
+            <span>TOTAL:</span>
+            <span id="modal-total">₹850.00</span>
+          </div>
+        </div>
+
+        <div class="text-center text-[10px] text-slate-500 pt-2 border-t border-dashed border-slate-400">
+          <p>Thank you for shopping at Ayurgreen!</p>
+          <p>Goods once sold can be exchanged within 7 days.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button onclick="window.print()" class="flex-1 py-2.5 bg-[#143e2f] hover:bg-[#1a4f3c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-print"></i>
+          <span>Print Now</span>
+        </button>
+        <button onclick="closeReceiptModal()" class="px-4 py-2.5 border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-xl text-xs font-bold transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT: LOGIC, DATA STORAGE & INTERACTION            -->
+  <!-- ======================================================== -->
+  <script>
+    // ----------------------------------------------------
+    // Initial Dataset matching Figma UI Screenshot 1:1
+    // ----------------------------------------------------
+    const initialReceipts = [
+      {
+        receiptId: "RCPT-006218",
+        billId: "BILL-008126",
+        customer: "Asha Menon",
+        phone: "+91 9XXXX XX456",
+        consent: true,
+        visit: "B30",
+        customerRef: "Customer 01",
+        driver: "Rajan George (DR-00197)",
+        vehicle: "KL 10 LM 6630",
+        paymentMethod: "Cash",
+        paymentNote: "Cash · Received ₹1,500",
+        counter: "Counter C01",
+        cashier: "Arun",
+        time: "3:15 PM",
+        amount: 1250,
+        deliveryStatus: "WhatsApp queued",
+        deliveryBadgeClass: "bg-amber-50 text-amber-700 border-amber-200",
+        deliverySubtext: "PDF is waiting to send",
+        history: [
+          { time: "3:15 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
+          { time: "3:15 PM", event: "WhatsApp message queued", color: "bg-amber-500", isError: false }
+        ]
+      },
+      {
+        receiptId: "RCPT-006217",
+        billId: "BILL-008125",
+        customer: "Riya Thomas",
+        phone: "+91 9XXXX XX242",
+        consent: true,
+        visit: "S08",
+        customerRef: "Customer 01",
+        driver: "Arun Kumar (DR-00210)",
+        vehicle: "KL 07 CD 5678",
+        paymentMethod: "UPI",
+        paymentNote: "UPI · Ref: 429188219",
+        counter: "Counter C01",
+        cashier: "Arun",
+        time: "3:10 PM",
+        amount: 600,
+        deliveryStatus: "WhatsApp sent",
+        deliveryBadgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
+        deliverySubtext: "Delivered · 3:10 PM",
+        history: [
+          { time: "3:10 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
+          { time: "3:10 PM", event: "WhatsApp message delivered to +91 9XXXX XX242", color: "bg-emerald-500", isError: false }
+        ]
+      },
+      {
+        receiptId: "RCPT-006216",
+        billId: "BILL-008124",
+        customer: "Mohammed Ali",
+        phone: "+91 9XXXX XX118",
+        consent: true,
+        visit: "B27",
+        customerRef: "Customer 05",
+        driver: "Rajesh Kumar (DR-00125)",
+        vehicle: "KL 06 AB 2234",
+        paymentMethod: "Card",
+        paymentNote: "Card · Approved",
+        counter: "Counter C01",
+        cashier: "Arun",
+        time: "3:08 PM",
+        amount: 850,
+        deliveryStatus: "Delivery failed",
+        deliveryBadgeClass: "bg-rose-50 text-rose-700 border-rose-200",
+        deliverySubtext: "Temporary send error",
+        history: [
+          { time: "3:08 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
+          { time: "3:08 PM", event: "WhatsApp message queued", color: "bg-slate-400", isError: false },
+          { time: "3:09 PM", event: "Send failed · Retry available", color: "bg-rose-500", isError: true }
+        ]
+      },
+      {
+        receiptId: "RCPT-006215",
+        billId: "BILL-008123",
+        customer: "Nikhil Das",
+        phone: "Phone not provided",
+        consent: false,
+        visit: "V14",
+        customerRef: "Customer 02",
+        driver: "Niyas Ali (DR-00301)",
+        vehicle: "KL 05 GH 9988",
+        paymentMethod: "Split",
+        paymentNote: "Split · Cash ₹500 + UPI ₹400",
+        counter: "Counter C01",
+        cashier: "Arun",
+        time: "3:05 PM",
+        amount: 900,
+        deliveryStatus: "Printed",
+        deliveryBadgeClass: "bg-sky-50 text-sky-700 border-sky-200",
+        deliverySubtext: "Customer copy issued",
+        history: [
+          { time: "3:05 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
+          { time: "3:05 PM", event: "Customer physical thermal copy printed", color: "bg-sky-500", isError: false }
+        ]
+      }
+    ];
+
+    let receiptsData = [];
+    let selectedReceiptId = "RCPT-006216"; // Default selected in Figma
+
+    function initReceipts() {
+      const stored = localStorage.getItem('ayurgreen_receipts_records');
+      if (stored) {
+        try {
+          receiptsData = JSON.parse(stored);
+        } catch(e) {
+          receiptsData = initialReceipts;
+        }
+      } else {
+        receiptsData = initialReceipts;
+        saveReceipts();
+      }
+
+      renderTable();
+      renderInspector();
+      updateMetricCounters();
+    }
+
+    function saveReceipts() {
+      localStorage.setItem('ayurgreen_receipts_records', JSON.stringify(receiptsData));
+    }
+
+    function updateMetricCounters() {
+      const totalGenerated = receiptsData.length > 4 ? receiptsData.length : 68;
+      const queued = receiptsData.filter(r => r.deliveryStatus === 'WhatsApp queued').length;
+      const failed = receiptsData.filter(r => r.deliveryStatus === 'Delivery failed').length;
+      const printed = receiptsData.filter(r => r.deliveryStatus === 'Printed').length + 11; // base 12
+
+      document.getElementById('metric-receipts-count').textContent = totalGenerated;
+      document.getElementById('metric-queued-count').textContent = queued;
+      document.getElementById('metric-failed-count').textContent = failed;
+      document.getElementById('metric-printed-count').textContent = printed;
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('receipts-tbody');
+      const searchQuery = (document.getElementById('receipt-search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('status-filter')?.value || 'ALL';
+      const visitFilter = document.getElementById('visit-filter')?.value || 'ALL';
+
+      let filtered = receiptsData.filter(r => {
+        const matchesSearch = !searchQuery ||
+          r.receiptId.toLowerCase().includes(searchQuery) ||
+          r.billId.toLowerCase().includes(searchQuery) ||
+          r.customer.toLowerCase().includes(searchQuery) ||
+          r.phone.toLowerCase().includes(searchQuery);
+
+        const matchesStatus = statusFilter === 'ALL' || r.deliveryStatus === statusFilter;
+        const matchesVisit = visitFilter === 'ALL' || r.visit === visitFilter;
+
+        return matchesSearch && matchesStatus && matchesVisit;
+      });
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400">
+              <i class="fa-solid fa-receipt text-2xl mb-2 block text-slate-300"></i>
+              No receipts found matching filters
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const isSelected = r.receiptId === selectedReceiptId;
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition ${
+          isSelected
+            ? 'bg-emerald-50/70 border-l-4 border-l-emerald-600 font-semibold'
+            : 'hover:bg-slate-50/80 border-l-4 border-l-transparent'
+        }`;
+        tr.onclick = () => selectReceipt(r.receiptId);
+
+        let badgeHtml = '';
+        if (r.deliveryStatus === 'WhatsApp queued') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">WhatsApp queued</span>`;
+        } else if (r.deliveryStatus === 'WhatsApp sent') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">WhatsApp sent</span>`;
+        } else if (r.deliveryStatus === 'Delivery failed') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Delivery failed</span>`;
+        } else if (r.deliveryStatus === 'Printed') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Printed</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <p class="font-bold text-slate-900">${r.receiptId}</p>
+            <p class="text-[11px] text-slate-400">${r.billId}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-bold text-slate-900">${r.customer}</p>
+            <p class="text-[11px] text-slate-400">${r.phone}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-bold text-slate-800">${r.paymentMethod}</p>
+            <p class="text-[11px] text-slate-400">${r.counter}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-black text-slate-900">₹${r.amount.toLocaleString()}</p>
+            <p class="text-[11px] text-slate-400">${r.time}</p>
+          </td>
+          <td class="py-3 px-4">
+            <div>${badgeHtml}</div>
+            <p class="text-[10px] text-slate-400 mt-0.5">${r.deliverySubtext}</p>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectReceipt(receiptId) {
+      selectedReceiptId = receiptId;
+      renderTable();
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const receipt = receiptsData.find(r => r.receiptId === selectedReceiptId) || receiptsData[0];
+      if (!receipt) return;
+
+      document.getElementById('panel-receipt-id').textContent = receipt.receiptId;
+      document.getElementById('panel-bill-id').textContent = receipt.billId;
+      document.getElementById('panel-customer-name').textContent = receipt.customer;
+      document.getElementById('panel-customer-phone').textContent = `${receipt.phone} · ${receipt.consent ? 'Consent recorded' : 'No digital consent'}`;
+      document.getElementById('panel-visit-customer').textContent = `${receipt.visit} · ${receipt.customerRef}`;
+      document.getElementById('panel-payment-method').textContent = receipt.paymentNote || `${receipt.paymentMethod} · Approved`;
+      document.getElementById('panel-cashier-time').textContent = `${receipt.cashier} · ${receipt.time}`;
+      document.getElementById('panel-receipt-amount').textContent = `₹${receipt.amount.toLocaleString()}`;
+
+      // Status Alert Banner
+      const alertBox = document.getElementById('panel-failure-alert');
+      const alertTitle = document.getElementById('panel-alert-title');
+      const alertDesc = document.getElementById('panel-alert-desc');
+      const retryBtn = document.getElementById('btn-retry-whatsapp');
+      const retryText = document.getElementById('btn-retry-text');
+
+      if (receipt.deliveryStatus === 'Delivery failed') {
+        alertBox.className = 'p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/80 flex items-start gap-3';
+        alertBox.classList.remove('hidden');
+        alertBox.querySelector('i').className = 'fa-solid fa-triangle-exclamation text-rose-500 text-sm mt-0.5 shrink-0';
+        alertTitle.textContent = 'WhatsApp delivery failed';
+        alertTitle.className = 'text-xs font-bold text-rose-800';
+        alertDesc.textContent = 'Temporary sending error. A printed copy can be issued while the digital message is retried.';
+        alertDesc.className = 'text-[11px] text-rose-700 mt-0.5 leading-relaxed';
+
+        retryBtn.classList.remove('hidden');
+        retryText.textContent = 'Retry WhatsApp Delivery';
+        retryBtn.className = 'w-full py-3 px-4 bg-[#143e2f] hover:bg-[#1a4f3c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs';
+      } else if (receipt.deliveryStatus === 'WhatsApp queued') {
+        alertBox.className = 'p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3';
+        alertBox.classList.remove('hidden');
+        alertBox.querySelector('i').className = 'fa-solid fa-hourglass-half text-amber-500 text-sm mt-0.5 shrink-0';
+        alertTitle.textContent = 'WhatsApp message queued';
+        alertTitle.className = 'text-xs font-bold text-amber-800';
+        alertDesc.textContent = 'PDF receipt is being packaged and will dispatch to customer shortly.';
+        alertDesc.className = 'text-[11px] text-amber-700 mt-0.5 leading-relaxed';
+
+        retryBtn.classList.remove('hidden');
+        retryText.textContent = 'Send Now via WhatsApp';
+        retryBtn.className = 'w-full py-3 px-4 bg-[#143e2f] hover:bg-[#1a4f3c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs';
+      } else if (receipt.deliveryStatus === 'WhatsApp sent') {
+        alertBox.className = 'p-3.5 rounded-xl bg-emerald-50/80 border border-emerald-200/80 flex items-start gap-3';
+        alertBox.classList.remove('hidden');
+        alertBox.querySelector('i').className = 'fa-solid fa-circle-check text-emerald-500 text-sm mt-0.5 shrink-0';
+        alertTitle.textContent = 'Delivered to WhatsApp';
+        alertTitle.className = 'text-xs font-bold text-emerald-800';
+        alertDesc.textContent = `Receipt sent successfully to ${receipt.phone}.`;
+        alertDesc.className = 'text-[11px] text-emerald-700 mt-0.5 leading-relaxed';
+
+        retryBtn.classList.remove('hidden');
+        retryText.textContent = 'Resend WhatsApp Receipt';
+        retryBtn.className = 'w-full py-3 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-2xs';
+      } else {
+        // Printed
+        alertBox.className = 'p-3.5 rounded-xl bg-sky-50/80 border border-sky-200/80 flex items-start gap-3';
+        alertBox.classList.remove('hidden');
+        alertBox.querySelector('i').className = 'fa-solid fa-print text-sky-500 text-sm mt-0.5 shrink-0';
+        alertTitle.textContent = 'Physical Receipt Printed';
+        alertTitle.className = 'text-xs font-bold text-sky-800';
+        alertDesc.textContent = 'Thermal copy was handed to customer at counter.';
+        alertDesc.className = 'text-[11px] text-sky-700 mt-0.5 leading-relaxed';
+
+        retryBtn.classList.add('hidden');
+      }
+
+      // History timeline
+      const historyContainer = document.getElementById('panel-delivery-history');
+      historyContainer.innerHTML = '';
+      receipt.history.forEach(item => {
+        const div = document.createElement('div');
+        div.className = `flex items-center gap-2 ${item.isError ? 'text-rose-600 font-medium' : ''}`;
+        div.innerHTML = `
+          <span class="w-1.5 h-1.5 rounded-full ${item.color}"></span>
+          <span>${item.time} · ${item.event}</span>
+        `;
+        historyContainer.appendChild(div);
+      });
+    }
+
+    // Handle Retry WhatsApp Delivery Action
+    function handleRetryWhatsApp() {
+      const receipt = receiptsData.find(r => r.receiptId === selectedReceiptId);
+      if (!receipt) return;
+
+      const btn = document.getElementById('btn-retry-whatsapp');
+      const text = document.getElementById('btn-retry-text');
+      const originalText = text.textContent;
+
+      btn.disabled = true;
+      text.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Retrying delivery...';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        text.textContent = originalText;
+
+        // Update receipt to sent
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        receipt.deliveryStatus = 'WhatsApp sent';
+        receipt.deliveryBadgeClass = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        receipt.deliverySubtext = `Delivered · ${timeStr}`;
+        receipt.history.push({
+          time: timeStr,
+          event: `WhatsApp receipt resent & confirmed to ${receipt.phone}`,
+          color: 'bg-emerald-500',
+          isError: false
+        });
+
+        saveReceipts();
+        renderTable();
+        renderInspector();
+        updateMetricCounters();
+
+        showToast(`WhatsApp receipt sent successfully to ${receipt.customer} (${receipt.phone})!`, 'success');
+      }, 1000);
+    }
+
+    // Trigger Print Modal
+    function triggerPrintCopy() {
+      const receipt = receiptsData.find(r => r.receiptId === selectedReceiptId);
+      if (!receipt) return;
+
+      document.getElementById('modal-rcpt-id').textContent = receipt.receiptId;
+      document.getElementById('modal-bill-id').textContent = receipt.billId;
+      document.getElementById('modal-customer').textContent = receipt.customer;
+      document.getElementById('modal-phone').textContent = receipt.phone;
+      document.getElementById('modal-payment').textContent = receipt.paymentMethod;
+      document.getElementById('modal-subtotal').textContent = `₹${receipt.amount.toLocaleString()}.00`;
+      document.getElementById('modal-total').textContent = `₹${receipt.amount.toLocaleString()}.00`;
+
+      // Mock item breakdown based on bill amount
+      const itemsList = document.getElementById('modal-items-list');
+      if (receipt.amount === 850) {
+        itemsList.innerHTML = `
+          <div class="flex justify-between"><span>1x Green Tea (250g)</span><span>₹300.00</span></div>
+          <div class="flex justify-between"><span>1x Cardamom (50g)</span><span>₹550.00</span></div>
+        `;
+      } else if (receipt.amount === 1250) {
+        itemsList.innerHTML = `
+          <div class="flex justify-between"><span>1x Organic Honey (500g)</span><span>₹450.00</span></div>
+          <div class="flex justify-between"><span>2x Cardamom (50g)</span><span>₹800.00</span></div>
+        `;
+      } else {
+        itemsList.innerHTML = `
+          <div class="flex justify-between"><span>1x Turmeric Powder (100g)</span><span>₹200.00</span></div>
+          <div class="flex justify-between"><span>1x Black Pepper (100g)</span><span>₹400.00</span></div>
+        `;
+      }
+
+      document.getElementById('receipt-modal').classList.remove('hidden');
+
+      // Also record print count
+      receipt.history.push({
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        event: 'Customer physical thermal copy reprinted',
+        color: 'bg-sky-500',
+        isError: false
+      });
+      saveReceipts();
+      renderInspector();
+      updateMetricCounters();
+    }
+
+    function closeReceiptModal() {
+      document.getElementById('receipt-modal').classList.add('hidden');
+    }
+
+    // Trigger Download PDF
+    function triggerDownloadPDF() {
+      const receipt = receiptsData.find(r => r.receiptId === selectedReceiptId);
+      if (!receipt) return;
+
+      showToast(`Generating and downloading PDF for ${receipt.receiptId}...`, 'info');
+
+      // Create dummy downloadable text file formatted like a receipt invoice
+      const receiptContent = `
+========================================
+    AYURGREEN SPICES & HERBALS
+   Kumily Road, Thekkady, Kerala
+      GSTIN: 32AABCU9603R1ZM
+========================================
+RECEIPT NO: ${receipt.receiptId}
+BILL NO:    ${receipt.billId}
+DATE:       21 Oct 2026 ${receipt.time}
+CUSTOMER:   ${receipt.customer}
+PHONE:      ${receipt.phone}
+PAYMENT:    ${receipt.paymentMethod}
+COUNTER:    Counter C01 (Arun)
+----------------------------------------
+AMOUNT PAID: ₹${receipt.amount.toLocaleString()}
+STATUS:      PAID IN FULL
+----------------------------------------
+Thank you for visiting Ayurgreen!
+========================================
+      `;
+
+      const blob = new Blob([receiptContent], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${receipt.receiptId}_Invoice.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast(`Receipt ${receipt.receiptId} downloaded successfully!`, 'success');
+    }
+
+    // Export CSV
+    function exportReceiptsCSV() {
+      let csv = "Receipt ID,Bill ID,Customer,Phone,Visit,Payment Method,Amount,Time,Delivery Status\n";
+      receiptsData.forEach(r => {
+        csv += `"${r.receiptId}","${r.billId}","${r.customer}","${r.phone}","${r.visit}","${r.paymentMethod}",${r.amount},"${r.time}","${r.deliveryStatus}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Ayurgreen_Receipts_21Oct2026.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('Receipts data exported to CSV successfully!', 'success');
+    }
+
+    // Toast Notification Utility
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      let bg = 'bg-slate-900 text-white';
+      let icon = 'fa-circle-info text-emerald-400';
+      if (type === 'success') {
+        bg = 'bg-[#123b2c] text-white border border-emerald-500/40';
+        icon = 'fa-circle-check text-emerald-300';
+      } else if (type === 'error') {
+        bg = 'bg-rose-900 text-white border border-rose-500/40';
+        icon = 'fa-triangle-exclamation text-rose-300';
+      }
+
+      toast.className = `${bg} px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icon} text-sm"></i>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Filter event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      initReceipts();
+
+      document.getElementById('receipt-search-input')?.addEventListener('input', renderTable);
+      document.getElementById('status-filter')?.addEventListener('change', renderTable);
+      document.getElementById('visit-filter')?.addEventListener('change', renderTable);
+    });
+  </script>
+</body>
+</html>

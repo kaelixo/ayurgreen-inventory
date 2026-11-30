@@ -1,0 +1,367 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-returns-damage" class="space-y-6 w-full">
+
+  <!-- Top Title & Controls -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight">Returns, Damage & Write-offs</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Inspect returned goods and approve each stock correction.</p>
+    </div>
+    <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold">
+      Single branch
+    </span>
+  </div>
+
+  <!-- 4 KPI Cards (Exact Figma 1:1) -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Accepted returns</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">4</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Added after inspection</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Damage write-off</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5">6</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Approved units deducted</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Pending supplier return</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">2</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Draft units · No deduction</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-truck-ramp-box"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Expired on hand</p>
+        <p class="text-3xl font-black text-rose-600 mt-1.5">16</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Blocked pending decision</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-regular fa-calendar-xmark"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar -->
+  <div class="flex items-center justify-between gap-3">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" id="returns-search-input" onkeyup="filterReturnsTable()" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+    </div>
+    <div class="flex items-center gap-2">
+      <select id="returns-type-filter" onchange="filterReturnsTable()" class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <option value="">All records</option>
+        <option value="Customer return">Customer Returns</option>
+        <option value="Damage disposal">Damage Disposals</option>
+        <option value="Supplier return">Supplier Returns</option>
+        <option value="Expired stock">Expired Stock</option>
+      </select>
+      <button onclick="openApprovalRulesModal()" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+        <i class="fa-solid fa-shield-halved text-[11px]"></i> Open Approval Rules
+      </button>
+      <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+        <i class="fa-regular fa-file-lines text-[11px]"></i> Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Grid: Returns & Condition Register (8 cols) + Return Safeguards (4 cols) -->
+  <div class="grid grid-cols-12 gap-6">
+
+    <!-- Left Column: Returns and Condition Register -->
+    <div class="col-span-8 space-y-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Returns and condition register</h3>
+          <button onclick="openNewCorrectionModal()" class="px-3 py-1 bg-[#184737] hover:bg-[#13382c] text-white text-[11px] font-bold rounded-lg shadow-xs flex items-center gap-1.5 transition">
+            <i class="fa-solid fa-plus text-[10px]"></i> New Correction Draft
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-sm text-slate-600">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                <th class="py-2.5 px-3">Reference / Type</th>
+                <th class="py-2.5 px-3">Product / Source</th>
+                <th class="py-2.5 px-3">Quantity</th>
+                <th class="py-2.5 px-3">Stock effect</th>
+                <th class="py-2.5 px-3">Status</th>
+              </tr>
+            </thead>
+            <tbody id="returns-tbody" class="divide-y divide-slate-100">
+              <!-- Row 1: RET-000018 (Highlighted matching Figma) -->
+              <tr onclick="selectReturnDetail('RET-000018')" class="bg-emerald-50/40 hover:bg-emerald-50/70 cursor-pointer transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">RET-000018</span>
+                  <span class="block text-[11px] text-slate-400">Customer return</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Original bill retained</span>
+                  <span class="block text-[11px] text-slate-400">Inspection accepted</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">4 units</span>
+                  <span class="block text-[11px] text-slate-400">Saleable condition</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-emerald-800 font-mono">+4 units</span>
+                  <span class="block text-[11px] text-slate-400">Posted once</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                    Accepted
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Refund handled separately</span>
+                </td>
+              </tr>
+
+              <!-- Row 2: WO-000032 -->
+              <tr onclick="selectReturnDetail('WO-000032')" class="hover:bg-slate-50 cursor-pointer transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">WO-000032</span>
+                  <span class="block text-[11px] text-slate-400">Damage disposal</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Ashwagandha · 100 g</span>
+                  <span class="block text-[11px] text-slate-400 font-mono">BT-0926-05</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">6 packs</span>
+                  <span class="block text-[11px] text-slate-400">Manager authorised</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-amber-700 font-mono">-6 packs</span>
+                  <span class="block text-[11px] text-slate-400">Posted once</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
+                    Written off
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Reason and staff retained</span>
+                </td>
+              </tr>
+
+              <!-- Row 3: PR-000009 -->
+              <tr onclick="selectReturnDetail('PR-000009')" class="hover:bg-slate-50 cursor-pointer transition">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">PR-000009</span>
+                  <span class="block text-[11px] text-slate-400">Supplier return</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Malabar Spice Traders</span>
+                  <span class="block text-[11px] text-slate-400">Invoice reference retained</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">2 packs</span>
+                  <span class="block text-[11px] text-slate-400">Quality concern</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-600 font-mono">No change</span>
+                  <span class="block text-[11px] text-slate-400">Draft return</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-800">
+                    Awaiting approval
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Supplier credit pending</span>
+                </td>
+              </tr>
+
+              <!-- Row 4: EXP-000004 -->
+              <tr onclick="selectReturnDetail('EXP-000004')" class="hover:bg-slate-50 cursor-pointer transition bg-rose-50/20">
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-900">EXP-000004</span>
+                  <span class="block text-[11px] text-slate-400">Expired stock</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-800">Ashwagandha · 100 g</span>
+                  <span class="block text-[11px] text-slate-400 font-mono">BT-0726-04</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-rose-700">16 packs</span>
+                  <span class="block text-[11px] text-slate-400">Unavailable for sale</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="font-bold text-slate-600 font-mono">No change</span>
+                  <span class="block text-[11px] text-slate-400">Awaiting disposal</span>
+                </td>
+                <td class="py-3 px-3">
+                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
+                    Blocked
+                  </span>
+                  <span class="block text-[10px] text-slate-400 mt-0.5">Approval required</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Callout Banner (Exact Figma text) -->
+        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-4 flex items-start gap-3 text-xs text-blue-900 mt-4">
+          <i class="fa-solid fa-circle-info text-blue-600 mt-0.5"></i>
+          <div>
+            <p class="font-bold text-blue-950">Physical stock and customer refunds are separate</p>
+            <p class="text-blue-800/90 text-[11px] leading-relaxed mt-0.5">
+              Inspect stock before making it available. A refund or supplier credit must retain its original transaction reference.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Return Safeguards (Exact Figma 1:1) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Return safeguards</h3>
+
+        <!-- Safeguards specs list -->
+        <div class="space-y-2 text-xs text-slate-600">
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Original reference</span>
+            <span class="font-semibold text-slate-900">Required</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Inspection result</span>
+            <span class="font-semibold text-slate-900">Required</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Batch identification</span>
+            <span class="font-semibold text-slate-900">Required</span>
+          </div>
+          <div class="flex justify-between py-1 border-b border-slate-100">
+            <span class="text-slate-500">Write-off approval</span>
+            <span class="font-semibold text-emerald-800">Manager</span>
+          </div>
+          <div class="flex justify-between py-1">
+            <span class="text-slate-500">Refund status</span>
+            <span class="font-semibold text-slate-900">Tracked separately</span>
+          </div>
+        </div>
+
+        <!-- Correction workflow card -->
+        <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1.5 text-[11px] text-slate-500">
+          <p class="font-bold text-slate-800 text-xs">Correction workflow</p>
+          <div class="flex items-center gap-1 font-semibold text-emerald-800 text-[11px]">
+            <span>Draft</span> <i class="fa-solid fa-arrow-right text-[9px] text-slate-400"></i>
+            <span>Inspect</span> <i class="fa-solid fa-arrow-right text-[9px] text-slate-400"></i>
+            <span>Approve</span> <i class="fa-solid fa-arrow-right text-[9px] text-slate-400"></i>
+            <span>Post</span>
+          </div>
+          <ul class="list-disc pl-4 space-y-0.5 pt-1">
+            <li>No deletion of the original receipt or sale.</li>
+            <li>Record quantity, reason, staff and time.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2 pt-2 border-t border-slate-100">
+          <button onclick="openApprovalRulesModal()" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-shield-halved text-[11px]"></i> Open Approval Rules
+          </button>
+          <a href="/stock-ledger" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-book text-[11px]"></i> Review Stock Ledger
+          </a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<!-- Approval Rules Modal -->
+<div id="approval-rules-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 flex items-center justify-center hidden p-4">
+  <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-200 overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div class="bg-[#13382c] px-6 py-4 flex items-center justify-between text-white">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div>
+          <h3 class="text-sm font-bold tracking-wide">Return & Write-Off Approval Rules</h3>
+          <p class="text-[11px] text-emerald-300 font-medium">Module 13 Policy Enforcement</p>
+        </div>
+      </div>
+      <button onclick="closeApprovalRulesModal()" class="w-7 h-7 rounded-full bg-white/10 hover:bg-white/20 text-slate-300 hover:text-white flex items-center justify-center transition">
+        <i class="fa-solid fa-xmark text-sm"></i>
+      </button>
+    </div>
+
+    <div class="p-6 space-y-4 text-xs text-slate-600">
+      <div class="space-y-2">
+        <p class="font-bold text-slate-900">1. Customer Return Safeguards</p>
+        <p class="text-slate-500">Packs can only be returned to saleable stock if packaging is intact and inspection confirms no seal damage. Damaged customer returns must be booked into quarantine or immediate write-off.</p>
+      </div>
+
+      <div class="space-y-2">
+        <p class="font-bold text-slate-900">2. Manager Authorization Thresholds</p>
+        <p class="text-slate-500">Any write-off exceeding ₹1,000 value or more than 5 packs requires physical dual-signoff by the Branch Manager before the stock ledger deduction is posted.</p>
+      </div>
+
+      <div class="space-y-2">
+        <p class="font-bold text-slate-900">3. Immutable Ledger Trail</p>
+        <p class="text-slate-500">Original sales, receipts and write-off records are append-only. No row in the database is ever overwritten or deleted.</p>
+      </div>
+    </div>
+
+    <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 flex justify-end">
+      <button onclick="closeApprovalRulesModal()" class="px-4 py-2 bg-[#184737] text-white text-xs font-semibold rounded-lg">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function filterReturnsTable() {
+    const q = document.getElementById('returns-search-input').value.toLowerCase();
+    const type = document.getElementById('returns-type-filter').value.toLowerCase();
+
+    document.querySelectorAll('#returns-tbody tr').forEach(r => {
+      const text = r.innerText.toLowerCase();
+      const matchesText = text.includes(q);
+      const matchesType = !type || text.includes(type);
+      r.style.display = (matchesText && matchesType) ? '' : 'none';
+    });
+  }
+
+  function selectReturnDetail(ref) {
+    showToast(`Selected return record: ${ref}`, 'info');
+  }
+
+  function openApprovalRulesModal() {
+    document.getElementById('approval-rules-modal').classList.remove('hidden');
+  }
+
+  function closeApprovalRulesModal() {
+    document.getElementById('approval-rules-modal').classList.add('hidden');
+  }
+
+  function openNewCorrectionModal() {
+    showToast('Redirecting to manual stock issue draft in Stock Out...', 'info');
+    setTimeout(() => {
+      window.location.href = '/stock-out';
+    }, 800);
+  }
+</script>
+{% endblock %}

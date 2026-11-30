@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Refund Requests - Ayurgreen Spices &amp; Herbals</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 font-sans antialiased min-h-screen flex">
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: CASH COUNTER BRAND & OPERATOR CONSOLE      -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-6 pb-4 border-b border-[#1b4d3b]">
+        <a href="/" class="block group">
+          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+          </div>
+        </a>
+
+        <!-- Cashier Operator Console Pill -->
+        <div class="mt-4 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white tracking-wide">Cash Counter C01</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5">Arun · Cashier</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1 text-xs font-medium">
+        <!-- 1. Cash Desk -->
+        <a href="/cash" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+          <span>Cash desk</span>
+        </a>
+
+        <!-- 2. Pending Payments -->
+        <a href="/pending-payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-regular fa-clock w-4 text-center text-slate-400"></i>
+            <span>Pending payments</span>
+          </div>
+          <span id="nav-pending-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4</span>
+        </a>
+
+        <!-- 3. Paid Bills -->
+        <a href="/paid-bills" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-regular fa-circle-check w-4 text-center text-slate-400"></i>
+          <span>Paid bills</span>
+        </a>
+
+        <!-- 4. Receipts -->
+        <a href="/receipts" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i>
+          <span>Receipts</span>
+        </a>
+
+        <!-- 5. Refund Requests (ACTIVE) -->
+        <a href="/refund-requests" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition bg-[#1d5341] text-white font-semibold shadow-xs">
+          <i class="fa-solid fa-arrow-rotate-left w-4 text-center text-emerald-400"></i>
+          <span>Refund requests</span>
+        </a>
+
+        <!-- 6. Daily Closing -->
+        <a href="/daily-closing" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-table-cells w-4 text-center text-slate-400"></i>
+          <span>Daily closing</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Notice & Quick Links -->
+    <div class="p-4 space-y-3 border-t border-[#1b4d3b]">
+      <div class="p-3 rounded-xl bg-[#164332] border border-[#205440] text-xs">
+        <p class="font-bold text-white mb-0.5">Collect. Confirm. Complete.</p>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Record the driver incentive before the next customer.
+        </p>
+        <p class="text-[10px] font-bold text-emerald-300 tracking-wider uppercase mt-2 pt-1 border-t border-emerald-900/40">
+          Ayurgreen One Core
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
+        <a href="/" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        <a href="/billing" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          Billing <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE                                           -->
+  <!-- ======================================================== -->
+  <main class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5] pb-12">
+
+    <!-- Top Global Header Bar -->
+    <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+      <div class="flex items-center gap-3 text-xs">
+        <span class="font-black text-slate-800 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-500 font-medium">Cash Counter</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span class="text-slate-500 font-medium">21 Oct 2026 · Counter C01</span>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </div>
+        <button class="text-slate-400 hover:text-slate-600 transition relative">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
+        </button>
+        <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Container -->
+    <div class="px-8 pt-6 pb-8 space-y-6 max-w-7xl">
+
+      <!-- Page Header -->
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Refund Requests</h2>
+          <p class="text-xs text-slate-500 mt-1">Prepare requests, track approval and follow completed refunds.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold text-slate-500">
+          <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 shadow-2xs">Today · 21 Oct</span>
+          <span class="px-3 py-1 rounded-lg bg-white border border-slate-200 shadow-2xs text-emerald-700">Counter C01</span>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TOP 4 METRIC CARDS                                       -->
+      <!-- ======================================================== -->
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <!-- Card 1: Requests today -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Requests today</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-regular fa-file-lines"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-requests-today" class="text-2xl font-black text-slate-900 tracking-tight">8</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">Includes drafts and processed</p>
+          </div>
+        </div>
+
+        <!-- Card 2: Awaiting approval -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Awaiting approval</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-regular fa-clock"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-awaiting-approval" class="text-2xl font-black text-slate-900 tracking-tight">2</p>
+            <p id="metric-awaiting-amount" class="text-[11px] text-slate-400 font-medium mt-0.5">₹500 requested</p>
+          </div>
+        </div>
+
+        <!-- Card 3: Draft requests -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Draft requests</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-regular fa-file-lines"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-draft-count" class="text-2xl font-black text-slate-900 tracking-tight">1</p>
+            <p id="metric-draft-subtext" class="text-[11px] text-slate-400 font-medium mt-0.5">₹300 · Not submitted</p>
+          </div>
+        </div>
+
+        <!-- Card 4: Refunds completed -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-col justify-between">
+          <div class="flex items-start justify-between">
+            <span class="text-xs font-bold text-slate-500">Refunds completed</span>
+            <div class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-arrow-rotate-left"></i>
+            </div>
+          </div>
+          <div class="mt-2">
+            <p id="metric-refunds-completed" class="text-2xl font-black text-slate-900 tracking-tight">₹1,600</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">4 approved requests</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- SEARCH, DATE & FILTER CONTROLS BAR                       -->
+      <!-- ======================================================== -->
+      <div class="bg-white p-2.5 rounded-2xl border border-slate-200/80 shadow-2xs flex flex-wrap items-center gap-3">
+        <!-- Search Input -->
+        <div class="relative flex-1 min-w-[240px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+          <input
+            id="refund-search-input"
+            type="text"
+            placeholder="Search request, bill or customer..."
+            class="w-full pl-9 pr-4 py-2 bg-slate-50 hover:bg-slate-100/80 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-xl text-xs font-medium focus:outline-none transition"
+          >
+        </div>
+
+        <!-- Date Picker Pill -->
+        <div class="flex items-center gap-2 px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer hover:bg-slate-100 transition">
+          <i class="fa-regular fa-calendar text-slate-400"></i>
+          <span>21 Oct 2026</span>
+        </div>
+
+        <!-- Status Filter Dropdown -->
+        <select id="status-filter" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer hover:bg-slate-100 transition">
+          <option value="ALL">All statuses</option>
+          <option value="Draft">Draft</option>
+          <option value="Awaiting approval">Awaiting approval</option>
+          <option value="Processed">Processed</option>
+          <option value="Rejected">Rejected</option>
+        </select>
+
+        <!-- Visits Filter Dropdown -->
+        <select id="visit-filter" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none focus:border-emerald-500 cursor-pointer hover:bg-slate-100 transition">
+          <option value="ALL">All visits</option>
+          <option value="B30">Visit B30</option>
+          <option value="S08">Visit S08</option>
+          <option value="B27">Visit B27</option>
+          <option value="V14">Visit V14</option>
+        </select>
+
+        <!-- Export CSV Button -->
+        <button onclick="exportRefundsCSV()" class="flex items-center gap-2 px-3.5 py-2 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+          <i class="fa-solid fa-download text-slate-400"></i>
+          <span>Export</span>
+        </button>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- MAIN SPLIT WORKSPACE: TABLE (LEFT) + DETAIL (RIGHT)      -->
+      <!-- ======================================================== -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ====================================================== -->
+        <!-- LEFT COLUMN: REFUND REQUEST HISTORY TABLE (7 COLS)      -->
+        <!-- ====================================================== -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs overflow-hidden">
+            <!-- Table Header Bar -->
+            <div class="p-4 px-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Refund request history</h3>
+              <span id="records-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">8 records</span>
+            </div>
+
+            <!-- Table -->
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="text-[11px] font-semibold text-slate-400 border-b border-slate-100 bg-slate-50/50">
+                    <th class="py-2.5 px-4">Request / Bill</th>
+                    <th class="py-2.5 px-4">Customer / Reason</th>
+                    <th class="py-2.5 px-4">Requested</th>
+                    <th class="py-2.5 px-4">Refund</th>
+                    <th class="py-2.5 px-4">Request status</th>
+                  </tr>
+                </thead>
+                <tbody id="refunds-tbody" class="divide-y divide-slate-100 font-medium">
+                  <!-- Dynamically populated via JS matching Figma -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Bar -->
+            <div class="p-3.5 px-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+              <span id="pagination-info">Showing 1-4 of 8</span>
+              <div class="flex items-center gap-1.5">
+                <button class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-600 disabled:opacity-50">Previous</button>
+                <button class="w-7 h-7 rounded-lg bg-[#143e2f] text-white font-bold flex items-center justify-center text-xs">1</button>
+                <button class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50">Next</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Callout Note -->
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex items-start gap-3">
+            <div class="w-5 h-5 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center shrink-0 mt-0.5 text-xs">
+              <i class="fa-regular fa-circle-check"></i>
+            </div>
+            <div class="text-xs">
+              <p class="font-bold text-slate-800">Approval is required before a refund</p>
+              <p class="text-slate-500 text-[11px] mt-0.5">
+                Submitting a request does not transfer money, restock a returned item or reverse an incentive.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ====================================================== -->
+        <!-- RIGHT COLUMN: SELECTED REFUND REQUEST INSPECTOR (5 COLS)-->
+        <!-- ====================================================== -->
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-2xs p-5 space-y-4 sticky top-20">
+
+            <!-- Request Header & Status Badge -->
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+              <h3 id="panel-request-id" class="text-base font-black text-slate-900 tracking-tight">RF-00124</h3>
+              <span id="panel-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                Draft
+              </span>
+            </div>
+
+            <!-- Customer & Visit Information Card -->
+            <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
+              <p id="panel-customer-visit" class="text-sm font-bold text-slate-900">Asha Menon · Visit B30</p>
+              <p id="panel-bill-rcpt-refs" class="text-xs text-slate-500">BILL-008126 · RCPT-006218</p>
+              <p id="panel-driver-ref" class="text-xs text-slate-500">Driver: Rajan George · DR-00197</p>
+            </div>
+
+            <!-- Financials Summary & Available to Refund Highlight -->
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 font-medium">Original payment</span>
+                <span id="panel-orig-payment" class="font-semibold text-slate-800">Cash · ₹1,250</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-slate-400 font-medium">Previously refunded</span>
+                <span id="panel-prev-refunded" class="font-semibold text-slate-800">₹0</span>
+              </div>
+              <!-- Green Available to Refund Banner -->
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-100">
+                <span class="font-bold text-emerald-900 text-xs">Available to refund</span>
+                <span id="panel-avail-refund" class="font-black text-emerald-900 text-sm">₹1,250</span>
+              </div>
+            </div>
+
+            <!-- Form: Refund Inputs -->
+            <div class="space-y-3 pt-1">
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Requested refund (₹)</label>
+                <input
+                  id="input-refund-amount"
+                  type="number"
+                  value="300"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+                >
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Reason for refund</label>
+                <input
+                  id="input-refund-reason"
+                  type="text"
+                  value="Sealed item returned"
+                  class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+                >
+              </div>
+
+              <!-- Returned Item Spec -->
+              <p id="panel-returned-item-desc" class="text-xs text-slate-600 font-medium">
+                Returned item: <span class="font-bold text-slate-800">Black Pepper (100g) · 1 × ₹300</span>
+              </p>
+            </div>
+
+            <!-- Incentive Adjustment Warning Box -->
+            <div id="panel-incentive-alert" class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
+              <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm mt-0.5 shrink-0"></i>
+              <div>
+                <p id="panel-incentive-title" class="text-xs font-bold text-amber-800">Incentive adjustment · -₹15</p>
+                <p class="text-[11px] text-amber-700 mt-0.5 leading-relaxed">
+                  On refund completion, reduce the eligible driver incentive by ₹15. Accounts keeps the adjustment history.
+                </p>
+              </div>
+            </div>
+
+            <!-- Stock Return Status -->
+            <p id="panel-stock-return-status" class="text-xs text-slate-500 font-medium">
+              Stock return: <span class="text-slate-700 font-semibold">Awaiting inventory inspection.</span>
+            </p>
+
+            <!-- Action Button -->
+            <div class="pt-1">
+              <button
+                id="btn-submit-refund"
+                onclick="handleSubmitRefund()"
+                class="w-full py-3 px-4 bg-[#143e2f] hover:bg-[#1a4f3c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs"
+              >
+                <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                <span id="btn-submit-text">Submit Refund Request</span>
+              </button>
+            </div>
+
+            <!-- Footnote -->
+            <p class="text-[11px] text-slate-400 text-center leading-relaxed pt-1">
+              Manager approval is required. Cash payout or gateway refund follows approval and is recorded once.
+            </p>
+
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ======================================================== -->
+  <!-- JAVASCRIPT: DATA & INTERACTION                           -->
+  <!-- ======================================================== -->
+  <script>
+    const initialRefunds = [
+      {
+        requestId: "RF-00124",
+        billId: "BILL-008126",
+        rcptId: "RCPT-006218",
+        customer: "Asha Menon",
+        visit: "B30",
+        customerRef: "Customer 01",
+        driver: "Rajan George · DR-00197",
+        reason: "Sealed item returned",
+        itemDesc: "Black Pepper (100g) · 1 × ₹300",
+        time: "3:20 PM",
+        cashier: "Arun · C01",
+        refundAmount: 300,
+        refundType: "Partial refund",
+        origPayment: "Cash · ₹1,250",
+        origAmount: 1250,
+        prevRefunded: 0,
+        availRefund: 1250,
+        status: "Draft",
+        statusSubtext: "Ready to submit",
+        incentiveReduction: 15,
+        stockStatus: "Awaiting inventory inspection."
+      },
+      {
+        requestId: "RF-00123",
+        billId: "BILL-008125",
+        rcptId: "RCPT-006217",
+        customer: "Riya Thomas",
+        visit: "S08",
+        customerRef: "Customer 01",
+        driver: "Arun Kumar · DR-00210",
+        reason: "Incorrect item",
+        itemDesc: "Green Tea (250g) · 1 × ₹200",
+        time: "3:18 PM",
+        cashier: "Arun · C01",
+        refundAmount: 200,
+        refundType: "Partial refund",
+        origPayment: "UPI · ₹600",
+        origAmount: 600,
+        prevRefunded: 0,
+        availRefund: 600,
+        status: "Awaiting approval",
+        statusSubtext: "Manager review pending",
+        incentiveReduction: 10,
+        stockStatus: "Item returned to counter."
+      },
+      {
+        requestId: "RF-00122",
+        billId: "BILL-008124",
+        rcptId: "RCPT-006216",
+        customer: "Mohammed Ali",
+        visit: "B27",
+        customerRef: "Customer 05",
+        driver: "Rajesh Kumar · DR-00125",
+        reason: "Damaged packaging",
+        itemDesc: "Cardamom (50g) · 1 × ₹500",
+        time: "3:16 PM",
+        cashier: "Arun · C01",
+        refundAmount: 500,
+        refundType: "Card refund",
+        origPayment: "Card · ₹850",
+        origAmount: 850,
+        prevRefunded: 0,
+        availRefund: 350,
+        status: "Processed",
+        statusSubtext: "Refund reference saved",
+        incentiveReduction: 25,
+        stockStatus: "Written off as damaged packaging."
+      },
+      {
+        requestId: "RF-00121",
+        billId: "BILL-008123",
+        rcptId: "RCPT-006215",
+        customer: "Nikhil Das",
+        visit: "V14",
+        customerRef: "Customer 02",
+        driver: "Niyas Ali · DR-00301",
+        reason: "Duplicate request",
+        itemDesc: "Turmeric (100g) · 1 × ₹100",
+        time: "3:12 PM",
+        cashier: "Arun · C01",
+        refundAmount: 100,
+        refundType: "Not refunded",
+        origPayment: "Split · ₹900",
+        origAmount: 900,
+        prevRefunded: 0,
+        availRefund: 900,
+        status: "Rejected",
+        statusSubtext: "View reviewer remarks",
+        incentiveReduction: 0,
+        stockStatus: "Cancelled · No goods returned."
+      }
+    ];
+
+    let refundsData = [];
+    let selectedRequestId = "RF-00124";
+
+    function initRefunds() {
+      const stored = localStorage.getItem('ayurgreen_refunds_records');
+      if (stored) {
+        try {
+          refundsData = JSON.parse(stored);
+        } catch(e) {
+          refundsData = initialRefunds;
+        }
+      } else {
+        refundsData = initialRefunds;
+        saveRefunds();
+      }
+
+      renderTable();
+      renderInspector();
+      updateMetricCounters();
+    }
+
+    function saveRefunds() {
+      localStorage.setItem('ayurgreen_refunds_records', JSON.stringify(refundsData));
+    }
+
+    function updateMetricCounters() {
+      const totalRequests = refundsData.length > 4 ? refundsData.length : 8;
+      const awaiting = refundsData.filter(r => r.status === 'Awaiting approval');
+      const awaitingCount = awaiting.length || 2;
+      const awaitingSum = awaiting.reduce((acc, curr) => acc + curr.refundAmount, 0) || 500;
+
+      const drafts = refundsData.filter(r => r.status === 'Draft');
+      const draftCount = drafts.length;
+      const draftSum = drafts.reduce((acc, curr) => acc + curr.refundAmount, 0);
+
+      document.getElementById('metric-requests-today').textContent = totalRequests;
+      document.getElementById('metric-awaiting-approval').textContent = awaitingCount;
+      document.getElementById('metric-awaiting-amount').textContent = `₹${awaitingSum.toLocaleString()} requested`;
+
+      document.getElementById('metric-draft-count').textContent = draftCount;
+      document.getElementById('metric-draft-subtext').textContent = draftCount > 0
+        ? `₹${draftSum.toLocaleString()} · Not submitted`
+        : 'All submitted';
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('refunds-tbody');
+      const searchQuery = (document.getElementById('refund-search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('status-filter')?.value || 'ALL';
+      const visitFilter = document.getElementById('visit-filter')?.value || 'ALL';
+
+      let filtered = refundsData.filter(r => {
+        const matchesSearch = !searchQuery ||
+          r.requestId.toLowerCase().includes(searchQuery) ||
+          r.billId.toLowerCase().includes(searchQuery) ||
+          r.customer.toLowerCase().includes(searchQuery) ||
+          r.reason.toLowerCase().includes(searchQuery);
+
+        const matchesStatus = statusFilter === 'ALL' || r.status === statusFilter;
+        const matchesVisit = visitFilter === 'ALL' || r.visit === visitFilter;
+
+        return matchesSearch && matchesStatus && matchesVisit;
+      });
+
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-8 text-center text-slate-400">
+              <i class="fa-solid fa-arrow-rotate-left text-2xl mb-2 block text-slate-300"></i>
+              No refund requests found matching filters
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      filtered.forEach(r => {
+        const isSelected = r.requestId === selectedRequestId;
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition ${
+          isSelected
+            ? 'bg-emerald-50/70 border-l-4 border-l-emerald-600 font-semibold'
+            : 'hover:bg-slate-50/80 border-l-4 border-l-transparent'
+        }`;
+        tr.onclick = () => selectRefund(r.requestId);
+
+        let badgeHtml = '';
+        if (r.status === 'Draft') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-50 text-sky-700 border border-sky-200">Draft</span>`;
+        } else if (r.status === 'Awaiting approval') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-700 border border-amber-200">Awaiting approval</span>`;
+        } else if (r.status === 'Processed') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">Processed</span>`;
+        } else if (r.status === 'Rejected') {
+          badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">Rejected</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3 px-4">
+            <p class="font-bold text-slate-900">${r.requestId}</p>
+            <p class="text-[11px] text-slate-400">${r.billId}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-bold text-slate-900">${r.customer}</p>
+            <p class="text-[11px] text-slate-500">${r.reason}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-bold text-slate-800">${r.time}</p>
+            <p class="text-[11px] text-slate-400">${r.cashier}</p>
+          </td>
+          <td class="py-3 px-4">
+            <p class="font-black text-slate-900">₹${r.refundAmount.toLocaleString()}</p>
+            <p class="text-[11px] text-slate-400">${r.refundType}</p>
+          </td>
+          <td class="py-3 px-4">
+            <div>${badgeHtml}</div>
+            <p class="text-[10px] text-slate-400 mt-0.5">${r.statusSubtext}</p>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function selectRefund(requestId) {
+      selectedRequestId = requestId;
+      renderTable();
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const refund = refundsData.find(r => r.requestId === selectedRequestId) || refundsData[0];
+      if (!refund) return;
+
+      document.getElementById('panel-request-id').textContent = refund.requestId;
+      document.getElementById('panel-customer-visit').textContent = `${refund.customer} · Visit ${refund.visit}`;
+      document.getElementById('panel-bill-rcpt-refs').textContent = `${refund.billId} · ${refund.rcptId}`;
+      document.getElementById('panel-driver-ref').textContent = `Driver: ${refund.driver}`;
+      document.getElementById('panel-orig-payment').textContent = refund.origPayment;
+      document.getElementById('panel-prev-refunded').textContent = `₹${refund.prevRefunded}`;
+      document.getElementById('panel-avail-refund').textContent = `₹${refund.availRefund.toLocaleString()}`;
+
+      document.getElementById('input-refund-amount').value = refund.refundAmount;
+      document.getElementById('input-refund-reason').value = refund.reason;
+      document.getElementById('panel-returned-item-desc').innerHTML = `Returned item: <span class="font-bold text-slate-800">${refund.itemDesc}</span>`;
+
+      // Status Badge
+      const statusBadge = document.getElementById('panel-status-badge');
+      if (refund.status === 'Draft') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200';
+        statusBadge.textContent = 'Draft';
+      } else if (refund.status === 'Awaiting approval') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        statusBadge.textContent = 'Awaiting approval';
+      } else if (refund.status === 'Processed') {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800';
+        statusBadge.textContent = 'Processed';
+      } else {
+        statusBadge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+        statusBadge.textContent = 'Rejected';
+      }
+
+      // Incentive Alert
+      document.getElementById('panel-incentive-title').textContent = `Incentive adjustment · -₹${refund.incentiveReduction}`;
+
+      // Stock status
+      document.getElementById('panel-stock-return-status').innerHTML = `Stock return: <span class="text-slate-700 font-semibold">${refund.stockStatus}</span>`;
+
+      // Button State
+      const submitBtn = document.getElementById('btn-submit-refund');
+      const submitText = document.getElementById('btn-submit-text');
+
+      if (refund.status === 'Draft') {
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full py-3 px-4 bg-[#143e2f] hover:bg-[#1a4f3c] text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer';
+        submitText.textContent = 'Submit Refund Request';
+      } else if (refund.status === 'Awaiting approval') {
+        submitBtn.disabled = false;
+        submitBtn.className = 'w-full py-3 px-4 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 shadow-xs cursor-pointer';
+        submitText.textContent = 'Simulate Manager Approval';
+      } else if (refund.status === 'Processed') {
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full py-3 px-4 bg-slate-100 text-slate-400 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-not-allowed';
+        submitText.textContent = 'Refund Completed & Paid';
+      } else {
+        submitBtn.disabled = true;
+        submitBtn.className = 'w-full py-3 px-4 bg-slate-100 text-slate-400 rounded-xl text-xs font-bold flex items-center justify-center gap-2 cursor-not-allowed';
+        submitText.textContent = 'Request Rejected';
+      }
+    }
+
+    // Submit / Process Refund Handler
+    function handleSubmitRefund() {
+      const refund = refundsData.find(r => r.requestId === selectedRequestId);
+      if (!refund) return;
+
+      const amtInput = document.getElementById('input-refund-amount');
+      const reasonInput = document.getElementById('input-refund-reason');
+      const newAmt = parseFloat(amtInput.value) || refund.refundAmount;
+      const newReason = reasonInput.value.trim() || refund.reason;
+
+      refund.refundAmount = newAmt;
+      refund.reason = newReason;
+
+      const btn = document.getElementById('btn-submit-refund');
+      const text = document.getElementById('btn-submit-text');
+
+      if (refund.status === 'Draft') {
+        btn.disabled = true;
+        text.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Submitting to manager...';
+
+        setTimeout(() => {
+          refund.status = 'Awaiting approval';
+          refund.statusSubtext = 'Manager review pending';
+
+          saveRefunds();
+          renderTable();
+          renderInspector();
+          updateMetricCounters();
+
+          showToast(`Refund request ${refund.requestId} submitted for manager approval!`, 'success');
+        }, 800);
+      } else if (refund.status === 'Awaiting approval') {
+        btn.disabled = true;
+        text.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Processing manager approval...';
+
+        setTimeout(() => {
+          refund.status = 'Processed';
+          refund.statusSubtext = 'Refund reference saved';
+          refund.availRefund = Math.max(0, refund.availRefund - refund.refundAmount);
+
+          saveRefunds();
+          renderTable();
+          renderInspector();
+          updateMetricCounters();
+
+          showToast(`Refund ${refund.requestId} approved! ₹${refund.refundAmount} refunded. Driver incentive adjusted by -₹${refund.incentiveReduction}.`, 'success');
+        }, 800);
+      }
+    }
+
+    // Export CSV
+    function exportRefundsCSV() {
+      let csv = "Request ID,Bill ID,Receipt ID,Customer,Visit,Driver,Reason,Refund Amount,Refund Type,Time,Status\n";
+      refundsData.forEach(r => {
+        csv += `"${r.requestId}","${r.billId}","${r.rcptId}","${r.customer}","${r.visit}","${r.driver}","${r.reason}",${r.refundAmount},"${r.refundType}","${r.time}","${r.status}"\n`;
+      });
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const link = document.createElement("a");
+      const url = URL.createObjectURL(blob);
+      link.setAttribute("href", url);
+      link.setAttribute("download", `Ayurgreen_Refund_Requests_21Oct2026.csv`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      showToast('Refund requests exported to CSV successfully!', 'success');
+    }
+
+    // Toast Notification Utility
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+
+      let bg = 'bg-slate-900 text-white';
+      let icon = 'fa-circle-info text-emerald-400';
+      if (type === 'success') {
+        bg = 'bg-[#123b2c] text-white border border-emerald-500/40';
+        icon = 'fa-circle-check text-emerald-300';
+      } else if (type === 'error') {
+        bg = 'bg-rose-900 text-white border border-rose-500/40';
+        icon = 'fa-triangle-exclamation text-rose-300';
+      }
+
+      toast.className = `${bg} px-4 py-3 rounded-xl shadow-xl flex items-center gap-3 text-xs font-semibold transform transition-all duration-300 translate-y-2 opacity-0 pointer-events-auto`;
+      toast.innerHTML = `
+        <i class="fa-solid ${icon} text-sm"></i>
+        <span>${message}</span>
+      `;
+
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+
+    // Event listeners
+    document.addEventListener('DOMContentLoaded', () => {
+      initRefunds();
+
+      document.getElementById('refund-search-input')?.addEventListener('input', renderTable);
+      document.getElementById('status-filter')?.addEventListener('change', renderTable);
+      document.getElementById('visit-filter')?.addEventListener('change', renderTable);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,353 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-purchase-orders" class="space-y-6 w-full">
+<!-- PO VIEW A: REGISTER -->
+        <div id="po-view-register" class="space-y-5">
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Purchase Orders</h2>
+              <p class="text-xs text-slate-500 mt-1">Follow ordered, received and pending quantities without losing supplier references.</p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Single branch</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-4 mb-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Suppliers</p><p class="text-3xl font-black text-slate-900 mt-1.5">4</p><p class="text-[11px] text-slate-400 mt-0.5">Active supplier records</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-users"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Open purchase orders</p><p id="stat-po-count" class="text-3xl font-black text-slate-900 mt-1.5">3</p><p class="text-[11px] text-slate-400 mt-0.5">Awaiting full delivery</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-file-invoice"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Supplier outstanding</p><p class="text-3xl font-black text-slate-900 mt-1.5">₹42,000</p><p class="text-[11px] text-slate-400 mt-0.5">Invoice less payments / credits</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Overdue orders</p><p class="text-3xl font-black text-slate-900 mt-1.5">1</p><p class="text-[11px] text-slate-400 mt-0.5">Follow-up required</p></div>
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-triangle-exclamation"></i></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div class="relative flex-1 max-w-md">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+              <input type="text" id="po-search-input" onkeyup="filterPoTable()" placeholder="Search purchase order or supplier..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="openPoFollowUp('PO-000041', 'Malabar Spice Traders', 'Partial delivery')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-2 shadow-sm transition">
+                <i class="fa-solid fa-clipboard-list text-[11px]"></i> Open Order & Follow-up
+              </button>
+              <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">Reports</a>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-8 space-y-4">
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="text-sm font-bold text-slate-800">Open purchase orders</h3>
+                  <button onclick="openNewPoForm()" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+                    <i class="fa-solid fa-plus text-[10px]"></i> New Purchase Order
+                  </button>
+                </div>
+                <table class="w-full text-left text-sm divide-y divide-slate-100">
+                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Order / Supplier</th><th class="p-2.5">Expected</th><th class="p-2.5">Ordered</th><th class="p-2.5">Pending</th><th class="p-2.5">Status</th></tr></thead>
+                  <tbody id="po-table-tbody" class="text-sm divide-y divide-slate-100">
+                    <tr class="hover:bg-slate-50/80 cursor-pointer bg-emerald-50/20" onclick="selectPoDetail('PO-000041', 'Malabar Spice Traders', '₹55,000 before tax', '₹31,000', '₹24,000', '26 Oct 2026', 'Cardamom: 100 ordered - 60 received = 40 due<br>Black Pepper: 80 ordered - 40 received = 40 due', 'Partial delivery')">
+                      <td class="p-2.5 font-bold font-mono">PO-000041<br><span class="text-[10px] text-emerald-700 font-medium">Malabar Spice Traders</span></td>
+                      <td class="p-2.5 font-bold">26 Oct 2026<br><span class="text-[10px] text-slate-500">Purchase manager</span></td>
+                      <td class="p-2.5 font-bold">180 packs<br><span class="text-[10px] text-slate-500">2 products</span></td>
+                      <td class="p-2.5 font-bold">80 packs<br><span class="text-[10px] text-slate-400">₹24,000 goods</span></td>
+                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">Partial delivery</span><br><span class="text-[9px] text-slate-400">100 received</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectPoDetail('PO-000040', 'Western Ghats Produce', '₹36,000 before tax', '₹24,000', '₹12,000', '23 Oct 2026', 'Cinnamon: 120 ordered - 80 received = 40 due', 'Overdue')">
+                      <td class="p-2.5 font-bold font-mono">PO-000040<br><span class="text-[10px] text-slate-500">Western Ghats Produce</span></td>
+                      <td class="p-2.5 font-bold text-rose-700">23 Oct 2026<br><span class="text-[10px] text-slate-500">Purchase manager</span></td>
+                      <td class="p-2.5 font-bold">120 packs<br><span class="text-[10px] text-slate-500">Cinnamon</span></td>
+                      <td class="p-2.5 font-bold text-rose-700">40 packs<br><span class="text-[10px] text-rose-600">Follow-up needed</span></td>
+                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold border border-rose-200">Overdue</span><br><span class="text-[9px] text-rose-600">1 day late</span></td>
+                    </tr>
+                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectPoDetail('PO-000042', 'Herbal Growers', '₹25,000 before tax', '₹0', '₹25,000', '28 Oct 2026', 'Herbal Mix: 100 ordered - 0 received = 100 due', 'Open')">
+                      <td class="p-2.5 font-bold font-mono">PO-000042<br><span class="text-[10px] text-slate-500">Herbal Growers</span></td>
+                      <td class="p-2.5 font-bold">28 Oct 2026<br><span class="text-[10px] text-slate-500">Purchase manager</span></td>
+                      <td class="p-2.5 font-bold">100 packs<br><span class="text-[10px] text-slate-500">Herbal Mix</span></td>
+                      <td class="p-2.5 font-bold">100 packs<br><span class="text-[10px] text-slate-400">Not yet received</span></td>
+                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold border border-sky-200">Open</span><br><span class="text-[9px] text-slate-400">Awaiting supplier</span></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-span-4 space-y-4">
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
+                <h4 id="po-detail-title" class="text-sm font-bold text-slate-900 mb-3">Selected order · PO-000041</h4>
+                <div class="space-y-2 pb-4 border-b border-slate-100 text-[11px]">
+                  <div class="flex justify-between"><span class="text-slate-500">Supplier</span><span id="po-detail-supplier" class="font-semibold text-slate-800">Malabar Spice Traders</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Ordered goods value</span><span id="po-detail-ordered-val" class="font-semibold text-slate-800">₹55,000 before tax</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Received goods value</span><span id="po-detail-received-val" class="font-semibold text-slate-800">₹31,000</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Pending goods value</span><span id="po-detail-pending-val" class="font-bold text-slate-900">₹24,000</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Expected balance</span><span id="po-detail-expected" class="font-semibold text-emerald-700">26 Oct 2026</span></div>
+                </div>
+                <div class="py-3 mb-4">
+                  <p class="font-semibold text-slate-800 text-[11px] mb-1.5">Quantity bridge</p>
+                  <div id="po-detail-bridge" class="text-[11px] text-slate-600 font-mono space-y-1 bg-slate-50 p-2 rounded border border-slate-100">
+                    <p>Cardamom: 100 ordered - 60 received = 40 due</p>
+                    <p>Black Pepper: 80 ordered - 40 received = 40 due</p>
+                  </div>
+                </div>
+                <div class="space-y-2">
+                  <button id="po-btn-open-followup" onclick="openPoFollowUp('PO-000041', 'Malabar Spice Traders', 'Partial delivery')" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+                    <i class="fa-solid fa-clipboard-list"></i> Open Order & Follow-up
+                  </button>
+                  <button onclick="window.location.href='/stock-in'" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-receipt"></i> Review Receipt Example
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PO VIEW B: FOLLOW-UP -->
+        <div id="po-view-followup" class="space-y-5 hidden">
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Purchase Order & Supplier Follow-up</h2>
+              <p id="po-followup-subtitle" class="text-xs text-slate-500 mt-1">PO-000041 · Malabar Spice Traders · Partial delivery</p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Single branch</span>
+          </div>
+
+          <div class="flex items-center justify-between gap-3 mb-4">
+            <button onclick="closePoFollowUp()" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-2">
+              <i class="fa-solid fa-arrow-left text-[11px]"></i> Back to Orders
+            </button>
+            <button onclick="window.location.href='/stock-in'" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-2 shadow-sm">
+              <i class="fa-solid fa-boxes-packing text-[11px]"></i> Review Stock Receipt
+            </button>
+          </div>
+
+          <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-8 space-y-4">
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
+                <h3 class="text-sm font-bold text-slate-900 mb-3">Order details</h3>
+                <div class="grid grid-cols-2 gap-3 mb-3">
+                  <div><label class="block text-[11px] font-medium text-slate-500 mb-1">Purchase order</label><input type="text" id="fo-po-number" value="PO-000041" disabled class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50 font-mono font-bold"></div>
+                  <div><label class="block text-[11px] font-medium text-slate-500 mb-1">Supplier</label><input type="text" id="fo-po-supplier" value="Malabar Spice Traders" disabled class="w-full px-3 py-1.5 border border-slate-200 rounded-lg bg-slate-50"></div>
+                </div>
+                <table class="w-full text-left text-sm divide-y divide-slate-100 mb-3">
+                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2">Product</th><th class="p-2">Ordered / Received</th><th class="p-2">Cost</th><th class="p-2">Pending</th><th class="p-2">Status</th></tr></thead>
+                  <tbody class="text-sm divide-y divide-slate-100">
+                    <tr><td class="p-2 font-bold">Cardamom - 80 g</td><td class="p-2">100 / 60 rec</td><td class="p-2 font-bold">₹350</td><td class="p-2 font-bold text-amber-700">40 packs (₹14,000)</td><td class="p-2"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">Partial receipt</span></td></tr>
+                    <tr><td class="p-2 font-bold">Black Pepper - 100 g</td><td class="p-2">80 / 40 rec</td><td class="p-2 font-bold">₹250</td><td class="p-2 font-bold text-amber-700">40 packs (₹10,000)</td><td class="p-2"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold">Partial receipt</span></td></tr>
+                  </tbody>
+                </table>
+                <div><label class="block text-[11px] font-medium text-slate-600 mb-1">Supplier follow-up note</label><textarea rows="2" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">Balance 40 Cardamom and 40 Black Pepper packs requested. Supplier expects delivery on 26 Oct 2026.</textarea></div>
+              </div>
+            </div>
+            <div class="col-span-4">
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs space-y-3">
+                <h4 class="text-xs font-bold text-slate-900">Supplier follow-up summary</h4>
+                <div class="space-y-1.5 text-[11px]">
+                  <div class="flex justify-between"><span class="text-slate-500">Receipt</span><span class="font-mono font-semibold">GRN-000084</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Invoice</span><span class="font-mono font-semibold">MST-20864</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Goods still due</span><span class="font-bold text-amber-700">80 packs</span></div>
+                </div>
+                <button onclick="window.location.href='/stock-in'" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white font-semibold rounded-lg shadow-sm">Review Stock Receipt</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PO VIEW C: NEW PURCHASE ORDER -->
+        <div id="po-view-new" class="space-y-5 hidden">
+          <div class="flex items-start justify-between mb-2">
+            <div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">New Purchase Order</h2>
+              <p class="text-xs text-slate-500 mt-1">Draft a purchase order with approved suppliers, line items, and delivery terms.</p>
+            </div>
+            <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">Single branch</span>
+          </div>
+
+          <div class="grid grid-cols-4 gap-4 mb-4">
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+              <div><p class="text-[11px] text-slate-500 font-medium">PO status</p><p class="text-xl font-bold text-slate-900 mt-0.5">Draft</p><p class="text-[10px] text-slate-400 mt-0.5">Editable before manager approval</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-pen-to-square"></i></div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+              <div><p class="text-[11px] text-slate-500 font-medium">Supplier check</p><p class="text-xl font-bold text-emerald-700 mt-0.5">Active</p><p class="text-[10px] text-slate-400 mt-0.5">Blacklist guard verified</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-shield-halved"></i></div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+              <div><p class="text-[11px] text-slate-500 font-medium">Total items</p><p id="new-po-lines-count" class="text-xl font-bold text-slate-900 mt-0.5">0 lines</p><p class="text-[10px] text-slate-400 mt-0.5">Products on order</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-boxes-stacked"></i></div>
+            </div>
+            <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
+              <div><p class="text-[11px] text-slate-500 font-medium">Order value</p><p id="new-po-total-val" class="text-xl font-bold text-slate-900 mt-0.5">₹0</p><p class="text-[10px] text-slate-400 mt-0.5">Before tax subtotal</p></div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-receipt"></i></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-12 gap-6">
+            <div class="col-span-8 space-y-4">
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs space-y-3.5">
+                <div class="grid grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Supplier *</label>
+                    <select id="npo-supplier" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                      <option value="">Select approved supplier</option>
+                      <option value="Malabar Spice Traders">Malabar Spice Traders (SUP-0001)</option>
+                      <option value="Western Ghats Produce">Western Ghats Produce (SUP-0002)</option>
+                      <option value="Herbal Growers">Herbal Growers (SUP-0003)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Expected delivery date *</label>
+                    <input type="date" id="npo-delivery-date" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                  </div>
+                </div>
+
+                <div class="p-3 bg-slate-50/70 rounded-lg border border-slate-200 grid grid-cols-12 gap-3 items-end">
+                  <div class="col-span-5">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Product</label>
+                    <select id="npo-line-product" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
+                      <option value="Cardamom - 80 g|AG-SP-001|350">Cardamom - 80 g (AG-SP-001) - ₹350</option>
+                      <option value="Black Pepper - 100 g|AG-SP-002|250">Black Pepper - 100 g (AG-SP-002) - ₹250</option>
+                      <option value="Turmeric - 100 g|AG-HR-003|180">Turmeric - 100 g (AG-HR-003) - ₹180</option>
+                    </select>
+                  </div>
+                  <div class="col-span-3">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Quantity</label>
+                    <input type="number" id="npo-line-qty" value="50" min="1" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                  </div>
+                  <div class="col-span-2">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Cost (₹)</label>
+                    <input type="number" id="npo-line-cost" value="350" min="1" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg">
+                  </div>
+                  <div class="col-span-2">
+                    <button type="button" onclick="handleAddPoLineItem()" class="w-full py-1.5 bg-[#184737] text-white font-semibold rounded-lg shadow-sm">+ Add Line</button>
+                  </div>
+                </div>
+
+                <table class="w-full text-left text-sm divide-y divide-slate-100">
+                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2">Product</th><th class="p-2">SKU</th><th class="p-2">Quantity</th><th class="p-2">Cost</th><th class="p-2">Total</th><th class="p-2 text-center">Action</th></tr></thead>
+                  <tbody id="npo-lines-tbody" class="text-sm divide-y divide-slate-100">
+                    <tr id="npo-empty-row"><td colspan="6" class="p-4 text-center text-slate-400">No items added yet. Click "+ Add Line".</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="col-span-4">
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs space-y-3">
+                <h4 class="text-xs font-bold text-slate-900">PO creation controls</h4>
+                <button onclick="handleSaveNewPo('DRAFT')" class="w-full py-2 bg-white border border-slate-300 text-slate-700 font-semibold rounded-lg">Save as Draft</button>
+                <button onclick="handleSaveNewPo('APPROVED')" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white font-semibold rounded-lg shadow-sm">Save & Approve PO</button>
+                <button onclick="closeNewPoForm()" class="w-full py-1.5 text-slate-400 hover:text-slate-600 text-xs text-center">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Purchase Orders UI
+    function selectPoDetail(poNumber, supplier, orderedVal, receivedVal, pendingVal, expectedDate, bridgeText, status) {
+      document.getElementById('po-detail-title').innerText = `Selected order · ${poNumber}`;
+      document.getElementById('po-detail-supplier').innerText = supplier;
+      document.getElementById('po-detail-ordered-val').innerText = orderedVal;
+      document.getElementById('po-detail-received-val').innerText = receivedVal;
+      document.getElementById('po-detail-pending-val').innerText = pendingVal;
+      document.getElementById('po-detail-expected').innerText = expectedDate;
+      document.getElementById('po-detail-bridge').innerHTML = bridgeText;
+      document.getElementById('po-btn-open-followup').onclick = () => openPoFollowUp(poNumber, supplier, status);
+    }
+
+    function openPoFollowUp(poNumber, supplier, status) {
+      document.getElementById('po-view-register').classList.add('hidden');
+      document.getElementById('po-view-followup').classList.remove('hidden');
+      document.getElementById('po-followup-subtitle').innerText = `${poNumber} · ${supplier} · ${status}`;
+      document.getElementById('fo-po-number').value = poNumber;
+      document.getElementById('fo-po-supplier').value = supplier;
+    }
+    function closePoFollowUp() {
+      document.getElementById('po-view-followup').classList.add('hidden');
+      document.getElementById('po-view-register').classList.remove('hidden');
+    }
+
+    let newPoLineItems = [];
+    function openNewPoForm() {
+      document.getElementById('po-view-register').classList.add('hidden');
+      document.getElementById('po-view-followup').classList.add('hidden');
+      document.getElementById('po-view-new').classList.remove('hidden');
+      const d = new Date(); d.setDate(d.getDate() + 7);
+      document.getElementById('npo-delivery-date').value = d.toISOString().split('T')[0];
+      newPoLineItems = [];
+      renderPoLineItems();
+    }
+    function closeNewPoForm() {
+      document.getElementById('po-view-new').classList.add('hidden');
+      document.getElementById('po-view-register').classList.remove('hidden');
+    }
+
+    function handleAddPoLineItem() {
+      const prodSelect = document.getElementById('npo-line-product').value;
+      const [name, sku, defaultCost] = prodSelect.split('|');
+      const qty = parseInt(document.getElementById('npo-line-qty').value) || 1;
+      const cost = parseFloat(document.getElementById('npo-line-cost').value) || parseFloat(defaultCost) || 0;
+      newPoLineItems.push({ product: name, sku, quantity: qty, unit_cost: cost, line_total: qty * cost });
+      renderPoLineItems();
+    }
+
+    function renderPoLineItems() {
+      const tbody = document.getElementById('npo-lines-tbody');
+      if (newPoLineItems.length === 0) {
+        tbody.innerHTML = `<tr id="npo-empty-row"><td colspan="6" class="p-4 text-center text-slate-400">No items added yet. Click "+ Add Line".</td></tr>`;
+        document.getElementById('new-po-lines-count').innerText = '0 lines';
+        document.getElementById('new-po-total-val').innerText = '₹0';
+        return;
+      }
+      let total = 0;
+      tbody.innerHTML = '';
+      newPoLineItems.forEach((item, idx) => {
+        total += item.line_total;
+        tbody.innerHTML += `
+          <tr class="hover:bg-slate-50">
+            <td class="p-2 font-medium">${item.product}</td>
+            <td class="p-2 font-mono text-slate-500">${item.sku}</td>
+            <td class="p-2 font-bold">${item.quantity} packs</td>
+            <td class="p-2 font-semibold">₹${item.unit_cost.toLocaleString()}</td>
+            <td class="p-2 font-bold">₹${item.line_total.toLocaleString()}</td>
+            <td class="p-2 text-center"><button onclick="newPoLineItems.splice(${idx},1);renderPoLineItems();" class="text-rose-500 font-semibold text-xs"><i class="fa-solid fa-trash-can"></i></button></td>
+          </tr>
+        `;
+      });
+      document.getElementById('new-po-lines-count').innerText = `${newPoLineItems.length} lines`;
+      document.getElementById('new-po-total-val').innerText = `₹${total.toLocaleString()}`;
+    }
+
+    function handleSaveNewPo(status) {
+      const sup = document.getElementById('npo-supplier').value;
+      if (!sup) { showToast('Please select an approved supplier.', 'warning'); return; }
+      if (newPoLineItems.length === 0) { showToast('Please add at least one line item.', 'warning'); return; }
+      const poNum = 'PO-0000' + Math.floor(43 + Math.random() * 50);
+      showToast(`Purchase Order ${poNum} created as ${status}!`, 'success');
+      const curCount = parseInt(document.getElementById('stat-po-count').innerText) || 3;
+      document.getElementById('stat-po-count').innerText = curCount + 1;
+      closeNewPoForm();
+    }
+
+    function filterPoTable() {
+      const q = document.getElementById('po-search-input').value.toLowerCase();
+      document.querySelectorAll('#po-table-tbody tr').forEach(r => {
+        r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
+      });
+    }
+</script>
+{% endblock %}

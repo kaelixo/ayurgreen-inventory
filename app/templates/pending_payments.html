@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pending Payments - Ayurgreen Spices &amp; Herbals</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 font-sans antialiased min-h-screen flex">
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: CASH COUNTER BRAND & OPERATOR CONSOLE      -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-6 pb-4 border-b border-[#1b4d3b]">
+        <a href="/" class="block group">
+          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+          </div>
+        </a>
+
+        <!-- Cashier Operator Console Pill -->
+        <div class="mt-4 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white tracking-wide">Cash Counter C01</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5">Arun · Cashier</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1 text-xs font-medium">
+        <!-- 1. Cash Desk -->
+        <a href="/cash" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+          <span>Cash desk</span>
+        </a>
+
+        <!-- 2. Pending Payments (ACTIVE) -->
+        <a href="/pending-payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition bg-[#1d5341] text-white font-semibold shadow-xs">
+          <div class="flex items-center gap-3">
+            <i class="fa-regular fa-clock w-4 text-center text-emerald-400"></i>
+            <span>Pending payments</span>
+          </div>
+          <span id="nav-pending-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4</span>
+        </a>
+
+        <!-- 3. Paid Bills -->
+        <a href="/paid-bills" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-regular fa-circle-check w-4 text-center text-slate-400"></i>
+          <span>Paid bills</span>
+        </a>
+
+        <!-- 4. Receipts -->
+        <a href="/receipts" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i>
+          <span>Receipts</span>
+        </a>
+
+        <!-- 5. Refund Requests -->
+        <a href="/refund-requests" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-arrow-rotate-left w-4 text-center text-slate-400"></i>
+          <span>Refund requests</span>
+        </a>
+
+        <!-- 6. Daily Closing -->
+        <a href="/daily-closing" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-table-cells w-4 text-center text-slate-400"></i>
+          <span>Daily closing</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Notice & Quick Links -->
+    <div class="p-4 space-y-3 border-t border-[#1b4d3b]">
+      <div class="p-3 rounded-xl bg-[#164332] border border-[#205440] text-xs">
+        <p class="font-bold text-white mb-0.5">Collect. Confirm. Complete.</p>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Record the driver incentive before the next customer.
+        </p>
+        <p class="text-[10px] font-bold text-emerald-300 tracking-wider uppercase mt-2 pt-1 border-t border-emerald-900/40">
+          Ayurgreen One Core
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
+        <a href="/" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        <a href="/billing" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          Billing <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE                                           -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+
+    <!-- Top Universal Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-3 text-sm">
+        <span class="font-bold text-slate-900 tracking-wider">AYURGREEN</span>
+        <span class="text-slate-400">·</span>
+        <span class="text-slate-700 font-semibold">Cash Counter</span>
+      </div>
+
+      <div class="flex items-center gap-5">
+        <span class="text-xs font-medium text-slate-500">21 Oct 2026 · Counter C01</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected
+        </span>
+        <button onclick="showToast('Cash Counter notifications active');" class="text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-regular fa-bell text-base"></i>
+        </button>
+        <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 p-8 space-y-5 w-full">
+
+      <!-- View Title & Top KPI Badges -->
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Pending Payments</h2>
+          <p class="text-sm font-medium text-slate-500 mt-1">Review unpaid bills and collect against the latest version.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold">
+          <span class="text-xs text-slate-500 font-medium">Today · 21 Oct</span>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs">
+            Counter C01
+          </span>
+        </div>
+      </div>
+
+      <!-- Top 4 Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Awaiting payment -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Awaiting payment</p>
+            <p id="pending-kpi-awaiting-count" class="text-3xl font-black text-slate-900 mt-1">4</p>
+            <p id="pending-kpi-awaiting-sub" class="text-[11px] text-slate-400 mt-0.5">4 customer bills</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-regular fa-file-lines"></i>
+          </div>
+        </div>
+
+        <!-- Card 2: Unpaid value -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Unpaid value</p>
+            <p id="pending-kpi-unpaid-val" class="text-3xl font-black text-slate-900 mt-1">₹3,300</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Excludes paid bills</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <!-- Card 3: Ready to collect -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Ready to collect</p>
+            <p id="pending-kpi-ready-val" class="text-3xl font-black text-slate-900 mt-1">₹2,450</p>
+            <p id="pending-kpi-ready-sub" class="text-[11px] text-slate-400 mt-0.5">3 bills available</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-regular fa-clock"></i>
+          </div>
+        </div>
+
+        <!-- Card 4: Locked for editing -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Locked for editing</p>
+            <p id="pending-kpi-locked-count" class="text-3xl font-black text-slate-900 mt-1">1</p>
+            <p id="pending-kpi-locked-sub" class="text-[11px] text-slate-400 mt-0.5">₹850 · Billing amendment</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Search input -->
+        <div class="relative flex-1 min-w-[280px] max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+          <input type="text" id="pending-search-input" onkeyup="filterPendingTable()" placeholder="Search bill, customer, phone, visit or driver..." class="w-full pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+        </div>
+
+        <!-- Filters on right -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs">
+            <i class="fa-regular fa-calendar text-slate-400"></i>
+            <span>21 Oct 2026</span>
+          </div>
+
+          <select id="pending-status-filter" onchange="filterPendingTable()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All statuses</option>
+            <option value="awaiting">Awaiting payment</option>
+            <option value="locked">Payment locked</option>
+          </select>
+
+          <select id="pending-visit-filter" onchange="filterPendingTable()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All visits</option>
+            <option value="B30">Visit B30</option>
+            <option value="S08">Visit S08</option>
+            <option value="B27">Visit B27</option>
+          </select>
+
+          <button onclick="exportPendingCsv()" class="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 shadow-2xs transition">
+            <i class="fa-solid fa-arrow-up-from-bracket text-[11px] text-slate-500"></i>
+            <span>Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Main Area: Table on Left + Details on Right -->
+      <div class="grid grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: Unpaid Bills Table (col-span-8) -->
+        <div class="col-span-12 lg:col-span-8 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-1">
+              <h3 class="text-sm font-bold text-slate-900">Unpaid bills</h3>
+              <span id="pending-table-count" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">4 records</span>
+            </div>
+
+            <div class="border border-slate-100 rounded-xl overflow-hidden shadow-2xs">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50/90 border-b border-slate-200 text-slate-500 font-bold text-[11px]">
+                  <tr>
+                    <th class="py-3 px-3.5">Bill / Customer</th>
+                    <th class="py-3 px-3.5">Visit / Driver</th>
+                    <th class="py-3 px-3.5">Received</th>
+                    <th class="py-3 px-3.5">Amount</th>
+                    <th class="py-3 px-3.5">Payment status</th>
+                  </tr>
+                </thead>
+                <tbody id="pending-bills-tbody" class="divide-y divide-slate-100 text-slate-700">
+                  <!-- Populated dynamically by renderPendingPaymentsTable() -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="flex items-center justify-between pt-1 text-xs">
+              <span id="pending-page-info" class="text-slate-400 font-medium">Showing 1-4 of 4</span>
+              <div class="flex items-center gap-1">
+                <button class="px-2.5 py-1 rounded-lg text-slate-400 hover:bg-slate-100 font-medium transition">Previous</button>
+                <button class="w-7 h-7 rounded-lg bg-[#123b2c] text-white font-bold flex items-center justify-center shadow-xs">1</button>
+                <button class="px-2.5 py-1 rounded-lg text-slate-400 hover:bg-slate-100 font-medium transition">Next</button>
+              </div>
+            </div>
+
+            <!-- Bottom Note -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5 text-xs text-slate-600">
+              <i class="fa-regular fa-circle-check text-slate-400 mt-0.5 text-sm"></i>
+              <div>
+                <p class="font-bold text-slate-800">One customer · One bill</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">Use the bill, visit and driver together. Payment locks remain active while Billing amends a bill.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Selected Bill Detail Card (col-span-4) -->
+        <div class="col-span-12 lg:col-span-4 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 sticky top-24">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+              <h3 id="pending-detail-bill-id" class="text-base font-black text-slate-900 tracking-tight font-mono">BILL-008126</h3>
+              <span id="pending-detail-status-pill" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">UNPAID</span>
+            </div>
+
+            <!-- Customer info box -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-0.5">
+              <p id="pending-detail-customer-header" class="text-xs font-bold text-slate-900">Asha Menon · Customer 01</p>
+              <p id="pending-detail-visit-driver" class="text-[11px] text-slate-600">Visit B30 · Rajan George (DR-00197)</p>
+              <p id="pending-detail-vehicle-staff" class="text-[11px] text-slate-500 font-mono">KL 10 LM 6630 · Staff: Latha Jose</p>
+            </div>
+
+            <!-- Metadata key-values -->
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-500">Bill version</span>
+                <span id="pending-detail-version" class="font-bold text-slate-800">V2 · Latest</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-500">Received from</span>
+                <span id="pending-detail-received-from" class="font-bold text-slate-800">Neha · Billing B01</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-500">Last updated</span>
+                <span id="pending-detail-updated" class="font-bold text-slate-800">3:12 PM IST</span>
+              </div>
+              <div class="flex items-baseline justify-between pt-2">
+                <span class="text-xs font-semibold text-slate-600">Amount to collect</span>
+                <span id="pending-detail-amount" class="text-2xl font-black text-slate-900 font-mono">₹1,250</span>
+              </div>
+            </div>
+
+            <!-- Callout 1: Green Notice -->
+            <div id="pending-detail-notice-box" class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs">
+              <div class="flex items-center gap-1.5 font-bold text-emerald-900">
+                <i class="fa-regular fa-circle-check text-emerald-600"></i>
+                <span id="pending-detail-notice-title">Latest version is ready</span>
+              </div>
+              <p id="pending-detail-notice-desc" class="text-[11px] text-emerald-800 mt-1 leading-relaxed">
+                Version 2 replaces the earlier ₹1,000 slip. Green Tea was added before payment.
+              </p>
+            </div>
+
+            <!-- Callout 2: Customer Confirmation -->
+            <div id="pending-detail-confirm-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <div class="flex items-center gap-1.5 font-bold text-slate-800">
+                <i class="fa-regular fa-circle-check text-slate-400"></i>
+                <span id="pending-detail-confirm-title">Confirm the correct customer</span>
+              </div>
+              <p id="pending-detail-confirm-desc" class="text-[11px] text-slate-600 mt-1 leading-relaxed">
+                Verify Asha Menon and Visit B30 before collecting. Driver identity comes from the visit record.
+              </p>
+            </div>
+
+            <!-- Actions -->
+            <div class="space-y-2 pt-1">
+              <button id="pending-btn-open-desk" onclick="openPaymentDeskFromPending()" class="w-full py-3 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-cash-register text-sm"></i>
+                <span id="pending-btn-open-desk-text">Open Payment Desk · ₹1,250</span>
+              </button>
+              <button id="pending-btn-view-bill" onclick="openBillBreakdownModal()" class="w-full py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs flex items-center justify-center gap-2 transition">
+                <i class="fa-regular fa-file-lines text-slate-400"></i>
+                <span>View Unpaid Bill</span>
+              </button>
+            </div>
+
+            <p id="pending-detail-footer-note" class="text-[11px] text-slate-400 text-center leading-tight">
+              Payment started at another counter? The bill is locked until that transaction is resolved.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Unpaid Bill Breakdown Modal -->
+  <div id="unpaid-bill-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 id="modal-unpaid-bill-title" class="text-base font-bold text-slate-900 font-mono">BILL-008126</h3>
+          <p id="modal-unpaid-bill-sub" class="text-xs text-slate-500">Customer 01 · Asha Menon</p>
+        </div>
+        <button onclick="closeBillBreakdownModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Items List -->
+      <div class="space-y-3">
+        <div class="overflow-hidden border border-slate-200 rounded-xl">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-600 font-bold">
+              <tr>
+                <th class="py-2.5 px-3">Item / SKU</th>
+                <th class="py-2.5 px-3 text-center">Qty</th>
+                <th class="py-2.5 px-3 text-right">Price</th>
+                <th class="py-2.5 px-3 text-right">Amount</th>
+              </tr>
+            </thead>
+            <tbody id="modal-unpaid-items-tbody" class="divide-y divide-slate-100">
+              <!-- Dynamically populated -->
+            </tbody>
+          </table>
+        </div>
+
+        <div class="bg-slate-50 p-4 rounded-xl space-y-1.5 text-xs text-slate-600 border border-slate-100">
+          <div class="flex justify-between">
+            <span>Subtotal</span>
+            <span id="modal-unpaid-subtotal" class="font-mono font-medium text-slate-800">₹1,250</span>
+          </div>
+          <div class="flex justify-between">
+            <span>Tax (included)</span>
+            <span class="font-mono text-slate-500">₹0</span>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-slate-200 text-sm font-black text-slate-900">
+            <span>Grand Total</span>
+            <span id="modal-unpaid-total" class="font-mono text-emerald-800">₹1,250</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <button onclick="closeBillBreakdownModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+          Close
+        </button>
+        <button onclick="closeBillBreakdownModal(); openPaymentDeskFromPending();" class="px-5 py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-cash-register text-xs"></i>
+          <span>Collect Payment</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl text-xs font-semibold shadow-lg transition-all transform translate-y-2 opacity-0 pointer-events-auto flex items-center gap-2 ${
+        type === 'success' ? 'bg-[#184737] text-white' :
+        type === 'warning' ? 'bg-amber-600 text-white' :
+        type === 'error' ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let selectedPendingKey = '8126';
+
+    const PENDING_BILLS = {
+      '8126': {
+        key: '8126',
+        id: 'BILL-008126',
+        customer: 'Asha Menon',
+        customerSub: 'Customer 01',
+        customerPhone: '+91 9XXXX XX456',
+        group: 'B30',
+        visitText: 'B30 · Customer 01',
+        visitFull: 'Visit B30 · Rajan George (DR-00197)',
+        vehicleStaff: 'KL 10 LM 6630 · Staff: Latha Jose',
+        driverName: 'Rajan George',
+        driverId: 'DR-00197',
+        receivedTime: '3:12 PM',
+        receivedShort: 'B01 · Neha',
+        receivedFrom: 'Neha · Billing B01',
+        versionText: 'Version 2',
+        versionLabel: 'V2 · Latest',
+        lastUpdated: '3:12 PM IST',
+        amount: 1250,
+        subtotal: 1250,
+        status: 'awaiting',
+        statusBadge: 'Awaiting payment',
+        statusSub: 'Latest version · Ready',
+        locked: false,
+        paid: false,
+        noticeTitle: 'Latest version is ready',
+        noticeDesc: 'Version 2 replaces the earlier ₹1,000 slip. Green Tea was added before payment.',
+        confirmTitle: 'Confirm the correct customer',
+        confirmDesc: 'Verify Asha Menon and Visit B30 before collecting. Driver identity comes from the visit record.',
+        items: [
+          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
+          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 1, amount: 300 },
+          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 1, amount: 200 },
+          { name: 'Green Tea (100g)', sku: 'AG-TE-004', qty: 1, amount: 250 }
+        ]
+      },
+      '8127': {
+        key: '8127',
+        id: 'BILL-008127',
+        customer: 'Customer 02',
+        customerSub: 'Visit B30',
+        customerPhone: '+91 9XXXX XX123',
+        group: 'B30',
+        visitText: 'B30 · Customer 02',
+        visitFull: 'Visit B30 · Rajan George (DR-00197)',
+        vehicleStaff: 'KL 10 LM 6630 · Staff: Latha Jose',
+        driverName: 'Rajan George',
+        driverId: 'DR-00197',
+        receivedTime: '3:10 PM',
+        receivedShort: 'B01 · Neha',
+        receivedFrom: 'Neha · Billing B01',
+        versionText: 'Version 1',
+        versionLabel: 'V1',
+        lastUpdated: '3:10 PM IST',
+        amount: 600,
+        subtotal: 600,
+        status: 'awaiting',
+        statusBadge: 'Awaiting payment',
+        statusSub: 'No payment started',
+        locked: false,
+        paid: false,
+        noticeTitle: 'Original bill verified',
+        noticeDesc: 'Version 1 received from Billing B01. Ready for payment settlement.',
+        confirmTitle: 'Confirm the correct customer',
+        confirmDesc: 'Verify Customer 02 and Visit B30 before collecting. Driver identity comes from the visit record.',
+        items: [
+          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 2, amount: 600 }
+        ]
+      },
+      '8130': {
+        key: '8130',
+        id: 'BILL-008130',
+        customer: 'Customer 01',
+        customerSub: 'Visit S08',
+        customerPhone: '+91 9XXXX XX789',
+        group: 'S08',
+        visitText: 'S08 · Customer 01',
+        visitFull: 'Visit S08 · Arun Kumar (DR-00210)',
+        vehicleStaff: 'KL 07 CD 5678 · Staff: Meera Thomas',
+        driverName: 'Arun Kumar',
+        driverId: 'DR-00210',
+        receivedTime: '3:11 PM',
+        receivedShort: 'B02 · Billing',
+        receivedFrom: 'Meera Thomas · Billing B02',
+        versionText: 'Version 1',
+        versionLabel: 'V1',
+        lastUpdated: '3:11 PM IST',
+        amount: 600,
+        subtotal: 600,
+        status: 'awaiting',
+        statusBadge: 'Awaiting payment',
+        statusSub: 'No payment started',
+        locked: false,
+        paid: false,
+        noticeTitle: 'Original bill verified',
+        noticeDesc: 'Version 1 received from Billing B02. Ready for payment settlement.',
+        confirmTitle: 'Confirm the correct customer',
+        confirmDesc: 'Verify Customer 01 and Visit S08 before collecting. Driver identity comes from the visit record.',
+        items: [
+          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 3, amount: 600 }
+        ]
+      },
+      '8131': {
+        key: '8131',
+        id: 'BILL-008131',
+        customer: 'Customer 06',
+        customerSub: 'Visit B27',
+        customerPhone: '+91 9XXXX XX444',
+        group: 'B27',
+        visitText: 'B27 · Customer 06',
+        visitFull: 'Visit B27 · Rajesh Kumar (DR-00125)',
+        vehicleStaff: 'KL 06 AB 1234 · Staff: Anjali Nair',
+        driverName: 'Rajesh Kumar',
+        driverId: 'DR-00125',
+        receivedTime: '3:08 PM',
+        receivedShort: 'B02 · Billing',
+        receivedFrom: 'Anjali Nair · Billing B02',
+        versionText: 'Version 1',
+        versionLabel: 'V1',
+        lastUpdated: '3:08 PM IST',
+        amount: 850,
+        subtotal: 850,
+        status: 'locked',
+        statusBadge: 'Payment locked',
+        statusSub: 'Billing is amending',
+        locked: true,
+        paid: false,
+        noticeTitle: 'Billing is amending this bill',
+        noticeDesc: 'This bill is currently locked by Counter B02 for item amendment. Payment collection is paused.',
+        confirmTitle: 'Wait for billing amendment',
+        confirmDesc: 'Wait until Counter B02 finishes the revision before accepting customer payment.',
+        items: [
+          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
+          { name: 'Ashwagandha (100g)', sku: 'AG-HB-005', qty: 1, amount: 350 }
+        ]
+      }
+    };
+
+    function loadStoredBills() {
+      ['8126', '8127', '8130', '8131'].forEach(k => {
+        try {
+          const saved = localStorage.getItem(`ayurgreen_bill_${k}`);
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (PENDING_BILLS[k]) {
+              PENDING_BILLS[k].amount = parsed.amount;
+              PENDING_BILLS[k].items = parsed.items;
+              PENDING_BILLS[k].subtotal = parsed.subtotal || parsed.amount;
+            }
+          }
+        } catch (e) {}
+      });
+    }
+
+    function renderPendingPaymentsTable() {
+      loadStoredBills();
+      let awaitingCount = 0;
+      let unpaidVal = 0;
+      let readyVal = 0;
+      let readyCount = 0;
+      let lockedCount = 0;
+      let lockedVal = 0;
+
+      Object.values(PENDING_BILLS).forEach(bill => {
+        if (!bill.paid) {
+          awaitingCount++;
+          unpaidVal += bill.amount;
+          if (bill.locked) {
+            lockedCount++;
+            lockedVal += bill.amount;
+          } else {
+            readyVal += bill.amount;
+            readyCount++;
+          }
+        }
+      });
+
+      const elAwaitingCount = document.getElementById('pending-kpi-awaiting-count');
+      const elAwaitingSub = document.getElementById('pending-kpi-awaiting-sub');
+      const elUnpaidVal = document.getElementById('pending-kpi-unpaid-val');
+      const elReadyVal = document.getElementById('pending-kpi-ready-val');
+      const elReadySub = document.getElementById('pending-kpi-ready-sub');
+      const elLockedCount = document.getElementById('pending-kpi-locked-count');
+      const elLockedSub = document.getElementById('pending-kpi-locked-sub');
+      const navPendingBadge = document.getElementById('nav-pending-badge');
+
+      if (elAwaitingCount) elAwaitingCount.innerText = awaitingCount;
+      if (elAwaitingSub) elAwaitingSub.innerText = `${awaitingCount} customer bills`;
+      if (elUnpaidVal) elUnpaidVal.innerText = `₹${unpaidVal.toLocaleString('en-IN')}`;
+      if (elReadyVal) elReadyVal.innerText = `₹${readyVal.toLocaleString('en-IN')}`;
+      if (elReadySub) elReadySub.innerText = `${readyCount} bills available`;
+      if (elLockedCount) elLockedCount.innerText = lockedCount;
+      if (elLockedSub) elLockedSub.innerText = `₹${lockedVal.toLocaleString('en-IN')} · Billing amendment`;
+      if (navPendingBadge) navPendingBadge.innerText = awaitingCount;
+
+      const tbody = document.getElementById('pending-bills-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+      const keys = Object.keys(PENDING_BILLS);
+
+      keys.forEach(k => {
+        const b = PENDING_BILLS[k];
+        const isSelected = (k === selectedPendingKey);
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition hover:bg-slate-50/80 ${
+          isSelected ? 'bg-emerald-50/50 border-l-4 border-emerald-600' : ''
+        }`;
+        tr.id = `pending-row-${k}`;
+        tr.onclick = () => selectPendingBill(k);
+
+        let badgeHtml = '';
+        if (b.paid) {
+          badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Paid</span>
+                       <span class="block text-[11px] text-slate-400 mt-0.5">Settled</span>`;
+        } else if (b.locked) {
+          badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">Payment locked</span>
+                       <span class="block text-[11px] text-slate-400 mt-0.5">Billing is amending</span>`;
+        } else {
+          badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">Awaiting payment</span>
+                       <span class="block text-[11px] text-slate-500 mt-0.5">${b.statusSub}</span>`;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-3.5">
+            <p class="font-bold text-slate-900 font-mono">${b.id}</p>
+            <p class="text-xs text-slate-500">${b.customer}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            <p class="font-semibold text-slate-800">${b.visitText}</p>
+            <p class="text-xs text-slate-500">${b.driverName}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            <p class="font-semibold text-slate-800">${b.receivedTime}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${b.receivedShort}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            <p class="font-bold text-slate-900 font-mono">₹${b.amount.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400">${b.versionText}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            ${badgeHtml}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updatePendingDetailPanel();
+    }
+
+    function selectPendingBill(key) {
+      selectedPendingKey = key;
+      document.querySelectorAll('#pending-bills-tbody tr').forEach(r => {
+        r.classList.remove('bg-emerald-50/50', 'border-l-4', 'border-emerald-600');
+      });
+      const row = document.getElementById(`pending-row-${key}`);
+      if (row) row.classList.add('bg-emerald-50/50', 'border-l-4', 'border-emerald-600');
+      updatePendingDetailPanel();
+    }
+
+    function updatePendingDetailPanel() {
+      const b = PENDING_BILLS[selectedPendingKey];
+      if (!b) return;
+
+      const billIdEl = document.getElementById('pending-detail-bill-id');
+      const statusPillEl = document.getElementById('pending-detail-status-pill');
+      const custHeaderEl = document.getElementById('pending-detail-customer-header');
+      const visitDriverEl = document.getElementById('pending-detail-visit-driver');
+      const vehicleStaffEl = document.getElementById('pending-detail-vehicle-staff');
+      const versionEl = document.getElementById('pending-detail-version');
+      const receivedFromEl = document.getElementById('pending-detail-received-from');
+      const updatedEl = document.getElementById('pending-detail-updated');
+      const amountEl = document.getElementById('pending-detail-amount');
+      const noticeTitleEl = document.getElementById('pending-detail-notice-title');
+      const noticeDescEl = document.getElementById('pending-detail-notice-desc');
+      const confirmTitleEl = document.getElementById('pending-detail-confirm-title');
+      const confirmDescEl = document.getElementById('pending-detail-confirm-desc');
+      const btnDeskText = document.getElementById('pending-btn-open-desk-text');
+      const btnDesk = document.getElementById('pending-btn-open-desk');
+
+      if (billIdEl) billIdEl.innerText = b.id;
+      if (statusPillEl) {
+        if (b.paid) {
+          statusPillEl.innerText = 'PAID';
+          statusPillEl.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200';
+        } else if (b.locked) {
+          statusPillEl.innerText = 'LOCKED';
+          statusPillEl.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200';
+        } else {
+          statusPillEl.innerText = 'UNPAID';
+          statusPillEl.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200';
+        }
+      }
+      if (custHeaderEl) custHeaderEl.innerText = `${b.customer} · ${b.customerSub}`;
+      if (visitDriverEl) visitDriverEl.innerText = b.visitFull;
+      if (vehicleStaffEl) vehicleStaffEl.innerText = b.vehicleStaff;
+      if (versionEl) versionEl.innerText = b.versionLabel;
+      if (receivedFromEl) receivedFromEl.innerText = b.receivedFrom;
+      if (updatedEl) updatedEl.innerText = b.lastUpdated;
+      if (amountEl) amountEl.innerText = `₹${b.amount.toLocaleString('en-IN')}`;
+      if (noticeTitleEl) noticeTitleEl.innerText = b.noticeTitle;
+      if (noticeDescEl) noticeDescEl.innerText = b.noticeDesc;
+      if (confirmTitleEl) confirmTitleEl.innerText = b.confirmTitle;
+      if (confirmDescEl) confirmDescEl.innerText = b.confirmDesc;
+
+      if (btnDeskText && btnDesk) {
+        if (b.paid) {
+          btnDeskText.innerText = `Bill Settled · Paid in Full`;
+          btnDesk.className = 'w-full py-3 bg-emerald-800 text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-2 cursor-default';
+        } else if (b.locked) {
+          btnDeskText.innerText = `Payment Locked by Billing · ₹${b.amount.toLocaleString('en-IN')}`;
+          btnDesk.className = 'w-full py-3 bg-slate-300 text-slate-600 text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-2 cursor-not-allowed';
+        } else {
+          btnDeskText.innerText = `Open Payment Desk · ₹${b.amount.toLocaleString('en-IN')}`;
+          btnDesk.className = 'w-full py-3 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-2 transition cursor-pointer';
+        }
+      }
+    }
+
+    function filterPendingTable() {
+      const q = (document.getElementById('pending-search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('pending-status-filter')?.value || 'all';
+      const visitFilter = document.getElementById('pending-visit-filter')?.value || 'all';
+
+      let visibleCount = 0;
+      Object.keys(PENDING_BILLS).forEach(k => {
+        const b = PENDING_BILLS[k];
+        const row = document.getElementById(`pending-row-${k}`);
+        if (!row) return;
+
+        let matchQuery = true;
+        if (q) {
+          const haystack = `${b.id} ${b.customer} ${b.driverName} ${b.visitText} ${b.group}`.toLowerCase();
+          matchQuery = haystack.includes(q);
+        }
+
+        let matchStatus = true;
+        if (statusFilter === 'awaiting') matchStatus = (!b.paid && !b.locked);
+        else if (statusFilter === 'locked') matchStatus = b.locked;
+
+        let matchVisit = true;
+        if (visitFilter !== 'all') matchVisit = (b.group === visitFilter);
+
+        const isVisible = matchQuery && matchStatus && matchVisit;
+        row.style.display = isVisible ? '' : 'none';
+        if (isVisible) visibleCount++;
+      });
+
+      const tableCountEl = document.getElementById('pending-table-count');
+      const pageInfoEl = document.getElementById('pending-page-info');
+      if (tableCountEl) tableCountEl.innerText = `${visibleCount} records`;
+      if (pageInfoEl) pageInfoEl.innerText = `Showing 1-${visibleCount} of ${visibleCount}`;
+    }
+
+    function openPaymentDeskFromPending() {
+      const b = PENDING_BILLS[selectedPendingKey];
+      if (!b) return;
+      if (b.locked) {
+        showToast('Payment locked: Bill BILL-008131 is currently being amended at Billing Counter.', 'warning');
+        return;
+      }
+      window.location.href = `/cash?bill=${selectedPendingKey}`;
+    }
+
+    function openBillBreakdownModal() {
+      const b = PENDING_BILLS[selectedPendingKey];
+      if (!b) return;
+
+      const titleEl = document.getElementById('modal-unpaid-bill-title');
+      const subEl = document.getElementById('modal-unpaid-bill-sub');
+      const tbody = document.getElementById('modal-unpaid-items-tbody');
+      const subtotalEl = document.getElementById('modal-unpaid-subtotal');
+      const totalEl = document.getElementById('modal-unpaid-total');
+
+      if (titleEl) titleEl.innerText = b.id;
+      if (subEl) subEl.innerText = `${b.customer} · ${b.visitText}`;
+      if (tbody) {
+        tbody.innerHTML = '';
+        b.items.forEach(item => {
+          const row = document.createElement('tr');
+          const unitPrice = item.qty > 0 ? (item.amount / item.qty) : item.amount;
+          row.innerHTML = `
+            <td class="py-2.5 px-3">
+              <p class="font-bold text-slate-800">${item.name}</p>
+              <p class="text-[10px] text-slate-400 font-mono">${item.sku}</p>
+            </td>
+            <td class="py-2.5 px-3 text-center font-bold font-mono">${item.qty}</td>
+            <td class="py-2.5 px-3 text-right font-mono text-slate-600">₹${unitPrice.toLocaleString('en-IN')}</td>
+            <td class="py-2.5 px-3 text-right font-bold font-mono text-slate-900">₹${item.amount.toLocaleString('en-IN')}</td>
+          `;
+          tbody.appendChild(row);
+        });
+      }
+      if (subtotalEl) subtotalEl.innerText = `₹${b.amount.toLocaleString('en-IN')}`;
+      if (totalEl) totalEl.innerText = `₹${b.amount.toLocaleString('en-IN')}`;
+
+      const modal = document.getElementById('unpaid-bill-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeBillBreakdownModal() {
+      const modal = document.getElementById('unpaid-bill-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function exportPendingCsv() {
+      const headers = ['Bill ID', 'Customer', 'Visit', 'Driver', 'Received', 'Amount', 'Status'];
+      const rows = Object.values(PENDING_BILLS).map(b => [
+        b.id,
+        `"${b.customer}"`,
+        `"${b.visitText}"`,
+        `"${b.driverName}"`,
+        `"${b.receivedTime}"`,
+        b.amount,
+        b.paid ? 'PAID' : (b.locked ? 'LOCKED' : 'AWAITING')
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Ayurgreen_Pending_Payments_21Oct2026.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported pending payments CSV', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPendingPaymentsTable();
+    });
+  </script>
+</body>
+</html>

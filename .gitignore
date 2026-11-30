@@ -1,0 +1,35 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Pytest & IDE
+.pytest_cache/
+.vscode/
+.idea/
+
+# SQLite databases
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+
+# Temporary development screenshots & slices
+b1.png
+b2.png
+crop_*.png
+figma_*.png
+f_banner.png
+f_row*.png
+f_sidebar_stockin.png
+h2.png
+im1_top.png
+screen2_title.png
+sidebar1.png
+sidebar2.png
+slice_*.png
+table2.png
+turn2_*.png
+user_app.png
+user_shot*.png

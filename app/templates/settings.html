@@ -1,0 +1,578 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-settings" class="space-y-6 w-full">
+
+  <!-- ========================================== -->
+  <!-- VIEW 1: INVENTORY SETTINGS (MAIN SETTINGS) -->
+  <!-- ========================================== -->
+  <div id="settings-view-main" class="space-y-6">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Inventory Settings</h2>
+        <p class="text-sm font-medium text-slate-500 mt-1">Set protected stock rules, label preferences, hardware and sales connections.</p>
+      </div>
+      <span class="text-xs font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-300 font-sans flex items-center gap-2 shadow-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Single branch
+      </span>
+    </div>
+
+    <!-- 4 KPI Cards (High Contrast & Clear Typography) -->
+    <div class="grid grid-cols-4 gap-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Branch</p>
+          <p class="text-3xl font-black text-slate-900 mt-1.5">1</p>
+          <p class="text-xs font-medium text-slate-400 mt-1">Ayurgreen only</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-code-branch"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Expiry window</p>
+          <p class="text-3xl font-black text-slate-900 mt-1.5">30 days</p>
+          <p class="text-xs font-medium text-slate-400 mt-1">Configurable alert period</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-regular fa-calendar"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode type</p>
+          <p class="text-2xl font-black text-slate-900 mt-1.5">Code 128</p>
+          <p class="text-xs font-medium text-slate-400 mt-1">Batch labels</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-barcode"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Access</p>
+          <p class="text-2xl font-black text-emerald-800 mt-1.5">Role based</p>
+          <p class="text-xs font-medium text-slate-400 mt-1">Approval rules retained</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-user-shield"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Action Bar -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="relative flex-1 max-w-md">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input type="text" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+      </div>
+      <div class="flex items-center gap-2">
+        <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option>All records</option>
+          <option>Branch Policies</option>
+          <option>Hardware Config</option>
+        </select>
+        <button onclick="switchSettingsView('access')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-gear text-[11px]"></i> Access & Approval Rules
+        </button>
+        <button onclick="switchSettingsView('access')" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+          <i class="fa-regular fa-file-lines text-[11px]"></i> Access rules
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid: Protected Rules (8 cols) + Hardware Setup (4 cols) -->
+    <div class="grid grid-cols-12 gap-6">
+
+      <!-- Left Column: Protected Inventory Rules -->
+      <div class="col-span-8 space-y-4">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-5">
+          <h3 class="text-sm font-bold text-slate-900">Protected inventory rules</h3>
+
+          <div class="divide-y divide-slate-100 text-xs">
+            <!-- Rule 1: Toggle Track batches -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Track batches and expiry</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Keep each receipt connected to its product, batch and dates.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-600">On</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked class="sr-only peer">
+                  <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#184737]"></div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Rule 2: Block negative stock -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Block negative stock</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Prevent issues above available stock.</p>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                Required
+              </span>
+            </div>
+
+            <!-- Rule 3: Deduct sales once -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Deduct sales once</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Post each paid-source bill line only once.</p>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                Required
+              </span>
+            </div>
+
+            <!-- Rule 4: Block expired batch sales -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Block expired batch sales</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Retain expired quantities but make them unavailable for sale.</p>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                Required
+              </span>
+            </div>
+
+            <!-- Rule 5: Approve manual corrections -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Approve manual corrections</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Require a reason, reference and authorised approval.</p>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                Required
+              </span>
+            </div>
+
+            <!-- Rule 6: Unique barcode lookup -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Unique barcode lookup</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Block codes linked to conflicting product variants.</p>
+              </div>
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                Required
+              </span>
+            </div>
+
+            <!-- Rule 7: Toggle Create labels after stock-in -->
+            <div class="flex items-center justify-between py-3.5">
+              <div>
+                <h4 class="font-bold text-slate-900">Create labels after stock-in</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">Prepare labels only from posted, accepted quantities.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-[11px] font-bold text-slate-600">On</span>
+                <label class="relative inline-flex items-center cursor-pointer">
+                  <input type="checkbox" checked class="sr-only peer">
+                  <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#184737]"></div>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Inputs Grid -->
+          <div class="grid grid-cols-2 gap-4 text-xs pt-2">
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">Expiry alert window</label>
+              <input type="text" value="30 days" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label class="block text-slate-500 text-[11px] mb-1">Default label size · Proposed</label>
+              <input type="text" value="50 × 25 mm" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Hardware & Connection Setup -->
+      <div class="col-span-4 space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Hardware & connection setup</h3>
+
+          <!-- Specs list -->
+          <div class="space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Scanner</span>
+              <span class="font-semibold text-slate-900">BOXP BPS120</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Scanner mode</span>
+              <span class="font-semibold text-slate-900">USB keyboard input</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Printer</span>
+              <span class="font-semibold text-slate-900">BOXP · Model to confirm</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Label size</span>
+              <span class="font-semibold text-slate-900">50 × 25 mm · Proposed</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Sales connection</span>
+              <span class="font-semibold text-amber-700">Validate before launch</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Backup restore test</span>
+              <span class="font-semibold text-amber-700">Required before launch</span>
+            </div>
+          </div>
+
+          <!-- Hardware acceptance box -->
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1 text-[11px] text-slate-500">
+            <p class="font-bold text-slate-800 text-xs">Hardware acceptance</p>
+            <ul class="list-disc pl-4 space-y-0.5">
+              <li>Print on the actual label roll.</li>
+              <li>Scan existing and newly printed labels.</li>
+              <li>Verify product, pack, batch and price.</li>
+            </ul>
+          </div>
+
+          <!-- Cloud operations box -->
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1 text-[11px] text-slate-500">
+            <p class="font-bold text-slate-800 text-xs">Cloud operations</p>
+            <p class="leading-relaxed">Individual staff accounts and audit history. Scheduled database backups with recovery checks.</p>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <button onclick="switchSettingsView('access')" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-gear text-[11px]"></i> Access & Approval Rules
+            </button>
+            <a href="/stock-out" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-file-import text-[11px]"></i> Review Sales Import Setup
+            </a>
+            <a href="/barcode-labels" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-barcode text-[11px]"></i> Open Label Workspace
+            </a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+
+  <!-- ========================================== -->
+  <!-- VIEW 2: ACCESS, APPROVALS & CHANGE HISTORY -->
+  <!-- ========================================== -->
+  <div id="settings-view-access" class="space-y-6 hidden">
+    <!-- Top Bar -->
+    <div class="flex items-center justify-between">
+      <div>
+        <h2 class="text-xl font-bold text-slate-900 tracking-tight">Access, Approvals & Change History</h2>
+        <p class="text-xs text-slate-500 mt-0.5">Restrict sensitive changes and preserve who changed what and when.</p>
+      </div>
+      <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-semibold">
+        Single branch
+      </span>
+    </div>
+
+    <!-- 4 KPI Cards (Screen 2 Exact Figma 1:1) -->
+    <div class="grid grid-cols-4 gap-4">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Operational roles</p>
+          <p class="text-3xl font-black text-slate-900 mt-1.5">4</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Relevant inventory roles</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-user-group"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Protected actions</p>
+          <p class="text-3xl font-black text-slate-900 mt-1.5">5</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Require management approval</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Pending adjustments</p>
+          <p class="text-3xl font-black text-amber-600 mt-1.5">1</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">AUD-STK-000012</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+        <div>
+          <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">History retention</p>
+          <p class="text-xl font-black text-emerald-800 mt-1">Preserved</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Transactions keep references</p>
+        </div>
+        <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Action Bar -->
+    <div class="flex items-center justify-between gap-3">
+      <div class="relative flex-1 max-w-md">
+        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+        <input type="text" placeholder="Search product, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+      </div>
+      <div class="flex items-center gap-2">
+        <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs">
+          <option>All records</option>
+        </select>
+        <button onclick="switchSettingsView('main')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+          <i class="fa-solid fa-gear text-[11px]"></i> Back to Settings
+        </button>
+        <button onclick="switchSettingsView('access')" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+          <i class="fa-regular fa-file-lines text-[11px]"></i> Access rules
+        </button>
+      </div>
+    </div>
+
+    <!-- Main Grid: Role Permissions Table (8 cols) + Approval Policy (4 cols) -->
+    <div class="grid grid-cols-12 gap-6">
+
+      <!-- Left Column: Role Permissions Table -->
+      <div class="col-span-8 space-y-4">
+        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Role permissions</h3>
+
+          <div class="border border-slate-200 rounded-xl overflow-hidden">
+            <table class="w-full text-left text-sm text-slate-600">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                  <th class="py-2.5 px-3">Role</th>
+                  <th class="py-2.5 px-3">Products / Prices</th>
+                  <th class="py-2.5 px-3">Purchases</th>
+                  <th class="py-2.5 px-3">Stock changes</th>
+                  <th class="py-2.5 px-3">Approval scope</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <!-- Manager (Highlighted matching Figma) -->
+                <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">Manager</span>
+                    <span class="block text-[11px] text-slate-400">Management</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Create / Approve</span>
+                    <span class="block text-[11px] text-slate-400">Price authorisation</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Review</span>
+                    <span class="block text-[11px] text-slate-400">Approve exceptions</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Approve</span>
+                    <span class="block text-[11px] text-slate-400">Adjustments / Opening</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                      Full approval
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">Audit history retained</span>
+                  </td>
+                </tr>
+
+                <!-- Inventory staff -->
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">Inventory staff</span>
+                    <span class="block text-[11px] text-slate-400">Nikhil · 101</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Authorised create</span>
+                    <span class="block text-[11px] text-slate-400">No price approval</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Receive</span>
+                    <span class="block text-[11px] text-slate-400">Assigned tasks</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Draft / Post</span>
+                    <span class="block text-[11px] text-slate-400">Within permissions</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                      Limited
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">No opening publish</span>
+                  </td>
+                </tr>
+
+                <!-- Purchase manager -->
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">Purchase manager</span>
+                    <span class="block text-[11px] text-slate-400">Supplier operations</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">View</span>
+                    <span class="block text-[11px] text-slate-400">Request price review</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Manage</span>
+                    <span class="block text-[11px] text-slate-400">POs and follow-up</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Receipts</span>
+                    <span class="block text-[11px] text-slate-400">Assigned workflow</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
+                      Purchase scope
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">No stock write-off approval</span>
+                  </td>
+                </tr>
+
+                <!-- Billing staff -->
+                <tr class="hover:bg-slate-50 transition">
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-900">Billing staff</span>
+                    <span class="block text-[11px] text-slate-400">Counter operations</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Read approved</span>
+                    <span class="block text-[11px] text-slate-400">Pack / Batch price</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">No access</span>
+                    <span class="block text-[11px] text-slate-400">Purchase editing</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="font-bold text-slate-800">Sales source</span>
+                    <span class="block text-[11px] text-slate-400">Confirmed workflow</span>
+                  </td>
+                  <td class="py-3 px-3">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">
+                      Read / Bill
+                    </span>
+                    <span class="block text-[10px] text-slate-400 mt-0.5">No master price changes</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Recent approval activity -->
+          <div class="pt-2">
+            <h4 class="text-xs font-bold text-slate-900 mb-2">Recent approval activity</h4>
+            <div class="space-y-1.5 text-[11px] text-slate-600">
+              <p>WO-000032 · Manager approved 6-pack damage write-off.</p>
+              <p>AUD-STK-000012 · Two-pack count difference remains pending.</p>
+            </div>
+          </div>
+
+          <!-- Callout banner -->
+          <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-4 flex items-start gap-3 text-xs text-blue-900 mt-2">
+            <i class="fa-solid fa-circle-check text-blue-600 mt-0.5"></i>
+            <div>
+              <p class="font-bold text-blue-950">History is preserved</p>
+              <p class="text-blue-800/90 text-[11px] leading-relaxed mt-0.5">
+                Disabling staff or retiring a product does not remove attribution from earlier movements.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Approval Policy & Recent Activity -->
+      <div class="col-span-4 space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">Approval policy</h3>
+
+          <!-- Rules list -->
+          <div class="space-y-2 text-xs text-slate-600">
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Product creation</span>
+              <span class="font-semibold text-slate-900">Authorised inventory staff</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Price changes</span>
+              <span class="font-semibold text-slate-900">Manager approval</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Stock adjustments</span>
+              <span class="font-semibold text-slate-900">Manager approval</span>
+            </div>
+            <div class="flex justify-between py-1 border-b border-slate-100">
+              <span class="text-slate-500">Opening stock publish</span>
+              <span class="font-semibold text-slate-900">Manager approval</span>
+            </div>
+            <div class="flex justify-between py-1">
+              <span class="text-slate-500">Posted-entry deletion</span>
+              <span class="font-bold text-rose-700">Blocked</span>
+            </div>
+          </div>
+
+          <!-- Recent activity box -->
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1 text-[11px] text-slate-600">
+            <p class="font-bold text-slate-800 text-xs">Recent activity · Example</p>
+            <p>24 Oct · Nikhil: GRN-000084 posted.</p>
+            <p>24 Oct · Purchase Manager: PO-000041 follow-up saved.</p>
+            <p>24 Oct · Manager: Damage write-off WO-000032 approved.</p>
+          </div>
+
+          <!-- Scope of access box -->
+          <div class="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-1 text-[11px] text-slate-500">
+            <p class="font-bold text-slate-800 text-xs">Scope of access</p>
+            <p class="leading-relaxed">Purchase staff manage suppliers and receipts. Billing reads approved products and prices. Historical attribution remains when access is removed.</p>
+          </div>
+
+          <!-- Action buttons -->
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <button onclick="switchSettingsView('main')" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+              <i class="fa-solid fa-gear text-[11px]"></i> Back to Settings
+            </button>
+            <a href="/stock-audit" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+              <i class="fa-regular fa-circle-check text-[11px]"></i> Review Pending Stock Audit
+            </a>
+            <button onclick="handleDeleteHistoryAttempt()" class="w-full py-2 bg-slate-50 hover:bg-slate-100 text-slate-400 text-xs font-medium rounded-lg flex items-center justify-center gap-2 transition">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]"></i> Delete Posted Stock History
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function switchSettingsView(view) {
+    if (view === 'access') {
+      document.getElementById('settings-view-main').classList.add('hidden');
+      document.getElementById('settings-view-access').classList.remove('hidden');
+      document.getElementById('breadcrumb-section').innerText = 'Access & Approvals';
+    } else {
+      document.getElementById('settings-view-main').classList.remove('hidden');
+      document.getElementById('settings-view-access').classList.add('hidden');
+      document.getElementById('breadcrumb-section').innerText = 'Settings';
+    }
+  }
+
+  function handleDeleteHistoryAttempt() {
+    showToast('Database Guard: Deleting posted stock history is strictly blocked by immutable ledger constraints!', 'error');
+  }
+</script>
+{% endblock %}

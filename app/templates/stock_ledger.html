@@ -1,0 +1,414 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-stock-ledger" class="space-y-6 w-full">
+  <!-- Top Title & Controls -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-xl font-bold text-slate-900 tracking-tight">Stock Movement Ledger</h2>
+      <p class="text-xs text-slate-500 mt-0.5">Immutable, append-only record of all stock inflows, sales deductions and physical adjustments (Module 09).</p>
+    </div>
+    <div class="flex items-center gap-3">
+      <a href="/stock-in" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-arrow-left text-[11px]"></i> Back to Stock In
+      </a>
+      <button onclick="showToast('Exporting immutable stock ledger CSV...', 'success')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+        <i class="fa-solid fa-file-arrow-down text-[11px]"></i> Export Ledger CSV
+      </button>
+    </div>
+  </div>
+
+  <!-- 4 KPI Cards (Figma Spacing) -->
+  <div class="grid grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Total Movements</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">148</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Immutable audit rows</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-book-open"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Stock on Hand</p>
+        <p class="text-2xl font-black text-emerald-800 mt-1">3,754</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Available units in store</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-boxes-stacked"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Inbound Received Today</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">480</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Across 4 posted GRNs</p>
+      </div>
+      <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
+        <i class="fa-solid fa-arrow-down"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Quarantine & Damaged</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5">6</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Isolated from saleable stock</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex items-center justify-between gap-4">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" id="ledger-search" onkeyup="filterLedgerTable()" placeholder="Search product, SKU, batch or reference..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-slate-50/50">
+    </div>
+
+    <div class="flex items-center gap-3 text-xs">
+      <span class="text-slate-400 font-medium">Filter Type:</span>
+      <select id="ledger-type-filter" onchange="filterLedgerTable()" class="px-3 py-1.5 border border-slate-200 rounded-lg bg-white text-slate-700 font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+        <option value="">All Document Types</option>
+        <option value="RECEIPT">RECEIPT (Goods In)</option>
+        <option value="SALE">SALE (Customer Deduct)</option>
+        <option value="AUDIT">AUDIT_ADJUSTMENT</option>
+        <option value="WRITE_OFF">WRITE_OFF (Damaged)</option>
+        <option value="OPENING">OPENING_BALANCE</option>
+      </select>
+
+      <span class="text-slate-400 font-medium">Branch:</span>
+      <span class="px-2.5 py-1 bg-slate-100 rounded-md font-semibold text-slate-700 text-[11px]">MAIN_STORE</span>
+    </div>
+  </div>
+
+  <!-- Main Content: Ledger Table (8 cols) + Audit Trail Details (4 cols) -->
+  <div class="grid grid-cols-12 gap-6">
+    <!-- Table -->
+    <div class="col-span-8 bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Immutable Movement Entries</h3>
+          <p class="text-[11px] text-slate-400">Strict FIFO transaction ordering with row-level locks and idempotency guards</p>
+        </div>
+        <span class="text-[11px] font-mono font-medium text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+          <i class="fa-solid fa-lock text-[10px] mr-1"></i> Append-Only Ledger
+        </span>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-sm text-slate-600">
+          <thead>
+            <tr class="border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+              <th class="py-2.5 px-3">Date / Time</th>
+              <th class="py-2.5 px-3">Document Ref</th>
+              <th class="py-2.5 px-3">Product / SKU</th>
+              <th class="py-2.5 px-3">Batch</th>
+              <th class="py-2.5 px-3 text-right">Movement</th>
+              <th class="py-2.5 px-3">Condition</th>
+              <th class="py-2.5 px-3">Status</th>
+            </tr>
+          </thead>
+          <tbody id="ledger-tbody" class="divide-y divide-slate-100">
+            <!-- Row 1 (Default Selected) -->
+            <tr onclick="selectLedgerEntry('MVT-1092', 'GRN-000084', 'RECEIPT', 'Cardamom · 80 g', 'AG-SP-001', 'BT-1026-01', '+60 packs', '₹350.00', 'AVAILABLE', 'MAIN_STORE', '24 Oct 2026 · 09:05 AM', 'idemp-grn-000084-line-01-202610240905')" class="hover:bg-emerald-50/50 cursor-pointer transition bg-emerald-50/30">
+              <td class="py-3 px-3 font-mono text-[11px]">24 Oct 09:05 AM</td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-900">GRN-000084</span>
+                <span class="block text-[10px] text-emerald-600 font-bold">RECEIPT</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-800">Cardamom · 80 g</span>
+                <span class="block text-[10px] text-slate-400 font-mono">AG-SP-001</span>
+              </td>
+              <td class="py-3 px-3 font-mono text-[11px]">BT-1026-01</td>
+              <td class="py-3 px-3 text-right font-black text-emerald-700 font-mono text-sm">+60</td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">AVAILABLE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Posted
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 2 -->
+            <tr onclick="selectLedgerEntry('MVT-1091', 'GRN-000084', 'RECEIPT', 'Black Pepper · 100 g', 'AG-SP-002', 'BT-1026-02', '+40 packs', '₹250.00', 'AVAILABLE', 'MAIN_STORE', '24 Oct 2026 · 09:05 AM', 'idemp-grn-000084-line-02-202610240905')" class="hover:bg-emerald-50/50 cursor-pointer transition">
+              <td class="py-3 px-3 font-mono text-[11px]">24 Oct 09:05 AM</td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-900">GRN-000084</span>
+                <span class="block text-[10px] text-emerald-600 font-bold">RECEIPT</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-800">Black Pepper · 100 g</span>
+                <span class="block text-[10px] text-slate-400 font-mono">AG-SP-002</span>
+              </td>
+              <td class="py-3 px-3 font-mono text-[11px]">BT-1026-02</td>
+              <td class="py-3 px-3 text-right font-black text-emerald-700 font-mono text-sm">+40</td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">AVAILABLE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Posted
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 3: SALE -->
+            <tr onclick="selectLedgerEntry('MVT-1090', 'POS-10492', 'SALE', 'Cardamom · 80 g', 'AG-SP-001', 'BT-1026-01', '-4 packs', '₹350.00', 'AVAILABLE', 'MAIN_STORE', '24 Oct 2026 · 08:45 AM', 'idemp-sale-pos10492-202610240845')" class="hover:bg-emerald-50/50 cursor-pointer transition">
+              <td class="py-3 px-3 font-mono text-[11px]">24 Oct 08:45 AM</td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-900">POS-10492</span>
+                <span class="block text-[10px] text-blue-600 font-bold">SALE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-800">Cardamom · 80 g</span>
+                <span class="block text-[10px] text-slate-400 font-mono">AG-SP-001</span>
+              </td>
+              <td class="py-3 px-3 font-mono text-[11px]">BT-1026-01</td>
+              <td class="py-3 px-3 text-right font-black text-blue-700 font-mono text-sm">-4</td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">AVAILABLE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center gap-1 text-[11px] text-blue-700 font-medium">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Posted
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 4: GRN-000083 -->
+            <tr onclick="selectLedgerEntry('MVT-1089', 'GRN-000083', 'RECEIPT', 'Clove · 50 g', 'AG-SP-003', 'BT-1025-04', '+160 packs', '₹150.00', 'AVAILABLE', 'MAIN_STORE', '24 Oct 2026 · 08:40 AM', 'idemp-grn-000083-line-01-202610240840')" class="hover:bg-emerald-50/50 cursor-pointer transition">
+              <td class="py-3 px-3 font-mono text-[11px]">24 Oct 08:40 AM</td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-900">GRN-000083</span>
+                <span class="block text-[10px] text-emerald-600 font-bold">RECEIPT</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-800">Clove · 50 g</span>
+                <span class="block text-[10px] text-slate-400 font-mono">AG-SP-003</span>
+              </td>
+              <td class="py-3 px-3 font-mono text-[11px]">BT-1025-04</td>
+              <td class="py-3 px-3 text-right font-black text-emerald-700 font-mono text-sm">+160</td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">AVAILABLE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Posted
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 5: GRN-000082 -->
+            <tr onclick="selectLedgerEntry('MVT-1088', 'GRN-000082', 'RECEIPT', 'Cinnamon · 100 g', 'AG-SP-004', 'BT-1025-02', '+120 packs', '₹180.00', 'AVAILABLE', 'MAIN_STORE', '24 Oct 2026 · 08:25 AM', 'idemp-grn-000082-line-01-202610240825')" class="hover:bg-emerald-50/50 cursor-pointer transition">
+              <td class="py-3 px-3 font-mono text-[11px]">24 Oct 08:25 AM</td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-900">GRN-000082</span>
+                <span class="block text-[10px] text-emerald-600 font-bold">RECEIPT</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-800">Cinnamon · 100 g</span>
+                <span class="block text-[10px] text-slate-400 font-mono">AG-SP-004</span>
+              </td>
+              <td class="py-3 px-3 font-mono text-[11px]">BT-1025-02</td>
+              <td class="py-3 px-3 text-right font-black text-emerald-700 font-mono text-sm">+120</td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">AVAILABLE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Posted
+                </span>
+              </td>
+            </tr>
+
+            <!-- Row 6: GRN-000081 -->
+            <tr onclick="selectLedgerEntry('MVT-1087', 'GRN-000081', 'RECEIPT', 'Herbal Mix · 250 g', 'AG-HB-001', 'BT-1024-09', '+100 packs', '₹310.00', 'AVAILABLE', 'MAIN_STORE', '23 Oct 2026 · 06:20 PM', 'idemp-grn-000081-line-01-202610231820')" class="hover:bg-emerald-50/50 cursor-pointer transition">
+              <td class="py-3 px-3 font-mono text-[11px]">23 Oct 06:20 PM</td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-900">GRN-000081</span>
+                <span class="block text-[10px] text-emerald-600 font-bold">RECEIPT</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="font-bold text-slate-800">Herbal Mix · 250 g</span>
+                <span class="block text-[10px] text-slate-400 font-mono">AG-HB-001</span>
+              </td>
+              <td class="py-3 px-3 font-mono text-[11px]">BT-1024-09</td>
+              <td class="py-3 px-3 text-right font-black text-emerald-700 font-mono text-sm">+100</td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">AVAILABLE</span>
+              </td>
+              <td class="py-3 px-3">
+                <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+                  <i class="fa-solid fa-circle-check text-[10px]"></i> Posted
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Footer Info -->
+      <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
+        <span>Showing 6 most recent immutable movements</span>
+        <span class="font-mono">Negative Balance Guard: ACTIVE</span>
+      </div>
+    </div>
+
+    <!-- Right Side Audit Trail Inspector -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs">
+        <div class="flex items-center justify-between mb-4">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Movement Inspector</h4>
+          <span id="detail-mvt-id" class="px-2 py-0.5 rounded bg-slate-100 font-mono font-bold text-xs text-slate-700">MVT-1092</span>
+        </div>
+
+        <div class="space-y-3.5 text-xs">
+          <div>
+            <span class="text-slate-400 block text-[11px]">Document Reference:</span>
+            <span id="detail-doc-ref" class="font-bold text-slate-900 text-sm">GRN-000084</span>
+            <span id="detail-doc-type" class="ml-2 inline-block px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-bold">RECEIPT</span>
+          </div>
+
+          <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/80 space-y-2">
+            <div>
+              <span class="text-slate-400 block text-[10px]">Product / SKU:</span>
+              <span id="detail-product" class="font-bold text-slate-800">Cardamom · 80 g</span>
+              <span id="detail-sku" class="block text-[11px] text-slate-500 font-mono">AG-SP-001</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1 border-t border-slate-200">
+              <div>
+                <span class="text-slate-400 block text-[10px]">Batch Number:</span>
+                <span id="detail-batch" class="font-mono font-bold text-slate-700">BT-1026-01</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block text-[10px]">Quantity:</span>
+                <span id="detail-qty" class="font-bold text-emerald-800 font-mono">+60 packs</span>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <span class="text-slate-400 block text-[11px]">Unit Cost Snapshot:</span>
+            <span id="detail-cost" class="font-bold text-slate-800">₹350.00</span>
+            <span class="text-slate-400 text-[10px] block">Used for FIFO valuation calculations</span>
+          </div>
+
+          <div>
+            <span class="text-slate-400 block text-[11px]">Storage Location & Condition:</span>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span id="detail-location" class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[11px] font-medium font-mono">MAIN_STORE</span>
+              <span id="detail-condition" class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-bold">AVAILABLE</span>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100">
+            <span class="text-slate-400 block text-[11px]">Idempotency Key:</span>
+            <span id="detail-idemp" class="font-mono text-[10px] text-slate-600 break-all block bg-slate-100 p-1.5 rounded mt-0.5">idemp-grn-000084-line-01-202610240905</span>
+          </div>
+
+          <div>
+            <span class="text-slate-400 block text-[11px]">Posted By:</span>
+            <span class="font-medium text-slate-700">Branch Manager (<span class="font-mono">manager</span>)</span>
+            <span id="detail-posted-at" class="text-slate-400 text-[10px] block">24 Oct 2026 · 09:05 AM</span>
+          </div>
+        </div>
+
+        <div class="mt-5 space-y-2 pt-3 border-t border-slate-200">
+          <a href="/stock-in" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm transition">
+            <i class="fa-solid fa-arrow-down text-[11px]"></i> View Source Stock Receipt
+          </a>
+          <button onclick="showToast('Movement verification stamp copied to clipboard', 'success')" class="w-full py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-semibold rounded-lg flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-stamp text-[11px]"></i> Copy Audit Verification Stamp
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function selectLedgerEntry(mvtId, docRef, docType, product, sku, batch, qty, cost, condition, location, postedAt, idemp) {
+    document.getElementById('detail-mvt-id').innerText = mvtId;
+    document.getElementById('detail-doc-ref').innerText = docRef;
+    document.getElementById('detail-doc-type').innerText = docType;
+    document.getElementById('detail-product').innerText = product;
+    document.getElementById('detail-sku').innerText = sku;
+    document.getElementById('detail-batch').innerText = batch;
+    document.getElementById('detail-qty').innerText = qty;
+    document.getElementById('detail-cost').innerText = cost;
+    document.getElementById('detail-condition').innerText = condition;
+    document.getElementById('detail-location').innerText = location;
+    document.getElementById('detail-posted-at').innerText = postedAt;
+    document.getElementById('detail-idemp').innerText = idemp;
+
+    // Highlight row
+    document.querySelectorAll('#ledger-tbody tr').forEach(r => {
+      r.classList.remove('bg-emerald-50/30');
+    });
+    event.currentTarget.classList.add('bg-emerald-50/30');
+  }
+
+  function filterLedgerTable() {
+    const q = document.getElementById('ledger-search').value.toLowerCase();
+    const typeFilter = document.getElementById('ledger-type-filter').value.toUpperCase();
+
+    document.querySelectorAll('#ledger-tbody tr').forEach(r => {
+      const text = r.innerText.toLowerCase();
+      const matchesText = text.includes(q);
+      const matchesType = !typeFilter || text.includes(typeFilter.toLowerCase());
+      r.style.display = (matchesText && matchesType) ? '' : 'none';
+    });
+  }
+
+  // Load and prepend dynamic sales movements from Cash Counter settlements
+  function loadDynamicMovements() {
+    try {
+      const movements = JSON.parse(localStorage.getItem('ayurgreen_stock_movements')) || [];
+      const tbody = document.getElementById('ledger-tbody');
+      if (!tbody || movements.length === 0) return;
+
+      const dynamicRowsHtml = movements.map(m => `
+        <tr onclick="selectLedgerEntry('${m.id}', '${m.docRef}', 'SALE', '${m.product}', '${m.sku}', '${m.batch}', '${m.qtyDisplay || m.qty}', '${m.amount}', '${m.condition}', '${m.location}', '${m.postedAt} · ${m.timestamp}', 'idemp-${m.docRef.toLowerCase()}')" class="hover:bg-rose-50/40 cursor-pointer transition bg-rose-50/20">
+          <td class="py-3 px-3 font-mono text-[11px]">${m.postedAt.slice(0, 6)} ${m.timestamp}</td>
+          <td class="py-3 px-3">
+            <span class="font-bold text-slate-900">${m.docRef}</span>
+            <span class="block text-[10px] text-rose-700 font-bold">SALE</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="font-bold text-slate-800">${m.product}</span>
+            <span class="block text-[10px] text-slate-400 font-mono">${m.sku}</span>
+          </td>
+          <td class="py-3 px-3 font-mono text-[11px]">${m.batch}</td>
+          <td class="py-3 px-3 text-right font-black text-rose-700 font-mono text-sm">${m.qty}</td>
+          <td class="py-3 px-3">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">DEDUCTED</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="inline-flex items-center gap-1 text-[11px] text-emerald-700 font-medium">
+              <i class="fa-solid fa-circle-check text-[10px]"></i> Settled
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
+      tbody.insertAdjacentHTML('afterbegin', dynamicRowsHtml);
+    } catch(e) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    loadDynamicMovements();
+  });
+</script>
+{% endblock %}

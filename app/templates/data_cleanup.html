@@ -1,0 +1,251 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div id="section-data-cleanup" class="space-y-6 w-full">
+
+  <!-- Top Title & Controls -->
+  <div class="flex items-center justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Data Cleanup & Opening Migration</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Validate legacy records, reconcile physical stock and approve opening balances.</p>
+    </div>
+    <span class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-300 font-sans flex items-center gap-2 shadow-xs">
+      <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span> Review required
+    </span>
+  </div>
+
+  <!-- 4 KPI Cards (High Contrast & Clear Typography) -->
+  <div class="grid grid-cols-4 gap-5">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Legacy value</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">₹20.0L</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Reported estimate only</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Product records</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5">128</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Illustrative import sample</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-leaf"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate groups</p>
+        <p class="text-3xl font-black text-amber-600 mt-1.5">12</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Require review</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+      <div>
+        <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode conflicts</p>
+        <p class="text-3xl font-black text-rose-600 mt-1.5">6</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Require relabelling / mapping</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-barcode"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Search & Action Bar -->
+  <div class="flex items-center justify-between gap-4">
+    <div class="relative flex-1 max-w-md">
+      <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-sm"></i>
+      <input type="text" placeholder="Search import job or legacy code..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white shadow-2xs font-medium">
+    </div>
+    <div class="flex items-center gap-3">
+      <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+        <option>All records</option>
+        <option>IMP-000001 (Winsys)</option>
+        <option>IMP-000002 (Legacy POS)</option>
+      </select>
+      <a href="/products" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-xs transition hover:shadow-md">
+        <i class="fa-solid fa-clone text-xs"></i> Open Duplicate Review
+      </a>
+      <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl flex items-center gap-2 shadow-2xs transition">
+        <i class="fa-regular fa-file-lines text-xs"></i> Reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Main Grid: Migration Checklist (8 cols) + Opening-Balance Readiness (4 cols) -->
+  <div class="grid grid-cols-12 gap-6">
+
+    <!-- Left Column: Opening Stock Migration Checklist -->
+    <div class="col-span-8 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-6">
+        <h3 class="text-base font-bold text-slate-900 tracking-tight">Opening stock migration checklist</h3>
+
+        <!-- Form Fields Grid -->
+        <div class="grid grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-slate-600 font-medium text-xs mb-1.5">Import job</label>
+            <input type="text" value="IMP-000001" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-mono font-bold text-slate-900 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium text-xs mb-1.5">Source export · Example</label>
+            <input type="text" value="winsys_products.csv" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-mono font-bold text-slate-900 focus:outline-none">
+          </div>
+        </div>
+
+        <!-- 4 Sequential Checklist Steps (Vibrant, high-contrast colors matching Figma) -->
+        <div class="space-y-3.5 pt-1">
+          <!-- Step 1: Green Verified Active Card -->
+          <div class="p-4 rounded-xl border-2 border-emerald-400 bg-emerald-50/80 hover:bg-emerald-50 transition flex items-start gap-4 shadow-2xs">
+            <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+              1
+            </div>
+            <div class="flex-1">
+              <h4 class="text-sm font-black text-emerald-950">1. Validate identities</h4>
+              <p class="text-xs text-emerald-800 font-medium mt-0.5 leading-relaxed">Check SKUs, pack sizes, units and the configured categories.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs">
+              <i class="fa-solid fa-check text-[11px]"></i> Verified
+            </span>
+          </div>
+
+          <!-- Step 2: Amber Alert Review Card -->
+          <div class="p-4 rounded-xl border-2 border-amber-400 bg-amber-50/80 hover:bg-amber-50 transition flex items-start gap-4 shadow-2xs">
+            <div class="w-8 h-8 rounded-lg bg-amber-500 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5 shadow-xs">
+              2
+            </div>
+            <div class="flex-1">
+              <h4 class="text-sm font-black text-amber-950">2. Resolve duplicate and barcode conflicts</h4>
+              <p class="text-xs text-amber-800 font-medium mt-0.5 leading-relaxed">Map approved legacy IDs; retain original transaction references.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-xs">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]"></i> 12 in review
+            </span>
+          </div>
+
+          <!-- Step 3: Pending Step -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition flex items-start gap-4">
+            <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+              3
+            </div>
+            <div class="flex-1">
+              <h4 class="text-sm font-bold text-slate-800">3. Reconcile physical stock and cost</h4>
+              <p class="text-xs text-slate-500 font-medium mt-0.5 leading-relaxed">Count product batches and approve the valuation method.</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700">
+              Pending count
+            </span>
+          </div>
+
+          <!-- Step 4: Awaiting Approval Step -->
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-slate-50 transition flex items-start gap-4">
+            <div class="w-8 h-8 rounded-lg bg-slate-200 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+              4
+            </div>
+            <div class="flex-1">
+              <h4 class="text-sm font-bold text-slate-800">4. Approve cutover and opening balances</h4>
+              <p class="text-xs text-slate-500 font-medium mt-0.5 leading-relaxed">Agree the cutover time, avoid parallel posting and import once.</p>
+            </div>
+            <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-200/80 text-slate-700">
+              Awaiting approval
+            </span>
+          </div>
+        </div>
+
+        <!-- Callout Banner (Rich high-contrast Amber Card) -->
+        <div class="bg-amber-100/90 border-2 border-amber-300 rounded-xl p-4 flex items-start gap-3.5 text-amber-950 mt-4 shadow-2xs">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 text-base mt-0.5 shrink-0"></i>
+          <div>
+            <p class="font-black text-amber-950 text-sm">Legacy value is provisional</p>
+            <p class="text-amber-900 text-xs font-medium leading-relaxed mt-0.5">
+              The reported ₹20 lakh stock value is not treated as an approved opening valuation. Quantity and cost reconciliation come first.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Opening-balance Readiness (Exact Figma 1:1) -->
+    <div class="col-span-4 space-y-4">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-900">Opening-balance readiness</h3>
+
+        <!-- Status list -->
+        <div class="space-y-2.5 text-sm text-slate-600">
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Import job</span>
+            <span class="font-mono font-bold text-slate-900 text-xs">IMP-000001</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Source</span>
+            <span class="font-semibold text-slate-900 text-xs">Winsys export</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Category names</span>
+            <span class="font-semibold text-slate-800 text-xs">Management confirmation</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Duplicate review</span>
+            <span class="font-bold text-amber-700 text-xs">12 groups pending</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Physical stock count</span>
+            <span class="font-bold text-amber-700 text-xs">Pending</span>
+          </div>
+          <div class="flex justify-between py-1.5">
+            <span class="text-slate-500 text-xs font-medium">Valuation basis</span>
+            <span class="font-semibold text-slate-800 text-xs">Pending approval</span>
+          </div>
+        </div>
+
+        <!-- Cutover checklist card -->
+        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-2 text-xs text-slate-600">
+          <p class="font-bold text-slate-900 text-xs">Cutover checklist</p>
+          <ul class="list-disc pl-4 space-y-1 text-slate-600 leading-relaxed">
+            <li>Back up the existing database.</li>
+            <li>Approve product / barcode mappings.</li>
+            <li>Agree a cutover date and stop parallel stock posting.</li>
+            <li>Import opening balances once.</li>
+            <li>Reconcile sample transactions before launch.</li>
+          </ul>
+        </div>
+
+        <!-- Action buttons -->
+        <div class="space-y-2.5 pt-2 border-t border-slate-100">
+          <a href="/products" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs transition hover:shadow-sm">
+            <i class="fa-solid fa-clone text-xs"></i> Open Duplicate Review
+          </a>
+          <a href="/barcode-labels" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-barcode text-xs"></i> Review Barcode Conflicts
+          </a>
+          <a href="/stock-audit" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-regular fa-circle-check text-xs"></i> Open Physical Audit
+          </a>
+          <button onclick="handlePublishOpeningStock()" class="w-full py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-500 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition">
+            <i class="fa-solid fa-triangle-exclamation text-xs"></i> Publish Opening Stock
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function handlePublishOpeningStock() {
+    showToast('Cutover Guard: 12 duplicate groups & physical stock count must be reconciled before publishing opening stock!', 'error');
+  }
+</script>
+{% endblock %}

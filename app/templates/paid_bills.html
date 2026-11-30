@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Paid Bills - Ayurgreen Spices &amp; Herbals</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome 6 CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f8faf9] text-slate-800 font-sans antialiased min-h-screen flex">
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: CASH COUNTER BRAND & OPERATOR CONSOLE      -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-6 pb-4 border-b border-[#1b4d3b]">
+        <a href="/" class="block group">
+          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+          </div>
+        </a>
+
+        <!-- Cashier Operator Console Pill -->
+        <div class="mt-4 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white tracking-wide">Cash Counter C01</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5">Arun · Cashier</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1 text-xs font-medium">
+        <!-- 1. Cash Desk -->
+        <a href="/cash" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+          <span>Cash desk</span>
+        </a>
+
+        <!-- 2. Pending Payments -->
+        <a href="/pending-payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-regular fa-clock w-4 text-center text-slate-400"></i>
+            <span>Pending payments</span>
+          </div>
+          <span id="nav-pending-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4</span>
+        </a>
+
+        <!-- 3. Paid Bills (ACTIVE) -->
+        <a href="/paid-bills" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition bg-[#1d5341] text-white font-semibold shadow-xs">
+          <i class="fa-regular fa-circle-check w-4 text-center text-emerald-400"></i>
+          <span>Paid bills</span>
+        </a>
+
+        <!-- 4. Receipts -->
+        <a href="/receipts" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i>
+          <span>Receipts</span>
+        </a>
+
+        <!-- 5. Refund Requests -->
+        <a href="/refund-requests" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-arrow-rotate-left w-4 text-center text-slate-400"></i>
+          <span>Refund requests</span>
+        </a>
+
+        <!-- 6. Daily Closing -->
+        <a href="/daily-closing" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-table-cells w-4 text-center text-slate-400"></i>
+          <span>Daily closing</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Notice & Quick Links -->
+    <div class="p-4 space-y-3 border-t border-[#1b4d3b]">
+      <div class="p-3 rounded-xl bg-[#164332] border border-[#205440] text-xs">
+        <p class="font-bold text-white mb-0.5">Collect. Confirm. Complete.</p>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Record the driver incentive before the next customer.
+        </p>
+        <p class="text-[10px] font-bold text-emerald-300 tracking-wider uppercase mt-2 pt-1 border-t border-emerald-900/40">
+          Ayurgreen One Core
+        </p>
+      </div>
+
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
+        <a href="/" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        <a href="/billing" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          Billing <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE                                           -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 min-h-screen">
+
+    <!-- Top Universal Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-3 text-sm">
+        <span class="font-bold text-slate-900 tracking-wider">AYURGREEN</span>
+        <span class="text-slate-400">·</span>
+        <span class="text-slate-700 font-semibold">Cash Counter</span>
+      </div>
+
+      <div class="flex items-center gap-5">
+        <span class="text-xs font-medium text-slate-500">21 Oct 2026 · Counter C01</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shadow-2xs">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span> Connected
+        </span>
+        <button onclick="showToast('Cash Counter notifications active');" class="text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-regular fa-bell text-base"></i>
+        </button>
+        <div class="w-7 h-7 rounded-full bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+          A
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 p-8 space-y-5 w-full">
+
+      <!-- View Title & Top KPI Badges -->
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Paid Bills</h2>
+          <p class="text-sm font-medium text-slate-500 mt-1">Find completed payments and track driver-incentive recording.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs font-bold">
+          <span class="text-xs text-slate-500 font-medium">Today · 21 Oct</span>
+          <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shadow-2xs">
+            Counter C01
+          </span>
+        </div>
+      </div>
+
+      <!-- Top 4 Metric Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- Card 1: Paid bills -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Paid bills</p>
+            <p id="paid-kpi-count" class="text-3xl font-black text-slate-900 mt-1">68</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Today · Counter C01</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-regular fa-circle-check"></i>
+          </div>
+        </div>
+
+        <!-- Card 2: Gross collections -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Gross collections</p>
+            <p id="paid-kpi-gross" class="text-3xl font-black text-slate-900 mt-1">₹44,000</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Refunds shown separately</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <!-- Card 3: Incentives recorded -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Incentives recorded</p>
+            <p id="paid-kpi-incentives-recorded" class="text-3xl font-black text-slate-900 mt-1">67</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Driver-linked paid bills</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+
+        <!-- Card 4: Incentive pending -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Incentive pending</p>
+            <p id="paid-kpi-incentive-pending" class="text-3xl font-black text-slate-900 mt-1">₹62.50</p>
+            <p id="paid-kpi-pending-sub" class="text-[11px] text-slate-400 mt-0.5">1 bill requires recording</p>
+          </div>
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Search Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <!-- Search input -->
+        <div class="relative flex-1 min-w-[280px] max-w-md">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3.5 text-slate-400 text-xs"></i>
+          <input type="text" id="paid-search-input" onkeyup="filterPaidBillsTable()" placeholder="Search paid bill, customer or driver..." class="w-full pl-9 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
+        </div>
+
+        <!-- Filters on right -->
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <div class="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs">
+            <i class="fa-regular fa-calendar text-slate-400"></i>
+            <span>21 Oct 2026</span>
+          </div>
+
+          <select id="paid-status-filter" onchange="filterPaidBillsTable()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All statuses</option>
+            <option value="pending-incentive">Incentive pending</option>
+            <option value="recorded-incentive">Incentive recorded</option>
+          </select>
+
+          <select id="paid-visit-filter" onchange="filterPaidBillsTable()" class="px-3 py-2 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <option value="all">All visits</option>
+            <option value="B30">Visit B30</option>
+            <option value="S08">Visit S08</option>
+            <option value="B27">Visit B27</option>
+            <option value="V14">Visit V14</option>
+          </select>
+
+          <button onclick="exportPaidBillsCsv()" class="flex items-center gap-1.5 px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-700 shadow-2xs transition">
+            <i class="fa-solid fa-arrow-up-from-bracket text-[11px] text-slate-500"></i>
+            <span>Export</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Two-Column Main Area: Table on Left + Details on Right -->
+      <div class="grid grid-cols-12 gap-6 items-start">
+        
+        <!-- Left Column: Completed payments Table (col-span-8) -->
+        <div class="col-span-12 lg:col-span-8 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+            <div class="flex items-center justify-between pb-1">
+              <h3 class="text-sm font-bold text-slate-900">Completed payments</h3>
+              <span id="paid-table-count" class="text-[11px] font-semibold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">68 records</span>
+            </div>
+
+            <div class="border border-slate-100 rounded-xl overflow-hidden shadow-2xs">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50/90 border-b border-slate-200 text-slate-500 font-bold text-[11px]">
+                  <tr>
+                    <th class="py-3 px-3.5">Bill / Customer</th>
+                    <th class="py-3 px-3.5">Visit / Driver</th>
+                    <th class="py-3 px-3.5">Payment</th>
+                    <th class="py-3 px-3.5">Amount paid</th>
+                    <th class="py-3 px-3.5">Driver incentive</th>
+                  </tr>
+                </thead>
+                <tbody id="paid-bills-tbody" class="divide-y divide-slate-100 text-slate-700">
+                  <!-- Populated dynamically by renderPaidBillsTable() -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Pagination Footer -->
+            <div class="flex items-center justify-between pt-1 text-xs">
+              <span id="paid-page-info" class="text-slate-400 font-medium">Showing 1-4 of 68</span>
+              <div class="flex items-center gap-1">
+                <button class="px-2.5 py-1 rounded-lg text-slate-400 hover:bg-slate-100 font-medium transition">Previous</button>
+                <button class="w-7 h-7 rounded-lg bg-[#123b2c] text-white font-bold flex items-center justify-center shadow-xs">1</button>
+                <button class="px-2.5 py-1 rounded-lg text-slate-400 hover:bg-slate-100 font-medium transition">Next</button>
+              </div>
+            </div>
+
+            <!-- Bottom Note -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 flex items-start gap-2.5 text-xs text-slate-600">
+              <i class="fa-regular fa-circle-check text-slate-400 mt-0.5 text-sm"></i>
+              <div>
+                <p class="font-bold text-slate-800">Paid records stay locked</p>
+                <p class="text-[11px] text-slate-500 mt-0.5 leading-relaxed">New items require a separate bill. Incentive recording and refund history remain linked to the original bill.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Selected Paid Bill Detail Card (col-span-4) -->
+        <div class="col-span-12 lg:col-span-4 space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 sticky top-24">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+              <h3 id="paid-detail-bill-id" class="text-base font-black text-slate-900 tracking-tight font-mono">BILL-008126</h3>
+              <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">PAID</span>
+            </div>
+
+            <!-- Customer info box -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-0.5">
+              <p id="paid-detail-customer-header" class="text-xs font-bold text-slate-900">Asha Menon · Customer 01</p>
+              <p id="paid-detail-customer-sub" class="text-[11px] text-slate-500 font-mono">+91 9XXXX XX456 · Visit B30</p>
+            </div>
+
+            <!-- Driver info box -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-0.5">
+              <p id="paid-detail-driver-header" class="text-xs font-bold text-slate-800">Driver: Rajan George</p>
+              <p id="paid-detail-driver-sub" class="text-[11px] text-slate-500 font-mono">DR-00197 · KL 10 LM 6630</p>
+              <p id="paid-detail-staff-sub" class="text-[11px] text-slate-500">Assigned staff: Latha Jose</p>
+            </div>
+
+            <!-- Metadata key-values -->
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-500">Payment / Cashier</span>
+                <span id="paid-detail-payment-cashier" class="font-bold text-slate-800">Cash · Arun (C01)</span>
+              </div>
+              <div class="flex justify-between py-1 border-b border-slate-100">
+                <span class="text-slate-500">Receipt</span>
+                <span id="paid-detail-receipt-no" class="font-mono font-bold text-slate-800">RCPT-006218</span>
+              </div>
+              <div class="flex items-baseline justify-between pt-2">
+                <span class="text-xs font-semibold text-slate-600">Amount paid</span>
+                <span id="paid-detail-amount" class="text-2xl font-black text-slate-900 font-mono">₹1,250</span>
+              </div>
+            </div>
+
+            <!-- Driver Incentive Box -->
+            <div id="paid-detail-incentive-box" class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-slate-800">Driver incentive</span>
+                <span id="paid-detail-incentive-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Required</span>
+              </div>
+              <div class="flex items-baseline justify-between">
+                <span id="paid-detail-incentive-amount" class="text-xl font-black text-slate-900 font-mono">₹62.50</span>
+                <span id="paid-detail-incentive-formula" class="text-xs text-slate-400">5% · ₹1,250</span>
+              </div>
+              <p id="paid-detail-incentive-note" class="text-[11px] text-slate-500 leading-tight">
+                Earned incentive is awaiting recording.
+              </p>
+              <button id="paid-btn-record-incentive" onclick="recordIncentiveFromPaidList()" class="w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-regular fa-circle-check text-xs"></i>
+                <span>Open Mandatory Incentive Step</span>
+              </button>
+            </div>
+
+            <!-- Alert: Paid receipt queued -->
+            <div class="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 text-xs flex items-start gap-2.5">
+              <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5 text-sm shrink-0"></i>
+              <div>
+                <p class="font-bold text-amber-900">Paid receipt queued</p>
+                <p class="text-[11px] text-amber-800 mt-0.5 leading-relaxed">
+                  WhatsApp delivery is pending. The delivery order DO-004126 has been created.
+                </p>
+              </div>
+            </div>
+
+            <!-- Bottom Actions -->
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button onclick="printPaidThermalReceipt()" class="py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-print text-slate-400"></i>
+                <span>Print Paid Bill</span>
+              </button>
+              <button onclick="openRefundRequestModal()" class="py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs flex items-center justify-center gap-1.5 transition">
+                <i class="fa-solid fa-arrow-rotate-left text-slate-400"></i>
+                <span>Request Refund</span>
+              </button>
+            </div>
+
+            <p class="text-[11px] text-slate-400 text-center leading-tight">
+              Refunds are tracked separately. A paid bill is never changed back to unpaid.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Refund Request Modal -->
+  <div id="refund-request-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4 animate-in fade-in zoom-in-95 duration-150">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-base font-bold text-slate-900">Request Bill Refund</h3>
+          <p id="modal-refund-bill-id" class="text-xs text-slate-500 font-mono">BILL-008126 · Asha Menon</p>
+        </div>
+        <button onclick="closeRefundRequestModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-sm transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Refund Type</label>
+          <select id="modal-refund-type" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium">
+            <option value="full">Full Refund</option>
+            <option value="partial">Partial Return / Item Damage</option>
+            <option value="exchange">Product Exchange</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Reason for Return</label>
+          <textarea id="modal-refund-reason" rows="2" placeholder="Customer return reason or damaged seal..." class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-50 font-medium"></textarea>
+        </div>
+        <div class="p-3 bg-amber-50 rounded-xl border border-amber-200 text-amber-900 text-[11px] flex items-start gap-2">
+          <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-0.5"></i>
+          <span>Requires Manager Authorization. Original transaction remains archived in immutable ledger.</span>
+        </div>
+      </div>
+      <div class="pt-2 border-t border-slate-100 flex items-center justify-between">
+        <button onclick="closeRefundRequestModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">
+          Cancel
+        </button>
+        <button onclick="submitRefundRequest()" class="px-5 py-2 bg-rose-700 hover:bg-rose-800 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-rotate-left text-xs"></i>
+          <span>Submit Request</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Interactive JavaScript Engine -->
+  <script>
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      toast.className = `px-4 py-3 rounded-xl text-xs font-semibold shadow-lg transition-all transform translate-y-2 opacity-0 pointer-events-auto flex items-center gap-2 ${
+        type === 'success' ? 'bg-[#184737] text-white' :
+        type === 'warning' ? 'bg-amber-600 text-white' :
+        type === 'error' ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'
+      }`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+      requestAnimationFrame(() => {
+        toast.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    let selectedPaidKey = '8126';
+
+    const PAID_BILLS = {
+      '8126': {
+        key: '8126',
+        id: 'BILL-008126',
+        customer: 'Asha Menon',
+        customerSub: 'Customer 01',
+        customerPhone: '+91 9XXXX XX456',
+        group: 'B30',
+        visitText: 'B30 · Customer 01',
+        driverName: 'Rajan George',
+        driverId: 'DR-00197',
+        vehicleNo: 'KL 10 LM 6630',
+        staffName: 'Latha Jose',
+        paymentMethod: 'Cash',
+        paymentMethodSub: 'Counter C01',
+        cashier: 'Arun (C01)',
+        receiptNo: 'RCPT-006218',
+        amount: 1250,
+        paidTime: '3:15 PM',
+        incentiveAmount: 62.50,
+        incentivePercent: '5%',
+        incentiveStatus: 'pending',
+        incentiveBadge: 'Incentive pending',
+        incentiveSub: '₹62.50 · Required',
+        items: [
+          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
+          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 1, amount: 300 },
+          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 1, amount: 200 },
+          { name: 'Green Tea (100g)', sku: 'AG-TE-004', qty: 1, amount: 250 }
+        ]
+      },
+      '8125': {
+        key: '8125',
+        id: 'BILL-008125',
+        customer: 'Riya Thomas',
+        customerSub: 'Customer 01',
+        customerPhone: '+91 9XXXX XX888',
+        group: 'S08',
+        visitText: 'S08 · Customer 01',
+        driverName: 'Arun Kumar',
+        driverId: 'DR-00210',
+        vehicleNo: 'KL 07 CD 5678',
+        staffName: 'Meera Thomas',
+        paymentMethod: 'UPI',
+        paymentMethodSub: 'Verified',
+        cashier: 'Arun (C01)',
+        receiptNo: 'RCPT-006217',
+        amount: 600,
+        paidTime: '3:10 PM',
+        incentiveAmount: 30.00,
+        incentivePercent: '5%',
+        incentiveStatus: 'recorded',
+        incentiveBadge: 'Recorded',
+        incentiveSub: '₹30.00 · Payout pending',
+        items: [
+          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 3, amount: 600 }
+        ]
+      },
+      '8124': {
+        key: '8124',
+        id: 'BILL-008124',
+        customer: 'Mohammed Ali',
+        customerSub: 'Customer 05',
+        customerPhone: '+91 9XXXX XX777',
+        group: 'B27',
+        visitText: 'B27 · Customer 05',
+        driverName: 'Rajesh Kumar',
+        driverId: 'DR-00125',
+        vehicleNo: 'KL 06 AB 1234',
+        staffName: 'Anjali Nair',
+        paymentMethod: 'Card',
+        paymentMethodSub: 'Approved',
+        cashier: 'Arun (C01)',
+        receiptNo: 'RCPT-006216',
+        amount: 850,
+        paidTime: '3:08 PM',
+        incentiveAmount: 85.00,
+        incentivePercent: '10%',
+        incentiveStatus: 'recorded',
+        incentiveBadge: 'Recorded',
+        incentiveSub: '₹85.00 · Payout pending',
+        items: [
+          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
+          { name: 'Ashwagandha (100g)', sku: 'AG-HB-005', qty: 1, amount: 350 }
+        ]
+      },
+      '8123': {
+        key: '8123',
+        id: 'BILL-008123',
+        customer: 'Nikhil Das',
+        customerSub: 'Customer 02',
+        customerPhone: '+91 9XXXX XX666',
+        group: 'V14',
+        visitText: 'V14 · Customer 02',
+        driverName: 'Niyas Ali',
+        driverId: 'DR-00088',
+        vehicleNo: 'KL 08 Z 9999',
+        staffName: 'Suresh Babu',
+        paymentMethod: 'Split',
+        paymentMethodSub: 'All parts verified',
+        cashier: 'Arun (C01)',
+        receiptNo: 'RCPT-006215',
+        amount: 900,
+        paidTime: '3:05 PM',
+        incentiveAmount: 45.00,
+        incentivePercent: '5%',
+        incentiveStatus: 'recorded',
+        incentiveBadge: 'Recorded',
+        incentiveSub: '₹45.00 · Payout pending',
+        items: [
+          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
+          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 1, amount: 400 }
+        ]
+      }
+    };
+
+    function renderPaidBillsTable() {
+      let totalPaidBills = 68;
+      let grossCollections = 44000;
+      let incentivesRecorded = 67;
+      let incentivePendingTotal = 0;
+      let incentivePendingCount = 0;
+
+      Object.values(PAID_BILLS).forEach(b => {
+        if (b.incentiveStatus === 'pending') {
+          incentivePendingTotal += b.incentiveAmount;
+          incentivePendingCount++;
+        }
+      });
+
+      const elCount = document.getElementById('paid-kpi-count');
+      const elGross = document.getElementById('paid-kpi-gross');
+      const elRec = document.getElementById('paid-kpi-incentives-recorded');
+      const elPend = document.getElementById('paid-kpi-incentive-pending');
+      const elPendSub = document.getElementById('paid-kpi-pending-sub');
+
+      if (elCount) elCount.innerText = totalPaidBills;
+      if (elGross) elGross.innerText = `₹${grossCollections.toLocaleString('en-IN')}`;
+      if (elRec) elRec.innerText = (incentivePendingCount === 0) ? totalPaidBills : (totalPaidBills - incentivePendingCount);
+      if (elPend) elPend.innerText = `₹${incentivePendingTotal.toFixed(2)}`;
+      if (elPendSub) elPendSub.innerText = `${incentivePendingCount} bill${incentivePendingCount === 1 ? '' : 's'} requires recording`;
+
+      const tbody = document.getElementById('paid-bills-tbody');
+      if (!tbody) return;
+
+      tbody.innerHTML = '';
+      const keys = Object.keys(PAID_BILLS);
+
+      keys.forEach(k => {
+        const b = PAID_BILLS[k];
+        const isSelected = (k === selectedPaidKey);
+
+        const tr = document.createElement('tr');
+        tr.className = `cursor-pointer transition hover:bg-slate-50/80 ${
+          isSelected ? 'bg-emerald-50/50 border-l-4 border-emerald-600' : ''
+        }`;
+        tr.id = `paid-row-${k}`;
+        tr.onclick = () => selectPaidBill(k);
+
+        let incentiveBadgeHtml = '';
+        if (b.incentiveStatus === 'recorded') {
+          incentiveBadgeHtml = `
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Recorded</span>
+            <span class="block text-[11px] text-slate-400 mt-0.5">₹${b.incentiveAmount.toFixed(2)} · Payout pending</span>
+          `;
+        } else {
+          incentiveBadgeHtml = `
+            <span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">Incentive pending</span>
+            <span class="block text-[11px] text-amber-800 font-medium mt-0.5">₹${b.incentiveAmount.toFixed(2)} · Required</span>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td class="py-3.5 px-3.5">
+            <p class="font-bold text-slate-900 font-mono">${b.id}</p>
+            <p class="text-xs text-slate-500">${b.customer}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            <p class="font-semibold text-slate-800">${b.visitText}</p>
+            <p class="text-xs text-slate-500">${b.driverName}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            <p class="font-semibold text-slate-800">${b.paymentMethod}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${b.paymentMethodSub}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            <p class="font-bold text-slate-900 font-mono">₹${b.amount.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400">${b.paidTime}</p>
+          </td>
+          <td class="py-3.5 px-3.5">
+            ${incentiveBadgeHtml}
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      updatePaidDetailPanel();
+    }
+
+    function selectPaidBill(key) {
+      selectedPaidKey = key;
+      document.querySelectorAll('#paid-bills-tbody tr').forEach(r => {
+        r.classList.remove('bg-emerald-50/50', 'border-l-4', 'border-emerald-600');
+      });
+      const row = document.getElementById(`paid-row-${key}`);
+      if (row) row.classList.add('bg-emerald-50/50', 'border-l-4', 'border-emerald-600');
+      updatePaidDetailPanel();
+    }
+
+    function updatePaidDetailPanel() {
+      const b = PAID_BILLS[selectedPaidKey];
+      if (!b) return;
+
+      const billIdEl = document.getElementById('paid-detail-bill-id');
+      const custHeaderEl = document.getElementById('paid-detail-customer-header');
+      const custSubEl = document.getElementById('paid-detail-customer-sub');
+      const driverHeaderEl = document.getElementById('paid-detail-driver-header');
+      const driverSubEl = document.getElementById('paid-detail-driver-sub');
+      const staffSubEl = document.getElementById('paid-detail-staff-sub');
+      const paymentCashierEl = document.getElementById('paid-detail-payment-cashier');
+      const receiptNoEl = document.getElementById('paid-detail-receipt-no');
+      const amountEl = document.getElementById('paid-detail-amount');
+      const incBadgeEl = document.getElementById('paid-detail-incentive-badge');
+      const incAmountEl = document.getElementById('paid-detail-incentive-amount');
+      const incFormulaEl = document.getElementById('paid-detail-incentive-formula');
+      const incNoteEl = document.getElementById('paid-detail-incentive-note');
+      const btnRecordInc = document.getElementById('paid-btn-record-incentive');
+
+      if (billIdEl) billIdEl.innerText = b.id;
+      if (custHeaderEl) custHeaderEl.innerText = `${b.customer} · ${b.customerSub}`;
+      if (custSubEl) custSubEl.innerText = `${b.customerPhone} · Visit ${b.group}`;
+      if (driverHeaderEl) driverHeaderEl.innerText = `Driver: ${b.driverName}`;
+      if (driverSubEl) driverSubEl.innerText = `${b.driverId} · ${b.vehicleNo}`;
+      if (staffSubEl) staffSubEl.innerText = `Assigned staff: ${b.staffName}`;
+      if (paymentCashierEl) paymentCashierEl.innerText = `${b.paymentMethod} · ${b.cashier}`;
+      if (receiptNoEl) receiptNoEl.innerText = b.receiptNo;
+      if (amountEl) amountEl.innerText = `₹${b.amount.toLocaleString('en-IN')}`;
+
+      if (incAmountEl) incAmountEl.innerText = `₹${b.incentiveAmount.toFixed(2)}`;
+      if (incFormulaEl) incFormulaEl.innerText = `${b.incentivePercent} · ₹${b.amount.toLocaleString('en-IN')}`;
+
+      if (b.incentiveStatus === 'recorded') {
+        if (incBadgeEl) {
+          incBadgeEl.innerText = 'Recorded';
+          incBadgeEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+        }
+        if (incNoteEl) {
+          incNoteEl.innerText = 'Incentive recorded and queued for driver payout.';
+        }
+        if (btnRecordInc) {
+          btnRecordInc.innerHTML = '<i class="fa-solid fa-check text-xs"></i><span>Incentive Recorded</span>';
+          btnRecordInc.className = 'w-full py-2.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 cursor-default';
+        }
+      } else {
+        if (incBadgeEl) {
+          incBadgeEl.innerText = 'Required';
+          incBadgeEl.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800';
+        }
+        if (incNoteEl) {
+          incNoteEl.innerText = 'Earned incentive is awaiting recording.';
+        }
+        if (btnRecordInc) {
+          btnRecordInc.innerHTML = '<i class="fa-regular fa-circle-check text-xs"></i><span>Open Mandatory Incentive Step</span>';
+          btnRecordInc.className = 'w-full py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition cursor-pointer';
+        }
+      }
+    }
+
+    function recordIncentiveFromPaidList() {
+      const b = PAID_BILLS[selectedPaidKey];
+      if (!b) return;
+      if (b.incentiveStatus === 'recorded') {
+        showToast(`Incentive for ${b.id} is already recorded.`, 'info');
+        return;
+      }
+      b.incentiveStatus = 'recorded';
+      b.incentiveBadge = 'Recorded';
+      b.incentiveSub = `₹${b.incentiveAmount.toFixed(2)} · Payout pending`;
+      renderPaidBillsTable();
+      showToast(`Driver incentive recorded: ₹${b.incentiveAmount.toFixed(2)} credited to ${b.driverName} (${b.driverId})`, 'success');
+    }
+
+    function filterPaidBillsTable() {
+      const q = (document.getElementById('paid-search-input')?.value || '').toLowerCase().trim();
+      const statusFilter = document.getElementById('paid-status-filter')?.value || 'all';
+      const visitFilter = document.getElementById('paid-visit-filter')?.value || 'all';
+
+      let visibleCount = 0;
+      Object.keys(PAID_BILLS).forEach(k => {
+        const b = PAID_BILLS[k];
+        const row = document.getElementById(`paid-row-${k}`);
+        if (!row) return;
+
+        let matchQuery = true;
+        if (q) {
+          const haystack = `${b.id} ${b.customer} ${b.driverName} ${b.visitText} ${b.group} ${b.receiptNo} ${b.paymentMethod}`.toLowerCase();
+          matchQuery = haystack.includes(q);
+        }
+
+        let matchStatus = true;
+        if (statusFilter === 'pending-incentive') matchStatus = (b.incentiveStatus === 'pending');
+        else if (statusFilter === 'recorded-incentive') matchStatus = (b.incentiveStatus === 'recorded');
+
+        let matchVisit = true;
+        if (visitFilter !== 'all') matchVisit = (b.group === visitFilter);
+
+        const isVisible = matchQuery && matchStatus && matchVisit;
+        row.style.display = isVisible ? '' : 'none';
+        if (isVisible) visibleCount++;
+      });
+
+      const tableCountEl = document.getElementById('paid-table-count');
+      const pageInfoEl = document.getElementById('paid-page-info');
+      if (tableCountEl) tableCountEl.innerText = `${visibleCount} records`;
+      if (pageInfoEl) pageInfoEl.innerText = `Showing 1-${visibleCount} of ${visibleCount}`;
+    }
+
+    function printPaidThermalReceipt() {
+      const b = PAID_BILLS[selectedPaidKey];
+      if (!b) return;
+      showToast(`Printing paid tax receipt for ${b.id} (${b.receiptNo}) to BOXP thermal printer`, 'success');
+    }
+
+    function openRefundRequestModal() {
+      const b = PAID_BILLS[selectedPaidKey];
+      if (!b) return;
+      const modalBillId = document.getElementById('modal-refund-bill-id');
+      if (modalBillId) modalBillId.innerText = `${b.id} · ${b.customer} (₹${b.amount.toLocaleString('en-IN')})`;
+      const modal = document.getElementById('refund-request-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeRefundRequestModal() {
+      const modal = document.getElementById('refund-request-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function submitRefundRequest() {
+      const b = PAID_BILLS[selectedPaidKey];
+      const type = document.getElementById('modal-refund-type')?.value;
+      closeRefundRequestModal();
+      showToast(`Refund request submitted for ${b.id} (${(type || 'full').toUpperCase()}). Sent to manager approval queue.`, 'warning');
+    }
+
+    function exportPaidBillsCsv() {
+      const headers = ['Bill ID', 'Customer', 'Visit', 'Driver', 'Payment Method', 'Receipt', 'Amount Paid', 'Paid Time', 'Incentive Amount', 'Incentive Status'];
+      const rows = Object.values(PAID_BILLS).map(b => [
+        b.id,
+        `"${b.customer}"`,
+        `"${b.visitText}"`,
+        `"${b.driverName}"`,
+        `"${b.paymentMethod}"`,
+        `"${b.receiptNo}"`,
+        b.amount,
+        `"${b.paidTime}"`,
+        b.incentiveAmount,
+        b.incentiveStatus.toUpperCase()
+      ]);
+      const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Ayurgreen_Paid_Bills_21Oct2026.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported paid bills CSV', 'success');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderPaidBillsTable();
+    });
+  </script>
+</body>
+</html>
