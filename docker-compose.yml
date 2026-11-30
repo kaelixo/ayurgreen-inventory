@@ -1,0 +1,10 @@
+services:
+  onecore:
+    build: .
+    container_name: ayurgreen-onecore
+    restart: unless-stopped
+    ports:
+      - "8001:8000"
+    environment:
+      - PORT=8000
+      - ENVIRONMENT=production
