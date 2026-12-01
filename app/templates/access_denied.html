@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Access Restricted - Ayurgreen One Core") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="min-h-screen bg-[#f4f7f5] text-slate-800 font-sans antialiased flex items-center justify-center p-6">
+  <div class="w-full max-w-2xl bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden">
+    <div class="bg-[#123b2c] px-8 py-6 flex items-center justify-between text-white">
+      <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-32 h-auto object-contain">
+      <span class="px-3 py-1 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200 text-xs font-bold flex items-center gap-1.5">
+        <i class="fa-solid fa-ban text-[11px]"></i> 403 · Access Restricted
+      </span>
+    </div>
+
+    <div class="p-8 space-y-6">
+      <div class="space-y-2">
+        <p class="text-xs font-bold uppercase tracking-wider text-rose-600">Permission Check Failed</p>
+        <h1 class="text-2xl font-black text-slate-900">You don't have permission for <span class="font-mono text-base bg-slate-100 px-2 py-0.5 rounded-lg text-slate-800">{{ requested_path }}</span></h1>
+        <p class="text-sm text-slate-600">
+          Signed in as <strong class="text-slate-900">{{ current_user.full_name }}</strong> with role
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold">{{ user_role_label }}</span>
+          ({{ user_access_scope }}). Only sessions permitted for your role are accessible.
+        </p>
+      </div>
+
+      {% if permitted_sessions %}
+      <div class="space-y-3">
+        <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Your Permitted Sessions</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {% for sess in permitted_sessions %}
+          <a href="{{ sess.href }}" class="flex items-start gap-3 p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 hover:bg-emerald-50/40 transition group">
+            <div class="w-9 h-9 rounded-xl bg-[#123b2c] text-emerald-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid {{ sess.icon }} text-sm"></i>
+            </div>
+            <div>
+              <p class="text-xs font-bold text-slate-900 group-hover:text-[#123b2c]">{{ sess.title }}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">{{ sess.desc }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+        <a href="/dashboard" class="px-4 py-2 bg-[#123b2c] hover:bg-[#184837] text-white rounded-xl text-xs font-bold transition flex items-center gap-2">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Back to My Dashboard
+        </a>
+        <a href="/logout" class="px-4 py-2 bg-slate-100 hover:bg-rose-50 text-slate-700 hover:text-rose-700 border border-slate-200 rounded-xl text-xs font-bold transition flex items-center gap-2">
+          <i class="fa-solid fa-right-from-bracket text-[10px]"></i> Sign out
+        </a>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

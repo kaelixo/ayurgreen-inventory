@@ -44,9 +44,9 @@
     <div class="flex flex-col">
       <!-- Store Brand Header with Official Logo -->
       <div class="p-6 pb-4 border-b border-[#1b4d3b]">
-        <a href="/" class="block group">
-          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
-            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+        <a href="{{ user_home_url | default('/cash') }}" class="block group">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
           </div>
         </a>
 
@@ -56,17 +56,19 @@
             <span class="text-xs font-bold text-white tracking-wide">Cash Counter C01</span>
             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           </div>
-          <p class="text-[11px] text-slate-300 font-medium mt-0.5">Arun · Cashier</p>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5">{{ current_user.full_name if current_user is defined and current_user else 'Arun' }} · {{ user_role_label | default('Cashier') }}</p>
         </div>
       </div>
 
       <!-- Navigation Links -->
       <nav class="p-4 space-y-1 text-xs font-medium">
         <!-- 1. Cash Desk -->
+        {% if can_access is not defined or can_access('/cash') %}
         <a href="/cash" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
           <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
           <span>Cash desk</span>
         </a>
+        {% endif %}
 
         <!-- 2. Pending Payments -->
         <a href="/pending-payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
@@ -116,12 +118,16 @@
       </div>
 
       <div class="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1">
-        <a href="/" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+        {% if can_access is not defined or can_access('/dashboard') %}
+        <a href="/dashboard" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
           <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
         </a>
+        {% endif %}
+        {% if can_access is not defined or can_access('/billing') %}
         <a href="/billing" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
           Billing <i class="fa-solid fa-arrow-right text-[10px]"></i>
         </a>
+        {% endif %}
       </div>
     </div>
   </aside>
@@ -149,8 +155,18 @@
           <i class="fa-regular fa-bell text-sm"></i>
           <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
-        <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
-          A
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'C' }}
+          </div>
+          <a
+            href="{{ logout_url | default('/cash/logout') }}"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
         </div>
       </div>
     </header>

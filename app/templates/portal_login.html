@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default(portal.title) }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="min-h-screen bg-[#f4f7f5] text-slate-800 font-sans antialiased flex items-center justify-center p-4 sm:p-6">
+
+  <!-- Main Auth Card -->
+  <div class="w-full max-w-4xl bg-white rounded-3xl border border-slate-200/90 shadow-xl overflow-hidden grid grid-cols-1 md:grid-cols-12">
+
+    <!-- Left Brand & Governance Panel -->
+    <div class="md:col-span-5 bg-[#123b2c] text-slate-100 p-8 sm:p-10 flex flex-col justify-between relative overflow-hidden">
+      <div class="absolute -right-16 -top-16 w-52 h-52 rounded-full bg-emerald-400/10 blur-2xl pointer-events-none"></div>
+      <div class="absolute -left-16 -bottom-16 w-52 h-52 rounded-full bg-emerald-500/10 blur-2xl pointer-events-none"></div>
+
+      <div class="relative z-10 space-y-6">
+        <div class="flex items-center justify-start py-1">
+          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
+        </div>
+
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#184837] border border-[#225b46] text-[11px] font-bold text-emerald-300 tracking-wide uppercase">
+          <i class="fa-solid {{ portal.badge_icon }} text-[10px]"></i>
+          <span>{{ portal.badge_label }}</span>
+        </div>
+
+        <div class="space-y-2.5">
+          <h1 class="text-2xl font-black tracking-tight text-white leading-snug">
+            {{ portal.panel_title }}
+          </h1>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            {{ portal.panel_subtitle }}
+          </p>
+        </div>
+
+        <div class="pt-2 space-y-2.5 text-xs">
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#0d271f]/60 border border-[#1b4d3b]">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid {{ portal.feature_1_icon }} text-xs"></i>
+            </div>
+            <div>
+              <p class="font-bold text-white leading-tight">{{ portal.feature_1_title }}</p>
+              <p class="text-[11px] text-slate-400">{{ portal.feature_1_desc }}</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-3 p-2.5 rounded-xl bg-[#0d271f]/60 border border-[#1b4d3b]">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/15 text-emerald-300 flex items-center justify-center shrink-0">
+              <i class="fa-solid {{ portal.feature_2_icon }} text-xs"></i>
+            </div>
+            <div>
+              <p class="font-bold text-white leading-tight">{{ portal.feature_2_title }}</p>
+              <p class="text-[11px] text-slate-400">{{ portal.feature_2_desc }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative z-10 pt-8 mt-8 border-t border-[#1b4d3b] flex items-center justify-between text-[11px] text-slate-400">
+        <span>Powered by <strong class="text-slate-200">KAELIXO</strong></span>
+        <span class="text-emerald-400 font-bold tracking-wider uppercase text-[10px]">One Core</span>
+      </div>
+    </div>
+
+    <!-- Right Sign-In Form Panel -->
+    <div class="md:col-span-7 p-8 sm:p-10 flex flex-col justify-between">
+      <div class="space-y-6">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">{{ portal.eyebrow }}</p>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight mt-1">{{ portal.form_heading }}</h2>
+            <p class="text-xs text-slate-500 mt-1">{{ portal.form_subheading }}</p>
+          </div>
+          <div class="w-10 h-10 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-lock text-sm"></i>
+          </div>
+        </div>
+
+        <!-- Inline Error Alert -->
+        <div
+          id="login-error"
+          role="alert"
+          class="hidden rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-xs text-rose-800 flex items-start gap-2.5"
+        >
+          <i class="fa-solid fa-circle-exclamation text-rose-600 mt-0.5 shrink-0"></i>
+          <span id="login-error-text" class="font-medium">Invalid credentials.</span>
+        </div>
+
+        <!-- Login Form -->
+        <form
+          id="portal-login-form"
+          class="space-y-4"
+          data-endpoint="{{ portal.login_endpoint }}"
+          data-next="{{ next_url | default(portal.default_next) }}"
+          data-default-next="{{ portal.default_next }}"
+          data-submit-label="{{ portal.submit_label }}"
+        >
+          <div>
+            <label for="username" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Username or Email
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-user-shield absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input
+                id="username"
+                name="username"
+                type="text"
+                autocomplete="username"
+                required
+                placeholder="{{ portal.username_placeholder }}"
+                class="w-full pl-10 pr-4 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none transition"
+              >
+            </div>
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">
+              Password
+            </label>
+            <div class="relative">
+              <i class="fa-solid fa-key absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+              <input
+                id="password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                required
+                placeholder="Enter your password"
+                class="w-full pl-10 pr-11 py-2.5 bg-slate-50 focus:bg-white border border-slate-200 focus:border-emerald-600 focus:ring-4 focus:ring-emerald-500/10 rounded-xl text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:outline-none transition"
+              >
+              <button
+                type="button"
+                id="toggle-password"
+                aria-label="Show password"
+                class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1 transition"
+              >
+                <i id="toggle-password-icon" class="fa-regular fa-eye text-sm"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input
+                id="remember_me"
+                name="remember_me"
+                type="checkbox"
+                class="w-4 h-4 rounded border-slate-300 text-[#123b2c] focus:ring-emerald-500"
+              >
+              <span class="font-medium">Keep me signed in for 7 days</span>
+            </label>
+
+            <span class="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-700">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              <span>Idukki · Main store</span>
+            </span>
+          </div>
+
+          <button
+            id="submit-btn"
+            type="submit"
+            class="w-full py-3 px-4 bg-[#123b2c] hover:bg-[#184837] disabled:opacity-60 disabled:cursor-not-allowed text-white rounded-xl text-sm font-bold shadow-sm hover:shadow-md transition flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <i id="submit-spinner" class="fa-solid fa-circle-notch fa-spin hidden text-xs"></i>
+            <i id="submit-icon" class="fa-solid fa-arrow-right-to-bracket text-xs"></i>
+            <span id="submit-label">{{ portal.submit_label }}</span>
+          </button>
+        </form>
+      </div>
+
+      <!-- Footer Links -->
+      <div class="pt-6 mt-8 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <a href="{{ portal.alt_portal_href }}" class="inline-flex items-center gap-2 text-slate-500 hover:text-[#123b2c] font-semibold transition">
+          <i class="fa-solid fa-arrow-right-arrow-left text-[10px]"></i>
+          <span>{{ portal.alt_portal_label }}</span>
+        </a>
+        <span class="text-[11px] text-slate-400 font-medium">Protected by role-scoped JWT session</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById('portal-login-form');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    const rememberInput = document.getElementById('remember_me');
+    const errorBox = document.getElementById('login-error');
+    const errorText = document.getElementById('login-error-text');
+    const submitBtn = document.getElementById('submit-btn');
+    const submitSpinner = document.getElementById('submit-spinner');
+    const submitIcon = document.getElementById('submit-icon');
+    const submitLabel = document.getElementById('submit-label');
+    const toggleBtn = document.getElementById('toggle-password');
+    const toggleIcon = document.getElementById('toggle-password-icon');
+
+    toggleBtn.addEventListener('click', () => {
+      const showing = passwordInput.type === 'text';
+      passwordInput.type = showing ? 'password' : 'text';
+      toggleIcon.className = showing ? 'fa-regular fa-eye text-sm' : 'fa-regular fa-eye-slash text-sm';
+      toggleBtn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+    });
+
+    function showError(msg) {
+      errorText.textContent = msg;
+      errorBox.classList.remove('hidden');
+    }
+
+    function setLoading(loading) {
+      submitBtn.disabled = loading;
+      submitSpinner.classList.toggle('hidden', !loading);
+      submitIcon.classList.toggle('hidden', loading);
+      submitLabel.textContent = loading ? 'Signing in...' : form.dataset.submitLabel;
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.add('hidden');
+
+      const username = usernameInput.value.trim();
+      const password = passwordInput.value;
+      if (!username || !password) {
+        showError('Please enter both username/email and password.');
+        return;
+      }
+
+      setLoading(true);
+      try {
+        const res = await fetch(form.dataset.endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            password,
+            remember_me: rememberInput.checked
+          })
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showError(data.detail || 'Authentication failed. Please check your credentials.');
+          setLoading(false);
+          return;
+        }
+
+        const defaultNext = form.dataset.defaultNext || '/dashboard';
+        const nextUrl = form.dataset.next || defaultNext;
+        window.location.href = nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : defaultNext;
+      } catch (err) {
+        showError('Unable to reach authentication server. Please try again.');
+        setLoading(false);
+      }
+    });
+  </script>
+</body>
+</html>

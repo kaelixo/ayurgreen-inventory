@@ -60,3 +60,23 @@ class ApprovalRequest(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     reviewer_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True)
     decision_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     decided_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class UserProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    __tablename__ = "user_profiles"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    phone: Mapped[Optional[str]] = mapped_column(String(30), nullable=True)
+    staff_ref: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class RolePermissionMatrix(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    __tablename__ = "role_permission_matrices"
+
+    role_name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+    matrix_json: Mapped[str] = mapped_column(Text, nullable=False)
+
+class UserExtraPermission(Base, UUIDPrimaryKeyMixin, TimestampMixin):
+    __tablename__ = "user_extra_permissions"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
+    modules_json: Mapped[str] = mapped_column(Text, default="[]", nullable=False)

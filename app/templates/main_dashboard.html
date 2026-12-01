@@ -44,9 +44,9 @@
   <aside class="w-64 bg-[#13382c] text-slate-200 flex flex-col justify-between py-5 px-3 select-none shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
     <div>
       <!-- Brand Logo Header -->
-      <a href="/dashboard" class="block px-3 mb-5 group">
-        <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
-          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+      <a href="/dashboard" class="block px-3 mb-4 group">
+        <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
         </div>
       </a>
 
@@ -64,53 +64,69 @@
         </a>
 
         <!-- Inventory (Links to our Inventory Management Sub-System) -->
+        {% if can_access is not defined or can_access('/overview') %}
         <a href="/overview" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-boxes-stacked w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Inventory</span>
           <span class="ml-auto text-[10px] font-bold bg-emerald-950/80 text-emerald-400 border border-emerald-800/60 px-1.5 py-0.5 rounded">Core</span>
         </a>
+        {% endif %}
 
         <!-- Entry & Visits -->
+        {% if can_access is not defined or can_access('/entry-visits') %}
         <a href="#visits" onclick="showToast('Entry & Visits management queue'); return false;" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-user-plus w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Entry & Visits</span>
         </a>
+        {% endif %}
 
         <!-- Assigned Staff -->
+        {% if can_access is not defined or can_access('/assigned-staff') %}
         <a href="#staff" onclick="showToast('Assigned Staff roster & tour allocation'); return false;" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-id-badge w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Assigned Staff</span>
         </a>
+        {% endif %}
 
         <!-- Billing Counter -->
+        {% if can_access is not defined or can_access('/billing') %}
         <a href="/billing" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-cart-shopping w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Billing Counter</span>
         </a>
+        {% endif %}
 
         <!-- Cash Counter -->
+        {% if can_access is not defined or can_access('/cash') %}
         <a href="/cash" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-wallet w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Cash Counter</span>
         </a>
+        {% endif %}
 
         <!-- Delivery -->
-        <a href="#delivery" onclick="showToast('Order Delivery & Courier dispatch'); return false;" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
+        {% if can_access is not defined or can_access('/stock-out') %}
+        <a href="/stock-out" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-truck-fast w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Delivery</span>
         </a>
+        {% endif %}
 
         <!-- Driver Incentives -->
+        {% if can_access is not defined or can_access('/driver-incentives') %}
         <a href="#incentives" onclick="showToast('Driver Incentive payouts and tracking'); return false;" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-circle-dollar-to-slot w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Driver Incentives</span>
         </a>
+        {% endif %}
 
         <!-- Reports -->
+        {% if can_access is not defined or can_access('/reports') %}
         <a href="/reports" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-regular fa-file-lines w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Reports</span>
         </a>
+        {% endif %}
       </nav>
     </div>
 
@@ -119,15 +135,17 @@
       <!-- Store Location Card -->
       <div class="bg-[#0d271f] p-3.5 rounded-xl border border-emerald-950/60 shadow-inner">
         <p class="text-xs font-bold text-white mb-0.5">Ayurgreen · Idukki</p>
-        <p class="text-[11px] text-slate-400 font-medium">Main store inventory</p>
+        <p class="text-[11px] text-slate-400 font-medium">{{ user_role_label | default('Main store inventory') }}</p>
       </div>
 
       <!-- Settings & Support -->
       <div class="space-y-0.5 text-xs font-medium text-slate-300">
+        {% if can_access is not defined or can_access('/settings') %}
         <a href="/settings" class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[#1a4939] hover:text-white transition">
           <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
           <span>Settings</span>
         </a>
+        {% endif %}
         <a href="#" onclick="showToast('Help & Support docs loaded'); return false;" class="flex items-center gap-3 px-2 py-2 rounded-lg hover:bg-[#1a4939] hover:text-white transition">
           <i class="fa-regular fa-circle-question w-4 text-center text-slate-400"></i>
           <span>Help & Support</span>
@@ -171,13 +189,20 @@
         <!-- User Profile Dropdown -->
         <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
           <div class="w-8 h-8 rounded-full bg-emerald-700 text-white font-bold text-xs flex items-center justify-center shadow-xs">
-            AM
+            {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'AM' }}
           </div>
           <div class="text-left text-xs">
-            <p class="font-bold text-slate-900 leading-tight">Ayurgreen Admin</p>
-            <p class="text-[10px] text-slate-400 font-medium">Management</p>
+            <p class="font-bold text-slate-900 leading-tight">{{ current_user.full_name if current_user is defined and current_user else 'Ayurgreen Admin' }}</p>
+            <p class="text-[10px] text-slate-400 font-medium">{{ user_role_label | default('Management') }}</p>
           </div>
-          <i class="fa-solid fa-chevron-down text-[10px] text-slate-400 ml-1"></i>
+          <a
+            href="/logout"
+            class="ml-2 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out of Manager Dashboard"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
         </div>
       </div>
     </header>
@@ -186,7 +211,50 @@
     <main class="flex-1 p-8 space-y-6 w-full">
 
       <!-- ======================================================== -->
-      <!-- PAGE TITLE & ACTIONS ROW                                 -->
+      <!-- ROLE-SCOPED SESSION & PERMISSIONS VIEW (STAFF ACCOUNTS)  -->
+      <!-- ======================================================== -->
+      {% if is_manager_or_admin is defined and not is_manager_or_admin %}
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-bold mb-2">
+            <i class="fa-solid fa-user-shield text-[11px]"></i>
+            <span>{{ user_role_label }} · {{ user_access_scope }}</span>
+          </div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Welcome, {{ current_user.full_name }}</h2>
+          <p class="text-sm font-medium text-slate-500 mt-1">
+            Only sessions and permissions assigned to your role (<strong>{{ user_role_label }}</strong>) are enabled for this account.
+          </p>
+        </div>
+        <div class="px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-2xs flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span>Username: {{ current_user.username }}</span>
+        </div>
+      </div>
+
+      <!-- Quick Access to Permitted Sessions -->
+      <div class="space-y-3">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Your Permitted Sessions</h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {% for sess in permitted_sessions %}
+          <a href="{{ sess.href }}" class="bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-emerald-500 shadow-xs hover:shadow-md transition flex items-start gap-4 group">
+            <div class="w-11 h-11 rounded-xl bg-[#13382c] text-emerald-300 flex items-center justify-center text-lg shrink-0 group-hover:scale-105 transition-transform">
+              <i class="fa-solid {{ sess.icon }}"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-sm font-bold text-slate-900 group-hover:text-[#13382c]">{{ sess.title }}</p>
+                <i class="fa-solid fa-arrow-right text-xs text-slate-300 group-hover:text-emerald-600"></i>
+              </div>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">{{ sess.desc }}</p>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+
+      {% else %}
+      <!-- ======================================================== -->
+      <!-- PAGE TITLE & ACTIONS ROW (MANAGER / SUPER ADMIN)         -->
       <!-- ======================================================== -->
       <div class="flex items-start justify-between">
         <div>
@@ -650,6 +718,7 @@
         </div>
 
       </div>
+      {% endif %}
 
       <!-- Bottom Status & System Footer -->
       <div class="pt-4 flex items-center justify-between text-xs text-slate-400 font-medium border-t border-slate-200/60">

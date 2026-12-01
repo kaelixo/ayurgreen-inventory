@@ -38,8 +38,8 @@
       <!-- Store Brand Header with Official Logo -->
       <div class="p-5 pb-4 border-b border-[#1b4d3b]">
         <a href="/super-admin" class="block group">
-          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
-            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-11 object-contain">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
           </div>
         </a>
 
@@ -199,8 +199,18 @@
           <i class="fa-regular fa-bell text-sm"></i>
           <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
-        <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
-          SA
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+            SA
+          </div>
+          <a
+            href="/super-admin/logout"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out of Super Admin"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
         </div>
       </div>
     </header>
@@ -318,6 +328,63 @@
               <option value="Deactivated">Deactivated</option>
             </select>
           </div>
+
+          <!-- Field 7: Login Username * -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">Login username *</label>
+            <input
+              id="input-username"
+              type="text"
+              placeholder="e.g. sahmak"
+              class="w-full px-3.5 py-2.5 bg-slate-50 hover:bg-slate-100/60 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-xl text-xs font-mono font-medium focus:outline-none transition"
+              required
+            >
+          </div>
+
+          <!-- Field 8: Initial Password * -->
+          <div>
+            <label class="block font-bold text-slate-700 mb-1.5">Initial login password *</label>
+            <div class="relative">
+              <input
+                id="input-password"
+                type="password"
+                placeholder="Min 4 characters"
+                class="w-full px-3.5 pr-20 py-2.5 bg-slate-50 hover:bg-slate-100/60 focus:bg-white border border-slate-200 focus:border-emerald-500 rounded-xl text-xs font-medium focus:outline-none transition"
+                required
+              >
+              <button
+                type="button"
+                onclick="toggleInitialPassword()"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold text-emerald-700 hover:text-emerald-900 px-2 py-0.5 rounded bg-emerald-50 border border-emerald-200"
+              >
+                Show
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Optional Per-User Extra Session Permissions -->
+        <div class="pt-4 border-t border-slate-100 space-y-2.5">
+          <div>
+            <h4 class="text-xs font-bold text-slate-800">Extra Session Access (Optional Per-User Override)</h4>
+            <p class="text-[11px] text-slate-400">Select any extra sessions this specific user should also access in addition to their role.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+            {% for mod in extra_session_options | default([]) %}
+            <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/60 cursor-pointer transition">
+              <input
+                type="checkbox"
+                name="create-extra-module"
+                value="{{ mod.key }}"
+                class="mt-0.5 w-3.5 h-3.5 rounded border-slate-300 text-[#143e2f] focus:ring-emerald-500"
+              >
+              <div>
+                <p class="font-bold text-slate-800 leading-tight">{{ mod.label }}</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">{{ mod.desc }}</p>
+              </div>
+            </label>
+            {% endfor %}
+          </div>
         </div>
 
         <!-- Explanatory Notices -->
@@ -366,13 +433,34 @@
   <!-- JAVASCRIPT                                               -->
   <!-- ======================================================== -->
   <script>
-    function handleCreateUser() {
+    let usernameManuallyEdited = false;
+    document.getElementById('input-username')?.addEventListener('input', () => {
+      usernameManuallyEdited = true;
+    });
+    document.getElementById('input-fullname')?.addEventListener('input', (e) => {
+      if (!usernameManuallyEdited) {
+        const slug = e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '.').replace(/^\.+|\.+$/g, '');
+        document.getElementById('input-username').value = slug;
+      }
+    });
+
+    function toggleInitialPassword() {
+      const inp = document.getElementById('input-password');
+      const btn = event.currentTarget;
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+    }
+
+    async function handleCreateUser() {
       const name = document.getElementById('input-fullname').value.trim();
       const mobile = document.getElementById('input-mobile').value.trim();
       const email = document.getElementById('input-email').value.trim();
       const role = document.getElementById('input-role').value;
       const staffRef = document.getElementById('input-staff-ref').value;
       const status = document.getElementById('input-status').value;
+      const username = document.getElementById('input-username').value.trim().toLowerCase();
+      const password = document.getElementById('input-password').value;
 
       if (!name) {
         showToast('Please enter the staff full name.', 'error');
@@ -386,55 +474,53 @@
         showToast('Please select a role for this user.', 'error');
         return;
       }
+      if (!username || username.length < 2) {
+        showToast('Please enter a login username (at least 2 characters).', 'error');
+        return;
+      }
+      if (!password || password.length < 4) {
+        showToast('Please enter an initial password (at least 4 characters).', 'error');
+        return;
+      }
 
       const btn = document.getElementById('btn-create-submit');
       btn.disabled = true;
       btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-1"></i> Creating user...';
 
-      // Load existing users from localStorage
-      let users = [];
-      const stored = localStorage.getItem('ayurgreen_super_admin_users');
-      if (stored) {
-        try { users = JSON.parse(stored); } catch(e) {}
+      try {
+        const extraModules = Array.from(document.querySelectorAll('input[name="create-extra-module"]:checked')).map(cb => cb.value);
+        const res = await fetch('/api/v1/auth/admin/users', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            password,
+            full_name: name,
+            email: email || null,
+            role,
+            is_active: status === 'Active',
+            phone: mobile.startsWith('+') ? mobile : `+91 ${mobile}`,
+            staff_ref: staffRef || null,
+            extra_modules: extraModules
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || 'Failed to create user.', 'error');
+          btn.disabled = false;
+          btn.innerHTML = '<span>Create user &amp; send invite</span>';
+          return;
+        }
+
+        showToast(`User ${data.full_name} (@${data.username}) created with role "${data.role}"!`, 'success');
+        setTimeout(() => {
+          window.location.href = '/admin/users';
+        }, 900);
+      } catch (err) {
+        showToast('Network error while creating user.', 'error');
+        btn.disabled = false;
+        btn.innerHTML = '<span>Create user &amp; send invite</span>';
       }
-
-      // Generate next USR ID
-      const nextNum = users.length + 1;
-      const newId = `USR-${String(nextNum).padStart(3, '0')}`;
-
-      const accessMap = {
-        "Billing staff": "Billing counter",
-        "Cashier": "Cash counter",
-        "Guide": "Assigned visits",
-        "Inventory manager": "Stock & purchasing",
-        "Doctor": "Own referrals / ledger",
-        "Entry staff": "Entry & visits",
-        "Delivery staff": "Delivery & dispatch",
-        "Accounts": "Payouts & ledger",
-        "Manager": "Full management",
-        "Super Admin": "Full access"
-      };
-
-      const newUser = {
-        id: newId,
-        name: name,
-        role: role,
-        access: accessMap[role] || "Standard access",
-        lastActivity: "Just now",
-        status: status,
-        phone: `+91 ${mobile}`,
-        email: email || `${name.toLowerCase().replace(/\s+/g, '.')}@ayurgreen.com`,
-        staffRef: staffRef || `EMP-0${nextNum + 100}`
-      };
-
-      users.unshift(newUser);
-      localStorage.setItem('ayurgreen_super_admin_users', JSON.stringify(users));
-
-      showToast(`User ${name} (${newId}) created with role "${role}"!`, 'success');
-
-      setTimeout(() => {
-        window.location.href = '/admin/users';
-      }, 1000);
     }
 
     function previewSelectedPermissions() {

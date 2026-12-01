@@ -38,8 +38,8 @@
       <!-- Store Brand Header with Official Logo -->
       <div class="p-5 pb-4 border-b border-[#1b4d3b]">
         <a href="/super-admin" class="block group">
-          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
-            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-11 object-contain">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
           </div>
         </a>
 
@@ -199,8 +199,18 @@
           <i class="fa-regular fa-bell text-sm"></i>
           <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
-        <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
-          SA
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+            SA
+          </div>
+          <a
+            href="/super-admin/logout"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out of Super Admin"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
         </div>
       </div>
     </header>
@@ -341,16 +351,16 @@
         { module: "Reports", view: "Inventory only", createEdit: "Not applicable", approve: "Not applicable", export: "Inventory only" }
       ],
       "Billing staff": [
-        { module: "Inventory", view: "Allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
+        { module: "Inventory", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Purchases & suppliers", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Stock adjustments", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Billing & cash", view: "Allowed", createEdit: "Allowed", approve: "Not allowed", export: "Allowed" },
-        { module: "Driver / guide / doctor incentives", view: "View only", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
+        { module: "Driver / guide / doctor incentives", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Users & permissions", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Reports", view: "Billing only", createEdit: "Not applicable", approve: "Not applicable", export: "Billing only" }
       ],
       "Cashier": [
-        { module: "Inventory", view: "Allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
+        { module: "Inventory", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Purchases & suppliers", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Stock adjustments", view: "Not allowed", createEdit: "Not allowed", approve: "Not allowed", export: "Not allowed" },
         { module: "Billing & cash", view: "Allowed", createEdit: "Allowed", approve: "Allowed", export: "Allowed" },
@@ -426,28 +436,26 @@
     let activeRole = "Inventory manager";
     let roleMatrices = {};
 
-    function initPermissions() {
-      // Check URL query for role
+    async function initPermissions() {
       const params = new URLSearchParams(window.location.search);
       const urlRole = params.get('role');
       if (urlRole && defaultRoleMatrices[urlRole]) {
         activeRole = urlRole;
       }
 
-      const stored = localStorage.getItem('ayurgreen_role_matrices');
-      if (stored) {
-        try { roleMatrices = JSON.parse(stored); } catch(e) { roleMatrices = defaultRoleMatrices; }
-      } else {
+      try {
+        const res = await fetch('/api/v1/auth/admin/roles-matrix');
+        if (res.ok) {
+          roleMatrices = await res.json();
+        } else {
+          roleMatrices = defaultRoleMatrices;
+        }
+      } catch (e) {
         roleMatrices = defaultRoleMatrices;
-        saveMatrices();
       }
 
       document.getElementById('role-selector').value = activeRole;
       renderMatrix();
-    }
-
-    function saveMatrices() {
-      localStorage.setItem('ayurgreen_role_matrices', JSON.stringify(roleMatrices));
     }
 
     function handleRoleChange() {
@@ -517,9 +525,22 @@
       renderMatrix();
     }
 
-    function savePermissionsChanges() {
-      saveMatrices();
-      showToast(`Permissions updated for role "${activeRole}" successfully!`, 'success');
+    async function savePermissionsChanges() {
+      const rows = roleMatrices[activeRole] || defaultRoleMatrices[activeRole];
+      try {
+        const res = await fetch(`/api/v1/auth/admin/roles-matrix/${encodeURIComponent(activeRole)}`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ matrix: rows })
+        });
+        if (!res.ok) {
+          showToast('Could not save permissions to server.');
+          return;
+        }
+        showToast(`Permissions saved for role "${activeRole}" — enforced live for all users!`, 'success');
+      } catch (e) {
+        showToast('Network error saving permissions.');
+      }
     }
 
     function showToast(message, type = 'info') {

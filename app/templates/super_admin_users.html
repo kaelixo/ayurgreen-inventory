@@ -38,8 +38,8 @@
       <!-- Store Brand Header with Official Logo -->
       <div class="p-5 pb-4 border-b border-[#1b4d3b]">
         <a href="/super-admin" class="block group">
-          <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
-            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-11 object-contain">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
           </div>
         </a>
 
@@ -200,8 +200,18 @@
           <i class="fa-regular fa-bell text-sm"></i>
           <span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-rose-500"></span>
         </button>
-        <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
-          SA
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+            SA
+          </div>
+          <a
+            href="/super-admin/logout"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out of Super Admin"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
         </div>
       </div>
     </header>
@@ -329,11 +339,12 @@
           <table class="w-full text-left text-xs table-fixed">
             <thead>
               <tr class="text-[11px] font-semibold text-slate-400 border-b border-slate-100 bg-slate-50/50">
-                <th class="py-3 px-6 w-[28%]">Name / user ID</th>
-                <th class="py-3 px-6 w-[18%]">Role</th>
-                <th class="py-3 px-6 w-[24%]">Access</th>
-                <th class="py-3 px-6 w-[18%]">Last activity</th>
-                <th class="py-3 px-6 w-[12%] text-right">Status</th>
+                <th class="py-3 px-6 w-[24%]">Name / user ID</th>
+                <th class="py-3 px-6 w-[14%]">Role</th>
+                <th class="py-3 px-6 w-[22%]">Access</th>
+                <th class="py-3 px-6 w-[16%]">Last activity</th>
+                <th class="py-3 px-6 w-[10%] text-right">Status</th>
+                <th class="py-3 px-6 w-[14%] text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="users-tbody" class="divide-y divide-slate-100 font-medium">
@@ -362,7 +373,7 @@
   <!-- EDIT USER / PERMISSIONS MODAL                            -->
   <!-- ======================================================== -->
   <div id="user-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
       <div class="flex items-center justify-between pb-3 border-b border-slate-100">
         <div>
           <h4 id="modal-user-name" class="font-bold text-base text-slate-900">User Account</h4>
@@ -374,31 +385,95 @@
       </div>
 
       <div class="space-y-3 text-xs">
-        <div>
-          <label class="block font-bold text-slate-700 mb-1">Assigned Role</label>
-          <select id="modal-role-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition">
-            <option value="Billing staff">Billing staff</option>
-            <option value="Cashier">Cashier</option>
-            <option value="Guide">Guide</option>
-            <option value="Inventory manager">Inventory manager</option>
-            <option value="Doctor">Doctor</option>
-            <option value="Entry staff">Entry staff</option>
-            <option value="Delivery staff">Delivery staff</option>
-            <option value="Accounts">Accounts</option>
-            <option value="Manager">Manager</option>
-            <option value="Super Admin">Super Admin</option>
-          </select>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Name</label>
+            <input
+              id="modal-fullname-input"
+              type="text"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+            >
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mobile / Phone</label>
+            <input
+              id="modal-phone-input"
+              type="text"
+              placeholder="+91 98765 00000"
+              class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+            >
+          </div>
         </div>
 
         <div>
-          <label class="block font-bold text-slate-700 mb-1">Account Status</label>
-          <select id="modal-status-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition">
-            <option value="Active">Active</option>
-            <option value="Deactivated">Deactivated</option>
-          </select>
+          <label class="block font-bold text-slate-700 mb-1">Email Address</label>
+          <input
+            id="modal-email-input"
+            type="email"
+            placeholder="staff@ayurgreen.com"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+          >
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Assigned Role</label>
+            <select id="modal-role-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition">
+              <option value="Billing staff">Billing staff</option>
+              <option value="Cashier">Cashier</option>
+              <option value="Guide">Guide</option>
+              <option value="Inventory manager">Inventory manager</option>
+              <option value="Inventory staff">Inventory staff</option>
+              <option value="Purchase manager">Purchase manager</option>
+              <option value="Billing reader">Billing reader</option>
+              <option value="Doctor">Doctor</option>
+              <option value="Entry staff">Entry staff</option>
+              <option value="Delivery staff">Delivery staff</option>
+              <option value="Accounts">Accounts</option>
+              <option value="Manager">Manager</option>
+              <option value="Super Admin">Super Admin</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Account Status</label>
+            <select id="modal-status-select" class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition">
+              <option value="Active">Active</option>
+              <option value="Deactivated">Deactivated</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Reset Password (optional)</label>
+          <input
+            id="modal-password-reset"
+            type="password"
+            placeholder="Leave blank to keep existing password"
+            class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium focus:bg-white focus:border-emerald-500 focus:outline-none transition"
+          >
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Extra Session Access (Per-User Override)</label>
+          <p class="text-[11px] text-slate-400 mb-2">Grant additional sessions to this user only without changing the whole role.</p>
+          <div class="grid grid-cols-2 gap-2">
+            {% for mod in extra_session_options | default([]) %}
+            <label class="flex items-center gap-2 p-2 rounded-xl border border-slate-200 hover:border-emerald-400 bg-slate-50/60 cursor-pointer transition">
+              <input
+                type="checkbox"
+                name="modal-extra-module"
+                value="{{ mod.key }}"
+                class="w-3.5 h-3.5 rounded border-slate-300 text-[#143e2f] focus:ring-emerald-500"
+              >
+              <span class="text-[11px] font-semibold text-slate-700 leading-tight">{{ mod.label }}</span>
+            </label>
+            {% endfor %}
+          </div>
         </div>
 
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1 text-[11px] text-slate-500">
+          <p><strong class="text-slate-700">Username:</strong> <span id="modal-username" class="font-mono">user</span></p>
           <p><strong class="text-slate-700">Access Scope:</strong> <span id="modal-access-scope">Billing counter</span></p>
           <p><strong class="text-slate-700">Contact:</strong> <span id="modal-contact">+91 98765 00001</span></p>
           <p><strong class="text-slate-700">Email:</strong> <span id="modal-email">staff@ayurgreen.com</span></p>
@@ -418,6 +493,36 @@
             Save Changes
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================== -->
+  <!-- DELETE USER CONFIRMATION MODAL                           -->
+  <!-- ======================================================== -->
+  <div id="delete-user-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center z-50 hidden p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
+          <i class="fa-solid fa-trash-can text-sm"></i>
+        </div>
+        <div>
+          <h4 class="font-bold text-base text-slate-900">Delete staff account?</h4>
+          <p class="text-xs text-slate-500 mt-1">
+            You are about to permanently delete <strong id="delete-modal-user-name" class="text-slate-800">User</strong>
+            (<span id="delete-modal-username" class="font-mono">@user</span>). This action cannot be undone.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-100">
+        <button type="button" onclick="closeDeleteModal()" class="px-4 py-2 border border-slate-200 hover:bg-slate-50 rounded-xl text-xs font-bold text-slate-600 transition">
+          Cancel
+        </button>
+        <button type="button" id="confirm-delete-btn" onclick="executeDeleteUser()" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-trash-can text-[11px]"></i>
+          <span>Delete User</span>
+        </button>
       </div>
     </div>
   </div>
@@ -501,36 +606,46 @@
     let staffUsers = [];
     let selectedEditingUserId = null;
 
-    function initUsers() {
-      const stored = localStorage.getItem('ayurgreen_super_admin_users');
-      if (stored) {
-        try {
-          staffUsers = JSON.parse(stored);
-        } catch(e) {
-          staffUsers = initialStaffUsers;
+    async function initUsers() {
+      try {
+        const res = await fetch('/api/v1/auth/admin/users');
+        if (res.ok) {
+          const rows = await res.json();
+          staffUsers = rows.map(r => ({
+            id: r.id,
+            code: r.user_code,
+            username: r.username,
+            name: r.full_name,
+            role: r.role,
+            access: r.access,
+            extraModules: r.extra_modules || [],
+            lastActivity: r.last_activity,
+            status: r.status,
+            phone: r.phone,
+            email: r.email,
+            staffRef: r.staff_ref
+          }));
+        } else {
+          staffUsers = [];
         }
-      } else {
-        staffUsers = initialStaffUsers;
-        saveUsers();
+      } catch (e) {
+        staffUsers = [];
       }
 
       renderUsersTable();
       updateMetricCards();
     }
 
-    function saveUsers() {
-      localStorage.setItem('ayurgreen_super_admin_users', JSON.stringify(staffUsers));
-    }
-
     function updateMetricCards() {
-      const total = staffUsers.length > 6 ? staffUsers.length + 18 : 24;
+      const total = staffUsers.length;
       const deact = staffUsers.filter(u => u.status === 'Deactivated').length;
       const active = total - deact;
+      const signedIn = staffUsers.filter(u => u.lastActivity && u.lastActivity !== 'Never signed in').length;
 
       document.getElementById('metric-total-users').textContent = total;
       document.getElementById('metric-active-users').textContent = active;
       document.getElementById('metric-deactivated-sub').textContent = `${deact} accounts deactivated`;
-      document.getElementById('metric-signed-in').textContent = Math.round(active * 0.64);
+      document.getElementById('metric-signed-in').textContent = signedIn;
     }
 
     function renderUsersTable() {
@@ -544,7 +659,8 @@
         const matchesStatus = statusFilter === 'ALL' || u.status === statusFilter;
         const matchesSearch = !searchQuery ||
           u.name.toLowerCase().includes(searchQuery) ||
-          u.id.toLowerCase().includes(searchQuery) ||
+          (u.username || '').toLowerCase().includes(searchQuery) ||
+          (u.code || '').toLowerCase().includes(searchQuery) ||
           u.role.toLowerCase().includes(searchQuery) ||
           u.access.toLowerCase().includes(searchQuery);
 
@@ -557,7 +673,7 @@
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-8 text-center text-slate-400">
+            <td colspan="6" class="py-8 text-center text-slate-400">
               <i class="fa-solid fa-users-slash text-2xl mb-2 block text-slate-300"></i>
               No staff accounts found matching filter criteria
             </td>
@@ -580,7 +696,7 @@
           <td class="py-3.5 px-6">
             <span class="font-bold text-slate-900 group-hover:text-emerald-700 transition">${u.name}</span>
             <span class="text-slate-400 mx-1.5">·</span>
-            <span class="text-slate-500 font-mono text-[11px]">${u.id}</span>
+            <span class="text-slate-500 font-mono text-[11px]">@${u.username}</span>
           </td>
           <td class="py-3.5 px-6 text-slate-700 font-medium">
             ${u.role}
@@ -594,6 +710,28 @@
           <td class="py-3.5 px-6 text-right">
             ${statusBadge}
           </td>
+          <td class="py-3.5 px-6 text-right">
+            <div class="inline-flex items-center justify-end gap-1.5" onclick="event.stopPropagation();">
+              <button
+                type="button"
+                onclick="openUserModal('${u.id}')"
+                class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 border border-slate-200 hover:border-emerald-300 text-[11px] font-bold transition inline-flex items-center gap-1"
+                title="Edit user"
+              >
+                <i class="fa-solid fa-pen-to-square text-[10px]"></i>
+                <span>Edit</span>
+              </button>
+              <button
+                type="button"
+                onclick="openDeleteModal('${u.id}')"
+                class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold transition inline-flex items-center gap-1"
+                title="Delete user"
+              >
+                <i class="fa-solid fa-trash-can text-[10px]"></i>
+                <span>Delete</span>
+              </button>
+            </div>
+          </td>
         `;
         tbody.appendChild(tr);
       });
@@ -605,12 +743,22 @@
 
       selectedEditingUserId = userId;
       document.getElementById('modal-user-name').textContent = u.name;
-      document.getElementById('modal-user-id').textContent = `${u.id} · ${u.staffRef || 'EMP-0100'}`;
+      document.getElementById('modal-user-id').textContent = `${u.code || 'USR'} · ${u.staffRef || 'Staff Account'}`;
+      document.getElementById('modal-username').textContent = u.username || '';
+      document.getElementById('modal-fullname-input').value = u.name || '';
+      document.getElementById('modal-phone-input').value = u.phone || '';
+      document.getElementById('modal-email-input').value = u.email || '';
       document.getElementById('modal-role-select').value = u.role;
       document.getElementById('modal-status-select').value = u.status;
+      document.getElementById('modal-password-reset').value = '';
       document.getElementById('modal-access-scope').textContent = u.access;
-      document.getElementById('modal-contact').textContent = u.phone || '+91 98765 00000';
-      document.getElementById('modal-email').textContent = u.email || 'staff@ayurgreen.com';
+      document.getElementById('modal-contact').textContent = u.phone || 'Not provided';
+      document.getElementById('modal-email').textContent = u.email || 'Not provided';
+
+      const userExtras = new Set(u.extraModules || []);
+      document.querySelectorAll('input[name="modal-extra-module"]').forEach(cb => {
+        cb.checked = userExtras.has(cb.value);
+      });
 
       // Link to role permissions
       document.getElementById('modal-view-perms-btn').href = `/admin/roles?role=${encodeURIComponent(u.role)}`;
@@ -623,24 +771,100 @@
       selectedEditingUserId = null;
     }
 
-    function saveUserChanges() {
+    async function saveUserChanges() {
       if (!selectedEditingUserId) return;
       const u = staffUsers.find(x => x.id === selectedEditingUserId);
       if (!u) return;
 
+      const newName = document.getElementById('modal-fullname-input').value.trim();
+      const newPhone = document.getElementById('modal-phone-input').value.trim();
+      const newEmail = document.getElementById('modal-email-input').value.trim();
       const newRole = document.getElementById('modal-role-select').value;
       const newStatus = document.getElementById('modal-status-select').value;
+      const newPassword = document.getElementById('modal-password-reset').value.trim();
+      const extraModules = Array.from(document.querySelectorAll('input[name="modal-extra-module"]:checked')).map(cb => cb.value);
 
-      u.role = newRole;
-      u.status = newStatus;
-      u.access = getAccessScopeForRole(newRole);
+      const body = {
+        full_name: newName || u.name,
+        email: newEmail,
+        phone: newPhone,
+        role: newRole,
+        is_active: newStatus === 'Active',
+        extra_modules: extraModules,
+      };
+      if (newPassword) {
+        body.password = newPassword;
+      }
 
-      saveUsers();
+      const res = await fetch(`/api/v1/auth/admin/users/${selectedEditingUserId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      const updated = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(updated.detail || 'Could not update user.');
+        return;
+      }
+
+      u.name = updated.full_name;
+      u.email = updated.email;
+      u.phone = updated.phone;
+      u.role = updated.role;
+      u.status = updated.status;
+      u.access = updated.access;
+      u.extraModules = updated.extra_modules || [];
+
       renderUsersTable();
       updateMetricCards();
       closeUserModal();
 
       showToast(`User ${u.name} updated successfully!`, 'success');
+    }
+
+    let pendingDeleteUserId = null;
+
+    function openDeleteModal(userId) {
+      const u = staffUsers.find(x => x.id === userId);
+      if (!u) return;
+      pendingDeleteUserId = userId;
+      document.getElementById('delete-modal-user-name').textContent = u.name;
+      document.getElementById('delete-modal-username').textContent = `@${u.username}`;
+      document.getElementById('delete-user-modal').classList.remove('hidden');
+    }
+
+    function closeDeleteModal() {
+      document.getElementById('delete-user-modal').classList.add('hidden');
+      pendingDeleteUserId = null;
+    }
+
+    async function executeDeleteUser() {
+      if (!pendingDeleteUserId) return;
+      const targetId = pendingDeleteUserId;
+      const targetUser = staffUsers.find(x => x.id === targetId);
+      const btn = document.getElementById('confirm-delete-btn');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(`/api/v1/auth/admin/users/${targetId}`, { method: 'DELETE' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || 'Could not delete user.');
+          btn.disabled = false;
+          closeDeleteModal();
+          return;
+        }
+
+        staffUsers = staffUsers.filter(x => x.id !== targetId);
+        renderUsersTable();
+        updateMetricCards();
+        closeDeleteModal();
+        showToast(`User ${targetUser ? targetUser.name : ''} deleted permanently.`, 'success');
+      } catch (e) {
+        showToast('Network error deleting user.');
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function getAccessScopeForRole(role) {

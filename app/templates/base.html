@@ -56,16 +56,16 @@
   <aside class="w-64 bg-[#13382c] text-slate-200 flex flex-col justify-between py-5 px-3 select-none shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
     <div>
       <!-- Brand Logo & Header -->
-      <a href="/" class="block px-3 mb-6 group">
-        <div class="bg-white rounded-2xl p-2.5 shadow-xs border border-emerald-400/20 flex items-center justify-center group-hover:shadow-md transition">
-          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-full h-12 object-contain">
+      <a href="/" class="block px-3 mb-5 group">
+        <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
         </div>
 
         <!-- Role Badge & Dashboard Return Link -->
         <div class="mt-4 space-y-2">
           <div class="px-3 py-1.5 rounded-md bg-[#0d271f] border border-emerald-900/50 flex items-center justify-between">
-            <span class="text-[11px] font-semibold text-emerald-400">Management</span>
-            <span class="text-[10px] text-slate-400">Manager · Inventory</span>
+            <span class="text-[11px] font-semibold text-emerald-400">{{ user_role_label | default('Management') }}</span>
+            <span class="text-[10px] text-slate-400">{{ current_user.full_name if current_user is defined and current_user else 'Manager · Inventory' }}</span>
           </div>
           <a href="/dashboard" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-emerald-300 hover:text-white hover:bg-[#1a4939] text-xs font-semibold transition border border-emerald-800/40 bg-[#0d271f]/60 group">
             <i class="fa-solid fa-arrow-left text-[10px] group-hover:-translate-x-0.5 transition-transform"></i>
@@ -76,79 +76,109 @@
 
       <!-- Navigation Links -->
       <nav class="space-y-1 text-sm font-medium">
+        {% if can_access is not defined or can_access('/overview') %}
         <a href="/overview" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'overview' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-table-cells-large w-4 text-center {{ 'text-emerald-400' if active_tab == 'overview' else 'text-slate-400' }}"></i>
           <span>Overview</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/products') %}
         <a href="/products" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'products' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-boxes-stacked w-4 text-center {{ 'text-emerald-400' if active_tab == 'products' else 'text-slate-400' }}"></i>
           <span>Products</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/suppliers') %}
         <a href="/suppliers" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'suppliers' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-truck-field w-4 text-center {{ 'text-emerald-400' if active_tab == 'suppliers' else 'text-slate-400' }}"></i>
           <span>Suppliers</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/purchase-orders') %}
         <a href="/purchase-orders" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'purchase-orders' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-file-invoice w-4 text-center {{ 'text-emerald-400' if active_tab == 'purchase-orders' else 'text-slate-400' }}"></i>
           <span>Purchase orders</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/stock-in') %}
         <a href="/stock-in" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-in' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-arrow-down w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-in' else 'text-slate-400' }}"></i>
           <span>Stock in</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/stock-out') or can_access('/returns-damage') or can_access('/stock-audit') %}
         <div class="pt-2 pb-1 px-3">
           <div class="h-px bg-emerald-950/80"></div>
         </div>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/stock-out') %}
         <a href="/stock-out" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-out' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-arrow-up-from-bracket w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-out' else 'text-slate-400' }}"></i>
           <span>Stock out</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/barcode-labels') %}
         <a href="/barcode-labels" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'barcode-labels' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-barcode w-4 text-center {{ 'text-emerald-400' if active_tab == 'barcode-labels' else 'text-slate-400' }}"></i>
           <span>Barcode labels</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/batches-expiry') %}
         <a href="/batches-expiry" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'batches-expiry' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-regular fa-calendar-xmark w-4 text-center {{ 'text-emerald-400' if active_tab == 'batches-expiry' else 'text-slate-400' }}"></i>
           <span>Batches & expiry</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/returns-damage') %}
         <a href="/returns-damage" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'returns-damage' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-triangle-exclamation w-4 text-center {{ 'text-emerald-400' if active_tab == 'returns-damage' else 'text-slate-400' }}"></i>
           <span>Returns & damage</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/stock-audit') %}
         <a href="/stock-audit" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-audit' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-clipboard-check w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-audit' else 'text-slate-400' }}"></i>
           <span>Stock audit</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/stock-ledger') %}
         <a href="/stock-ledger" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'stock-ledger' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-book w-4 text-center {{ 'text-emerald-400' if active_tab == 'stock-ledger' else 'text-slate-400' }}"></i>
           <span>Stock ledger</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/reports') %}
         <a href="/reports" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'reports' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-regular fa-file-lines w-4 text-center {{ 'text-emerald-400' if active_tab == 'reports' else 'text-slate-400' }}"></i>
           <span>Reports</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/data-cleanup') %}
         <a href="/data-cleanup" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'data-cleanup' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-broom w-4 text-center {{ 'text-emerald-400' if active_tab == 'data-cleanup' else 'text-slate-400' }}"></i>
           <span>Data cleanup</span>
         </a>
+        {% endif %}
 
+        {% if can_access is not defined or can_access('/settings') %}
         <a href="/settings" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'settings' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
           <i class="fa-solid fa-gear w-4 text-center {{ 'text-emerald-400' if active_tab == 'settings' else 'text-slate-400' }}"></i>
           <span>Settings</span>
         </a>
+        {% endif %}
       </nav>
     </div>
 
@@ -183,8 +213,18 @@
           <i class="fa-solid fa-book-bookmark text-xs"></i>
           <span class="text-xs font-medium">API Docs</span>
         </a>
-        <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300 shadow-xs">
-          M
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300 shadow-xs">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'M' }}
+          </div>
+          <a
+            href="/logout"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out of Manager Dashboard"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
         </div>
       </div>
     </header>

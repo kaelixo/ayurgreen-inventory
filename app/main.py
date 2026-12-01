@@ -1,19 +1,35 @@
 import os
+from urllib.parse import quote
 from contextlib import asynccontextmanager
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, RedirectResponse
 from fastapi.templating import Jinja2Templates
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.database import engine, AsyncSessionLocal
+from app.core.database import engine, AsyncSessionLocal, get_db
+from app.core.rbac import (
+    EXTRA_SESSION_MODULES,
+    get_primary_role_code,
+    get_role_display_name,
+    get_access_scope_label,
+    can_access_path,
+    get_permitted_sessions,
+)
 from app.models.base import Base
-from app.models.auth import User, Role
+from app.models.auth import User, Role, UserProfile
 from app.models.unit import UnitMaster
+from app.api.dependencies import (
+    SUPER_ADMIN_COOKIE_NAME,
+    MANAGER_COOKIE_NAME,
+    get_super_admin_from_cookie,
+    get_manager_from_cookie,
+)
 from app.api.v1.router import api_router
-from app.services.auth_service import seed_roles_and_permissions, create_user
+from app.services.auth_service import seed_roles_and_permissions, create_user, get_role_matrix, get_user_extra_modules
 from app.schemas.auth import UserCreate
 
 @asynccontextmanager
@@ -55,6 +71,49 @@ async def lifespan(app: FastAPI):
                 )
             )
 
+        # Seed default super admin user if not exists
+        super_admin_user = (await session.execute(select(User).where(User.username == "superadmin"))).scalar_one_or_none()
+        if not super_admin_user:
+            await create_user(
+                session,
+                UserCreate(
+                    username="superadmin",
+                    password="SuperAdmin@Ayurgreen2026",
+                    full_name="Super Admin",
+                    email="superadmin@ayurgreen.com",
+                    role_names=["SUPER_ADMIN"],
+                    branch="MAIN_BRANCH"
+                )
+            )
+
+        # Seed standard staff accounts idempotently if not present
+        staff_seeds = [
+            ("neha", "Neha@Ayurgreen2026", "Neha Thomas", "neha.thomas@ayurgreen.com", "BILLING_STAFF", True, "+91 98765 43210", "EMP-0101"),
+            ("arun", "Arun@Ayurgreen2026", "Arun Kumar", "arun.kumar@ayurgreen.com", "CASHIER", True, "+91 98765 43211", "EMP-0102"),
+            ("anjali", "Anjali@Ayurgreen2026", "Anjali Nair", "anjali.nair@ayurgreen.com", "GUIDE", True, "+91 98765 43212", "EMP-0103"),
+            ("latha", "Latha@Ayurgreen2026", "Latha Jose", "latha.jose@ayurgreen.com", "INVENTORY_MANAGER", True, "+91 98765 43213", "EMP-0104"),
+            ("ahana", "Ahana@Ayurgreen2026", "Dr Ahana Salim", "ahana.salim@ayurgreen.com", "DOCTOR", True, "+91 98765 43214", "EMP-0105"),
+            ("riya", "Riya@Ayurgreen2026", "Riya Joseph", "riya.jose@ayurgreen.com", "ENTRY_STAFF", False, "+91 98765 43215", "EMP-0106"),
+        ]
+        for uname, pwd, fname, email, rcode, active, phone, sref in staff_seeds:
+            existing_staff = (await session.execute(select(User).where(User.username == uname))).scalar_one_or_none()
+            if not existing_staff:
+                created = await create_user(
+                    session,
+                    UserCreate(
+                        username=uname,
+                        password=pwd,
+                        full_name=fname,
+                        email=email,
+                        role_names=[rcode],
+                        branch="MAIN_BRANCH",
+                    )
+                )
+                if not active:
+                    created.is_active = False
+                session.add(UserProfile(user_id=created.id, phone=phone, staff_ref=sref))
+                await session.commit()
+
     yield
     # Cleanup
     await engine.dispose()
@@ -85,206 +144,348 @@ if os.path.exists(static_dir):
 
 templates = Jinja2Templates(directory=templates_dir)
 
-@app.get("/", include_in_schema=False)
-@app.get("/dashboard", include_in_schema=False)
-async def serve_main_dashboard(request: Request):
+def _sanitize_next_url(next_url: str | None, fallback: str = "/super-admin") -> str:
+    """Allow only safe relative redirect paths inside the application."""
+    if not next_url or not next_url.startswith("/") or next_url.startswith("//"):
+        return fallback
+    return next_url
+
+async def _render_protected_page(
+    request: Request,
+    db: AsyncSession,
+    cookie_checker,
+    login_path: str,
+    template_name: str,
+    active_tab: str,
+    title: str
+):
+    """Redirect unauthenticated visitors to login_path or render the requested page."""
+    current_user = await cookie_checker(request, db)
+    if not current_user:
+        next_param = quote(request.url.path, safe="/")
+        return RedirectResponse(url=f"{login_path}?next={next_param}", status_code=302)
     return templates.TemplateResponse(
         request=request,
-        name="main_dashboard.html",
-        context={"active_tab": "dashboard", "title": "Dashboard - Ayurgreen One Core"}
+        name=template_name,
+        context={
+            "active_tab": active_tab,
+            "title": title,
+            "current_user": current_user,
+            "extra_session_options": EXTRA_SESSION_MODULES,
+        }
     )
+
+async def _render_manager_page(
+    request: Request,
+    db: AsyncSession,
+    template_name: str,
+    active_tab: str,
+    title: str,
+    extra_context: dict | None = None,
+):
+    """Ensure signed-in workspace session and enforce role-based access + per-user overrides."""
+    current_user = await get_manager_from_cookie(request, db)
+    if not current_user:
+        next_param = quote(request.url.path, safe="/")
+        return RedirectResponse(url=f"/login?next={next_param}", status_code=302)
+
+    role_code = get_primary_role_code(current_user)
+    role_label = get_role_display_name(role_code)
+    matrix_rows = await get_role_matrix(db, role_code)
+    extra_modules = await get_user_extra_modules(db, current_user.id)
+    permitted_sessions = get_permitted_sessions(role_code, matrix_rows, extra_modules)
+    access_scope = get_access_scope_label(role_code, extra_modules)
+
+    if not can_access_path(role_code, matrix_rows, request.url.path, extra_modules):
+        return templates.TemplateResponse(
+            request=request,
+            name="access_denied.html",
+            status_code=403,
+            context={
+                "title": "Access Restricted - Ayurgreen One Core",
+                "current_user": current_user,
+                "user_role_code": role_code,
+                "user_role_label": role_label,
+                "user_access_scope": access_scope,
+                "requested_path": request.url.path,
+                "permitted_sessions": permitted_sessions,
+                "role_matrix": matrix_rows,
+            }
+        )
+
+    context = {
+        "active_tab": active_tab,
+        "title": title,
+        "current_user": current_user,
+        "user_role_code": role_code,
+        "user_role_label": role_label,
+        "user_access_scope": access_scope,
+        "role_matrix": matrix_rows,
+        "permitted_sessions": permitted_sessions,
+        "can_access": lambda path: can_access_path(role_code, matrix_rows, path, extra_modules),
+        "is_manager_or_admin": role_code in ("MANAGER", "SUPER_ADMIN"),
+        "user_home_url": "/dashboard",
+        "logout_url": "/logout",
+    }
+    if extra_context:
+        context.update(extra_context)
+
+    return templates.TemplateResponse(
+        request=request,
+        name=template_name,
+        context=context,
+    )
+
+async def _render_super_admin_page(
+    request: Request,
+    db: AsyncSession,
+    template_name: str,
+    active_tab: str,
+    title: str
+):
+    return await _render_protected_page(
+        request, db, get_super_admin_from_cookie, "/super-admin/login", template_name, active_tab, title
+    )
+
+PORTAL_CONFIGS = {
+    "manager": {
+        "title": "Workspace Login - Ayurgreen One Core",
+        "eyebrow": "Ayurgreen One Core · User Sign In",
+        "badge_label": "Store & Staff Workspace",
+        "badge_icon": "fa-store",
+        "panel_title": "Role-Based Store Operations",
+        "panel_subtitle": "Sign in with your staff or manager credentials. Your workspace and permissions adjust automatically to your assigned role.",
+        "feature_1_icon": "fa-user-check",
+        "feature_1_title": "Personalized Session Access",
+        "feature_1_desc": "See only the counters, modules, and reports assigned to your role",
+        "feature_2_icon": "fa-shield-halved",
+        "feature_2_title": "Live Permission Visibility",
+        "feature_2_desc": "Inspect your exact view, create, approve, and export permissions",
+        "form_heading": "Sign in to Ayurgreen One Core",
+        "form_subheading": "Enter your username or email and password to open your permitted workspace.",
+        "username_placeholder": "username or email (e.g. manager, sahmak)",
+        "submit_label": "Sign in to Workspace",
+        "login_endpoint": "/api/v1/auth/portal/login",
+        "default_next": "/dashboard",
+        "alt_portal_href": "/super-admin/login",
+        "alt_portal_label": "Super Admin Console",
+    },
+    "super_admin": {
+        "title": "Super Admin Login - Ayurgreen Spices & Herbals",
+        "eyebrow": "Management / Authentication",
+        "badge_label": "Super Admin Console",
+        "badge_icon": "fa-shield-halved",
+        "panel_title": "Access Control & Operations Governance",
+        "panel_subtitle": "Restricted console for provisioning staff accounts, assigning role scopes, and managing store-wide permissions.",
+        "feature_1_icon": "fa-users-gear",
+        "feature_1_title": "Staff User Management",
+        "feature_1_desc": "Create, activate, or suspend accounts",
+        "feature_2_icon": "fa-key",
+        "feature_2_title": "Roles & Permissions Matrix",
+        "feature_2_desc": "Granular view, approve, and post controls",
+        "form_heading": "Sign in as Super Admin",
+        "form_subheading": "Enter your Super Admin username or email and password to continue.",
+        "username_placeholder": "superadmin",
+        "submit_label": "Sign in to Super Admin",
+        "login_endpoint": "/api/v1/auth/super-admin/login",
+        "default_next": "/super-admin",
+        "alt_portal_href": "/login",
+        "alt_portal_label": "User & Manager Login",
+    },
+}
+
+@app.get("/login", include_in_schema=False)
+@app.get("/user/login", include_in_schema=False)
+@app.get("/staff/login", include_in_schema=False)
+@app.get("/manager/login", include_in_schema=False)
+async def serve_manager_login(
+    request: Request,
+    next: str | None = None,
+    db: AsyncSession = Depends(get_db)
+):
+    safe_next = _sanitize_next_url(next, "/dashboard")
+    if await get_manager_from_cookie(request, db):
+        return RedirectResponse(url=safe_next, status_code=302)
+    portal = PORTAL_CONFIGS["manager"]
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_login.html",
+        context={"title": portal["title"], "portal": portal, "next_url": safe_next}
+    )
+
+@app.get("/logout", include_in_schema=False)
+@app.get("/manager/logout", include_in_schema=False)
+@app.get("/billing/logout", include_in_schema=False)
+@app.get("/cash/logout", include_in_schema=False)
+async def serve_manager_logout():
+    response = RedirectResponse(url="/login", status_code=302)
+    response.delete_cookie(key=MANAGER_COOKIE_NAME, path="/")
+    return response
+
+@app.get("/", include_in_schema=False)
+@app.get("/dashboard", include_in_schema=False)
+async def serve_main_dashboard(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "main_dashboard.html", "dashboard", "Dashboard - Ayurgreen One Core")
 
 @app.get("/overview", include_in_schema=False)
 @app.get("/inventory", include_in_schema=False)
-async def serve_overview(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="overview.html",
-        context={"active_tab": "overview", "title": "Inventory Control Centre - Ayurgreen Spices & Herbals"}
+async def serve_overview(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "overview.html", "overview", "Inventory Control Centre - Ayurgreen Spices & Herbals")
+
+@app.get("/billing/dashboard", include_in_schema=False)
+async def serve_billing_dashboard(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_counter.html",
+        "billing-dashboard",
+        "Billing Dashboard - Ayurgreen Spices & Herbals",
+        extra_context={"initial_billing_tab": "dashboard"},
     )
 
 @app.get("/billing", include_in_schema=False)
 @app.get("/billing-counter", include_in_schema=False)
-async def serve_billing_counter(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="billing_counter.html",
-        context={"active_tab": "billing", "title": "Billing Counter - Ayurgreen Spices & Herbals"}
+async def serve_billing_counter(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_counter.html",
+        "billing",
+        "Billing Counter - Ayurgreen Spices & Herbals",
+        extra_context={"initial_billing_tab": "billing"},
     )
 
 @app.get("/cash", include_in_schema=False)
 @app.get("/cash-counter", include_in_schema=False)
-async def serve_cash_counter(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="cash_counter.html",
-        context={"active_tab": "cash-desk", "title": "Cash Counter - Ayurgreen Spices & Herbals"}
-    )
+async def serve_cash_counter(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "cash_counter.html", "cash-desk", "Cash Counter - Ayurgreen Spices & Herbals")
 
 @app.get("/pending-payments", include_in_schema=False)
-async def serve_pending_payments(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="pending_payments.html",
-        context={"active_tab": "pending-payments", "title": "Pending Payments - Ayurgreen Spices & Herbals"}
-    )
+async def serve_pending_payments(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "pending_payments.html", "pending-payments", "Pending Payments - Ayurgreen Spices & Herbals")
 
 @app.get("/paid-bills", include_in_schema=False)
-async def serve_paid_bills(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="paid_bills.html",
-        context={"active_tab": "paid-bills", "title": "Paid Bills - Ayurgreen Spices & Herbals"}
-    )
+async def serve_paid_bills(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "paid_bills.html", "paid-bills", "Paid Bills - Ayurgreen Spices & Herbals")
 
 @app.get("/receipts", include_in_schema=False)
-async def serve_receipts(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="receipts.html",
-        context={"active_tab": "receipts", "title": "Receipts - Ayurgreen Spices & Herbals"}
-    )
+async def serve_receipts(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "receipts.html", "receipts", "Receipts - Ayurgreen Spices & Herbals")
 
 @app.get("/refund-requests", include_in_schema=False)
-async def serve_refund_requests(request: Request):
+async def serve_refund_requests(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "refund_requests.html", "refund-requests", "Refund Requests - Ayurgreen Spices & Herbals")
+
+@app.get("/super-admin/login", include_in_schema=False)
+@app.get("/admin/login", include_in_schema=False)
+async def serve_super_admin_login(
+    request: Request,
+    next: str | None = None,
+    db: AsyncSession = Depends(get_db)
+):
+    safe_next = _sanitize_next_url(next, "/super-admin")
+    if await get_super_admin_from_cookie(request, db):
+        return RedirectResponse(url=safe_next, status_code=302)
+    portal = PORTAL_CONFIGS["super_admin"]
     return templates.TemplateResponse(
         request=request,
-        name="refund_requests.html",
-        context={"active_tab": "refund-requests", "title": "Refund Requests - Ayurgreen Spices & Herbals"}
+        name="portal_login.html",
+        context={"title": portal["title"], "portal": portal, "next_url": safe_next}
     )
+
+@app.get("/super-admin/logout", include_in_schema=False)
+@app.get("/admin/logout", include_in_schema=False)
+async def serve_super_admin_logout():
+    response = RedirectResponse(url="/super-admin/login", status_code=302)
+    response.delete_cookie(key=SUPER_ADMIN_COOKIE_NAME, path="/")
+    return response
 
 @app.get("/super-admin", include_in_schema=False)
 @app.get("/admin/users", include_in_schema=False)
 @app.get("/super-admin/users", include_in_schema=False)
-async def serve_super_admin_users(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="super_admin_users.html",
-        context={"active_tab": "super-admin-users", "title": "User Management - Super Admin - Ayurgreen Spices & Herbals"}
+async def serve_super_admin_users(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "super_admin_users.html",
+        "super-admin-users",
+        "User Management - Super Admin - Ayurgreen Spices & Herbals"
     )
 
 @app.get("/admin/users/create", include_in_schema=False)
 @app.get("/super-admin/create-user", include_in_schema=False)
-async def serve_super_admin_create_user(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="super_admin_create_user.html",
-        context={"active_tab": "super-admin-create-user", "title": "Create User - Super Admin - Ayurgreen Spices & Herbals"}
+async def serve_super_admin_create_user(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "super_admin_create_user.html",
+        "super-admin-create-user",
+        "Create User - Super Admin - Ayurgreen Spices & Herbals"
     )
 
 @app.get("/admin/roles", include_in_schema=False)
 @app.get("/super-admin/roles", include_in_schema=False)
 @app.get("/super-admin/permissions", include_in_schema=False)
-async def serve_super_admin_roles(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="super_admin_permissions.html",
-        context={"active_tab": "super-admin-roles", "title": "Roles & Permissions - Super Admin - Ayurgreen Spices & Herbals"}
+async def serve_super_admin_roles(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "super_admin_permissions.html",
+        "super-admin-roles",
+        "Roles & Permissions - Super Admin - Ayurgreen Spices & Herbals"
     )
 
 @app.get("/products", include_in_schema=False)
-async def serve_products(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="products.html",
-        context={"active_tab": "products", "title": "Products - Ayurgreen Spices & Herbals"}
-    )
+async def serve_products(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "products.html", "products", "Products - Ayurgreen Spices & Herbals")
 
 @app.get("/suppliers", include_in_schema=False)
-async def serve_suppliers(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="suppliers.html",
-        context={"active_tab": "suppliers", "title": "Suppliers - Ayurgreen Spices & Herbals"}
-    )
+async def serve_suppliers(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "suppliers.html", "suppliers", "Suppliers - Ayurgreen Spices & Herbals")
 
 @app.get("/purchase-orders", include_in_schema=False)
-async def serve_purchase_orders(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="purchase_orders.html",
-        context={"active_tab": "purchase-orders", "title": "Purchase Orders - Ayurgreen Spices & Herbals"}
-    )
+async def serve_purchase_orders(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "purchase_orders.html", "purchase-orders", "Purchase Orders - Ayurgreen Spices & Herbals")
 
 @app.get("/stock-in", include_in_schema=False)
-async def serve_stock_in(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="stock_in.html",
-        context={"active_tab": "stock-in", "title": "Stock In - Ayurgreen Spices & Herbals"}
-    )
+async def serve_stock_in(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "stock_in.html", "stock-in", "Stock In - Ayurgreen Spices & Herbals")
 
 @app.get("/stock-out", include_in_schema=False)
-async def serve_stock_out(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="stock_out.html",
-        context={"active_tab": "stock-out", "title": "Stock Out & Sales Connection - Ayurgreen Spices & Herbals"}
-    )
+async def serve_stock_out(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "stock_out.html", "stock-out", "Stock Out & Sales Connection - Ayurgreen Spices & Herbals")
 
 @app.get("/stock-ledger", include_in_schema=False)
-async def serve_stock_ledger(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="stock_ledger.html",
-        context={"active_tab": "stock-ledger", "title": "Stock Movement Ledger - Ayurgreen Spices & Herbals"}
-    )
+async def serve_stock_ledger(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "stock_ledger.html", "stock-ledger", "Stock Movement Ledger - Ayurgreen Spices & Herbals")
 
 @app.get("/barcode-labels", include_in_schema=False)
-async def serve_barcode_labels(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="barcode_labels.html",
-        context={"active_tab": "barcode-labels", "title": "Barcode Labels & Printing - Ayurgreen Spices & Herbals"}
-    )
+async def serve_barcode_labels(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "barcode_labels.html", "barcode-labels", "Barcode Labels & Printing - Ayurgreen Spices & Herbals")
 
 @app.get("/batches-expiry", include_in_schema=False)
-async def serve_batches_expiry(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="batches_expiry.html",
-        context={"active_tab": "batches-expiry", "title": "Batches & Expiry - Ayurgreen Spices & Herbals"}
-    )
+async def serve_batches_expiry(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "batches_expiry.html", "batches-expiry", "Batches & Expiry - Ayurgreen Spices & Herbals")
 
 @app.get("/returns-damage", include_in_schema=False)
-async def serve_returns_damage(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="returns_damage.html",
-        context={"active_tab": "returns-damage", "title": "Returns, Damage & Write-offs - Ayurgreen Spices & Herbals"}
-    )
+async def serve_returns_damage(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "returns_damage.html", "returns-damage", "Returns, Damage & Write-offs - Ayurgreen Spices & Herbals")
 
 @app.get("/stock-audit", include_in_schema=False)
-async def serve_stock_audit(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="stock_audit.html",
-        context={"active_tab": "stock-audit", "title": "Physical Stock Audit - Ayurgreen Spices & Herbals"}
-    )
+async def serve_stock_audit(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "stock_audit.html", "stock-audit", "Physical Stock Audit - Ayurgreen Spices & Herbals")
 
 @app.get("/data-cleanup", include_in_schema=False)
-async def serve_data_cleanup(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="data_cleanup.html",
-        context={"active_tab": "data-cleanup", "title": "Data Cleanup & Opening Migration - Ayurgreen Spices & Herbals"}
-    )
+async def serve_data_cleanup(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "data_cleanup.html", "data-cleanup", "Data Cleanup & Opening Migration - Ayurgreen Spices & Herbals")
 
 @app.get("/reports", include_in_schema=False)
-async def serve_reports(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="reports.html",
-        context={"active_tab": "reports", "title": "Inventory & Purchase Reports - Ayurgreen Spices & Herbals"}
-    )
+async def serve_reports(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "reports.html", "reports", "Inventory & Purchase Reports - Ayurgreen Spices & Herbals")
 
 @app.get("/settings", include_in_schema=False)
-async def serve_settings(request: Request):
-    return templates.TemplateResponse(
-        request=request,
-        name="settings.html",
-        context={"active_tab": "settings", "title": "Inventory Settings - Ayurgreen Spices & Herbals"}
-    )
+async def serve_settings(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "settings.html", "settings", "Inventory Settings - Ayurgreen Spices & Herbals")
 
 @app.get("/health", tags=["Health"])
 async def health_check():
