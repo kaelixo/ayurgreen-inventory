@@ -1,0 +1,461 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Sent to Cash</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Track handoff, bill revisions and payment status at the separate cash desk.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Awaiting payment</p>
+        <p id="sc-kpi-awaiting-count" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">3 bills</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Current payable revisions</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Awaiting value</p>
+        <p id="sc-kpi-awaiting-value" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹3,150</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Not yet collected</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Paid today</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">8 bills</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Confirmed at Cash</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Paid bill value</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹10,000</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Before refunds</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Search Sent Bills, Payment Status, Cash Counter & Bill History -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+    <div class="md:col-span-5">
+      <label for="sc-search-input" class="block text-xs font-bold text-slate-700 mb-1.5">Search sent bills</label>
+      <input
+        id="sc-search-input"
+        type="text"
+        oninput="renderSentCashRecords()"
+        placeholder="Bill, customer or visit"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+      >
+    </div>
+    <div class="md:col-span-3">
+      <label for="sc-status-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Payment status</label>
+      <select
+        id="sc-status-filter"
+        onchange="renderSentCashRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="Awaiting payment" selected>Awaiting payment</option>
+        <option value="Paid">Paid &amp; Cleared</option>
+        <option value="ALL">All statuses</option>
+      </select>
+    </div>
+    <div class="md:col-span-2">
+      <label for="sc-counter-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Cash counter</label>
+      <select
+        id="sc-counter-filter"
+        onchange="renderSentCashRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="ALL" selected>All cash counters</option>
+        <option value="C01">Counter C01</option>
+      </select>
+    </div>
+    <div class="md:col-span-2 flex justify-end">
+      <button
+        type="button"
+        onclick="showAllBillHistory()"
+        class="w-full px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition shadow-2xs cursor-pointer"
+      >
+        Bill history
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Records Table -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Records</h3>
+
+      <div class="grid grid-cols-[1.25fr_1.35fr_0.9fr_0.95fr_1.35fr] px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div>Bill / customer</div>
+        <div>Visit / driver</div>
+        <div>Sent at</div>
+        <div class="text-right pr-2">Amount</div>
+        <div class="text-right">Cash status</div>
+      </div>
+
+      <div id="sc-records-list" class="space-y-3"></div>
+
+      <p class="text-[11px] text-slate-400 pt-1">Showing selected records · use filters to find a bill</p>
+    </div>
+
+    <!-- Right 4 Cols: Selected Bill Detail Card -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 id="sc-detail-title" class="text-sm font-bold text-slate-900 font-mono">BILL-008126 · V2</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Customer</span>
+          <span id="sc-detail-customer" class="font-bold text-slate-900">Asha Menon</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Driver</span>
+          <span id="sc-detail-driver" class="font-bold text-slate-900">Rajan George · B30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Latest total</span>
+          <span id="sc-detail-total" class="font-bold text-slate-900 font-mono">₹1,250</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Cash status</span>
+          <span id="sc-detail-status" class="font-bold text-slate-900">Awaiting payment</span>
+        </div>
+      </div>
+
+      <div id="sc-revision-notice" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p id="sc-revision-notice-title" class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Latest revision only</span>
+        </p>
+        <p id="sc-revision-notice-body" class="text-[11px] text-amber-800/90 leading-relaxed">
+          Version 1 is superseded. Cash must load version 2 before receiving payment.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          onclick="openSelectedBillDetailsModal()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          View bill details
+        </button>
+        <button
+          type="button"
+          onclick="reprintSelectedUnpaidBill()"
+          class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+        >
+          Reprint unpaid bill
+        </button>
+        <button
+          type="button"
+          onclick="requestSelectedBillChanges()"
+          class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+        >
+          Request item changes
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Bill Details Inspection Modal -->
+<div id="sc-bill-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h4 id="sc-modal-heading" class="text-sm font-black text-slate-900 font-mono">BILL-008126 · Version 2</h4>
+        <p id="sc-modal-sub" class="text-[11px] text-slate-500 mt-0.5">Asha Menon · Rajan George · B30</p>
+      </div>
+      <button type="button" onclick="closeBillDetailsModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4">
+      <div class="border border-slate-100 rounded-xl divide-y divide-slate-100" id="sc-modal-items"></div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-sm">
+        <span class="font-semibold text-slate-500">Payable Total</span>
+        <span id="sc-modal-total" class="font-black font-mono text-slate-900">₹1,250</span>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeBillDetailsModal()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+        Close
+      </button>
+      <button type="button" onclick="requestSelectedBillChanges()" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl text-xs font-bold cursor-pointer">
+        Amend in Billing
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const sentCashBills = [
+    {
+      billNo: 'BILL-008126',
+      version: 2,
+      customer: 'Asha Menon',
+      visitDriver: 'B30 · Rajan George',
+      driverSide: 'Rajan George · B30',
+      guide: 'Latha Jose',
+      sentAt: '15:12',
+      staff: 'Neha · B01',
+      amount: 1250,
+      status: 'Awaiting payment',
+      actionLabel: 'View latest revision',
+      counter: 'C01',
+      noticeTitle: 'Latest revision only',
+      noticeBody: 'Version 1 is superseded. Cash must load version 2 before receiving payment.',
+      items: [
+        { name: 'Cardamom (80g)', qty: 1, total: 500 },
+        { name: 'Black Pepper (100g)', qty: 1, total: 300 },
+        { name: 'Green Tea 100g', qty: 1, total: 250 },
+        { name: 'Turmeric Powder (100g)', qty: 1, total: 200 }
+      ]
+    },
+    {
+      billNo: 'BILL-008130',
+      version: 1,
+      customer: 'Customer 01',
+      visitDriver: 'S08 · Arun Kumar',
+      driverSide: 'Arun Kumar · S08',
+      guide: 'Meera Thomas',
+      sentAt: '15:18',
+      staff: 'Neha · B01',
+      amount: 1050,
+      status: 'Awaiting payment',
+      actionLabel: 'View current bill',
+      counter: 'C01',
+      noticeTitle: 'Active payable bill',
+      noticeBody: 'Cash Counter C01 has version 1 ready for payment collection.',
+      items: [
+        { name: 'Neelabringathi 100ml', qty: 2, total: 600 },
+        { name: 'Turmeric Powder (100g)', qty: 1, total: 200 },
+        { name: 'Green Tea 100g', qty: 1, total: 250 }
+      ]
+    },
+    {
+      billNo: 'BILL-008131',
+      version: 1,
+      customer: 'Customer 06',
+      visitDriver: 'B27 · Rajesh Kumar',
+      driverSide: 'Rajesh Kumar · B27',
+      guide: 'Anjali Nair',
+      sentAt: '15:22',
+      staff: 'Neha · B01',
+      amount: 850,
+      status: 'Awaiting payment',
+      actionLabel: 'View current bill',
+      counter: 'C01',
+      noticeTitle: 'Active payable bill',
+      noticeBody: 'Cash Counter C01 has version 1 ready for payment collection.',
+      items: [
+        { name: 'Cardamom (80g)', qty: 1, total: 500 },
+        { name: 'Ashwagandha 100g', qty: 1, total: 350 }
+      ]
+    },
+    {
+      billNo: 'BILL-008123',
+      version: 1,
+      customer: 'Deepa Nair',
+      visitDriver: 'S08 · Arun Kumar',
+      driverSide: 'Arun Kumar · S08',
+      guide: 'Meera Thomas',
+      sentAt: '14:40',
+      staff: 'Neha · B01',
+      amount: 1800,
+      status: 'Paid',
+      actionLabel: 'Receipt printed · UPI',
+      counter: 'C01',
+      noticeTitle: 'Payment confirmed',
+      noticeBody: 'Paid at Cash Counter C01 via UPI. Receipt dispatched.',
+      items: [
+        { name: 'Cardamom (80g)', qty: 2, total: 1000 },
+        { name: 'Black Pepper (100g)', qty: 2, total: 600 },
+        { name: 'Turmeric Powder (100g)', qty: 1, total: 200 }
+      ]
+    }
+  ];
+
+  let selectedSentBillNo = 'BILL-008126';
+
+  function renderSentCashRecords() {
+    const query = (document.getElementById('sc-search-input')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('sc-status-filter')?.value || 'Awaiting payment';
+    const counterFilter = document.getElementById('sc-counter-filter')?.value || 'ALL';
+
+    const awaitingOnly = sentCashBills.filter(b => b.status === 'Awaiting payment');
+    const awaitingSum = awaitingOnly.reduce((sum, b) => sum + b.amount, 0);
+    document.getElementById('sc-kpi-awaiting-count').textContent = `${awaitingOnly.length} ${awaitingOnly.length === 1 ? 'bill' : 'bills'}`;
+    document.getElementById('sc-kpi-awaiting-value').textContent = `₹${awaitingSum.toLocaleString('en-IN')}`;
+
+    const filtered = sentCashBills.filter(b => {
+      const matchesStatus = statusFilter === 'ALL' || b.status === statusFilter;
+      const matchesCounter = counterFilter === 'ALL' || b.counter === counterFilter;
+      const matchesQuery = !query || [b.billNo, b.customer, b.visitDriver, b.guide]
+        .some(v => v.toLowerCase().includes(query));
+      return matchesStatus && matchesCounter && matchesQuery;
+    });
+
+    const container = document.getElementById('sc-records-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No sent bills match your current filters.</div>`;
+      return;
+    }
+
+    if (!filtered.some(b => b.billNo === selectedSentBillNo)) {
+      selectedSentBillNo = filtered[0].billNo;
+    }
+
+    container.innerHTML = filtered.map(b => {
+      const isSelected = b.billNo === selectedSentBillNo;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+      const badgeStyle = b.status === 'Paid'
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+        : 'bg-amber-50 text-amber-800 border-amber-200/80';
+
+      return `
+        <div onclick="selectSentCashBill('${b.billNo}')" class="grid grid-cols-[1.25fr_1.35fr_0.9fr_0.95fr_1.35fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900 font-mono">${b.billNo}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${b.customer}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${b.visitDriver}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${b.guide}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${b.sentAt}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${b.staff}</p>
+          </div>
+          <div class="text-right pr-2">
+            <p class="font-bold text-slate-900 font-mono">₹${b.amount.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Version ${b.version}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border ${badgeStyle} text-[10px] font-bold">${b.status}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${b.actionLabel}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const b = sentCashBills.find(x => x.billNo === selectedSentBillNo) || filtered[0];
+    if (b) {
+      document.getElementById('sc-detail-title').textContent = `${b.billNo} · V${b.version}`;
+      document.getElementById('sc-detail-customer').textContent = b.customer;
+      document.getElementById('sc-detail-driver').textContent = b.driverSide;
+      document.getElementById('sc-detail-total').textContent = `₹${b.amount.toLocaleString('en-IN')}`;
+      document.getElementById('sc-detail-status').textContent = b.status;
+
+      const noticeBox = document.getElementById('sc-revision-notice');
+      const noticeTitle = document.getElementById('sc-revision-notice-title');
+      const noticeBody = document.getElementById('sc-revision-notice-body');
+      noticeTitle.innerHTML = `<i class="fa-solid ${b.status === 'Paid' ? 'fa-circle-check' : 'fa-triangle-exclamation'} text-[11px]"></i><span>${b.noticeTitle}</span>`;
+      noticeBody.textContent = b.noticeBody;
+      if (b.status === 'Paid') {
+        noticeBox.className = 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1';
+        noticeTitle.className = 'text-xs font-bold text-emerald-800 flex items-center gap-1.5';
+        noticeBody.className = 'text-[11px] text-emerald-800/90 leading-relaxed';
+      } else {
+        noticeBox.className = 'p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1';
+        noticeTitle.className = 'text-xs font-bold text-amber-800 flex items-center gap-1.5';
+        noticeBody.className = 'text-[11px] text-amber-800/90 leading-relaxed';
+      }
+    }
+  }
+
+  function selectSentCashBill(billNo) {
+    selectedSentBillNo = billNo;
+    renderSentCashRecords();
+  }
+
+  function showAllBillHistory() {
+    document.getElementById('sc-search-input').value = '';
+    document.getElementById('sc-status-filter').value = 'ALL';
+    document.getElementById('sc-counter-filter').value = 'ALL';
+    renderSentCashRecords();
+    showToast('Showing full sent & paid bill history');
+  }
+
+  function openSelectedBillDetailsModal() {
+    const b = sentCashBills.find(x => x.billNo === selectedSentBillNo) || sentCashBills[0];
+    if (!b) return;
+    document.getElementById('sc-modal-heading').textContent = `${b.billNo} · Version ${b.version}`;
+    document.getElementById('sc-modal-sub').textContent = `${b.customer} · ${b.driverSide}`;
+    document.getElementById('sc-modal-total').textContent = `₹${b.amount.toLocaleString('en-IN')}`;
+    document.getElementById('sc-modal-items').innerHTML = b.items.map(it => `
+      <div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <div>
+          <p class="font-semibold text-slate-900">${it.name}</p>
+          <p class="text-[11px] text-slate-400">Qty ${it.qty}</p>
+        </div>
+        <span class="font-mono font-bold text-slate-900">₹${it.total.toLocaleString('en-IN')}</span>
+      </div>
+    `).join('');
+    document.getElementById('sc-bill-modal').classList.remove('hidden');
+  }
+
+  function closeBillDetailsModal() {
+    document.getElementById('sc-bill-modal').classList.add('hidden');
+  }
+
+  function reprintSelectedUnpaidBill() {
+    const b = sentCashBills.find(x => x.billNo === selectedSentBillNo) || sentCashBills[0];
+    if (!b) return;
+    printUnpaidSlip(b.billNo, `v${b.version}`);
+  }
+
+  function requestSelectedBillChanges() {
+    const b = sentCashBills.find(x => x.billNo === selectedSentBillNo) || sentCashBills[0];
+    if (!b) return;
+    window.location.href = `/billing?amend=${encodeURIComponent(b.billNo)}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('view') === 'history') {
+      document.getElementById('sc-status-filter').value = 'ALL';
+      document.getElementById('sc-counter-filter').value = 'ALL';
+    }
+    renderSentCashRecords();
+  });
+</script>
+{% endblock %}

@@ -234,11 +234,39 @@ def _module_row(matrix_rows: List[Dict[str, str]], module_name: str) -> Dict[str
     return {}
 
 
+BILLING_PATHS = {
+    "/billing",
+    "/billing-counter",
+    "/billing/dashboard",
+    "/billing/active-groups",
+    "/billing/held-bills",
+    "/billing/sent-to-cash",
+    "/billing/returns",
+    "/billing/returns/new",
+    "/billing/returns/submitted",
+    "/billing/daily-summary",
+    "/billing/reports",
+    "/billing/reports/export",
+    "/billing/bill-history",
+    "/billing/bill-details",
+}
+
+DELIVERY_PATHS = {
+    "/delivery",
+    "/delivery/overview",
+    "/delivery/preparation",
+    "/delivery/ready",
+    "/delivery/handover",
+    "/delivery/handover/complete",
+    "/delivery/completed",
+    "/delivery/exceptions",
+}
+
 def _path_extra_module_key(clean_path: str) -> Optional[str]:
     """Map a workspace route path to its per-user extra session module key."""
-    if clean_path in ("/billing", "/billing-counter", "/billing/dashboard"):
+    if clean_path in BILLING_PATHS:
         return "billing"
-    if clean_path in ("/cash", "/cash-counter", "/pending-payments", "/paid-bills", "/receipts", "/refund-requests"):
+    if clean_path in ("/cash", "/cash-counter", "/pending-payments", "/paid-bills", "/receipts", "/refund-requests", "/daily-closing"):
         return "cash"
     if clean_path in ("/overview", "/inventory", "/products", "/batches-expiry", "/stock-ledger", "/barcode-labels"):
         return "inventory"
@@ -246,7 +274,7 @@ def _path_extra_module_key(clean_path: str) -> Optional[str]:
         return "purchases"
     if clean_path in ("/returns-damage", "/stock-audit", "/data-cleanup"):
         return "stock_adjustments"
-    if clean_path == "/stock-out":
+    if clean_path == "/stock-out" or clean_path in DELIVERY_PATHS:
         return "delivery"
     if clean_path == "/reports":
         return "reports"
@@ -290,13 +318,13 @@ def can_access_path(
         return _is_permitted_value(usr.get("view"))
 
     # Billing Counter & Billing Dashboard (Billing staff, Cashier with billing view, Manager, Super Admin)
-    if clean in ("/billing", "/billing-counter", "/billing/dashboard"):
+    if clean in BILLING_PATHS:
         if code == "CASHIER":
             return _is_permitted_value(bil.get("view"))
         return _is_permitted_value(bil.get("view")) and code in ("BILLING_STAFF", "BILLING_READER", "ACCOUNTS")
 
-    # Cash Counter, Pending Payments, Paid Bills, Receipts, Refund Requests
-    if clean in ("/cash", "/cash-counter", "/pending-payments", "/paid-bills", "/receipts", "/refund-requests"):
+    # Cash Counter, Pending Payments, Paid Bills, Receipts, Refund Requests, Daily Closing
+    if clean in ("/cash", "/cash-counter", "/pending-payments", "/paid-bills", "/receipts", "/refund-requests", "/daily-closing"):
         if code in ("BILLING_STAFF", "BILLING_READER", "DELIVERY_STAFF"):
             return _is_permitted_value(bil.get("approve"))
         return _is_permitted_value(bil.get("view"))
@@ -313,7 +341,12 @@ def can_access_path(
     if clean in ("/returns-damage", "/stock-audit", "/data-cleanup"):
         return _is_permitted_value(adj.get("view"))
 
-    # Delivery / Dispatch
+    # Delivery / Dispatch & Delivery Counter D01
+    if clean in DELIVERY_PATHS:
+        if code == "DELIVERY_STAFF":
+            return True
+        return _is_permitted_value(inv.get("createEdit")) and _is_permitted_value(adj.get("view"))
+
     if clean == "/stock-out":
         if code == "DELIVERY_STAFF":
             return True
@@ -328,9 +361,9 @@ def can_access_path(
         return _is_permitted_value(usr.get("view"))
 
     # Virtual dashboard sidebar sections
-    if clean == "/entry-visits":
+    if clean in ("/entry-visits", "/entry-visits/new", "/entry-visits/staff", "/entry-visits/my-visits"):
         return code == "ENTRY_STAFF"
-    if clean == "/assigned-staff":
+    if clean in ("/assigned-staff", "/assigned-staff/garden-tours", "/assigned-staff/purchase-assistance", "/assigned-staff/order-sent", "/assigned-staff/my-orders", "/assigned-staff/notifications"):
         return code == "GUIDE"
     if clean == "/driver-incentives":
         return _is_permitted_value(inc.get("view"))
@@ -346,6 +379,8 @@ def get_permitted_sessions(
     """Return quick-launch cards for the sessions accessible to the current user."""
     sessions: List[Dict[str, str]] = []
     candidates = [
+        ("/entry-visits", "Entry & Visits", "Welcome arriving groups, link drivers & assign staff", "fa-user-plus"),
+        ("/assigned-staff", "Assigned Staff & Guides", "Manage assigned group tours, purchase assistance & orders", "fa-person-chalkboard"),
         ("/billing/dashboard", "Billing Dashboard", "Track counter KPIs, ready orders, held bills & cash queue", "fa-chart-pie"),
         ("/billing", "Billing Counter", "Create bills, scan barcodes & send to cash", "fa-cart-shopping"),
         ("/cash", "Cash Counter", "Settle pending bills, receipts & daily closing", "fa-cash-register"),
@@ -354,6 +389,7 @@ def get_permitted_sessions(
         ("/overview", "Inventory Control Centre", "Browse stock overview & product catalogue", "fa-boxes-stacked"),
         ("/products", "Products & Pricing", "View product master, SKUs and active prices", "fa-tags"),
         ("/purchase-orders", "Purchases & Suppliers", "Manage purchase orders and vendor intake", "fa-file-invoice"),
+        ("/delivery", "Delivery Counter", "Prepare paid orders, verify items & confirm customer handover", "fa-box-open"),
         ("/stock-out", "Delivery & Dispatch", "Hand over and dispatch confirmed orders", "fa-truck-fast"),
         ("/reports", "Role Reports", "View reports scoped to your department", "fa-chart-column"),
         ("/super-admin", "Super Admin Console", "Manage staff accounts and role permissions", "fa-shield-halved"),

@@ -1,0 +1,365 @@
+{% extends "guide_base.html" %}
+
+{% block guide_content %}
+<div class="space-y-5">
+  <!-- Header -->
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Purchase assistance</h2>
+    <p id="gpa-subtitle" class="text-sm font-medium text-slate-500 mt-1">
+      B30 · Rajan George · Garden tour complete · Assigned: {{ current_user.full_name if current_user is defined and current_user else 'Latha Jose' }}
+    </p>
+  </div>
+
+  <!-- 3-Column Responsive Grid (Left 3 / Center 6 / Right 3) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left 3 Cols: Customer Orders -->
+    <div class="lg:col-span-3 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
+        <div>
+          <h3 class="text-sm font-bold text-slate-900">Customer orders</h3>
+          <p id="gpa-left-visit" class="text-[11px] text-slate-400 mt-0.5">B30 · 18 passengers</p>
+        </div>
+
+        <div id="gpa-customer-list" class="space-y-2.5"></div>
+
+        <button
+          type="button"
+          onclick="addCustomerOrder()"
+          class="w-full py-2.5 px-3 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-user-plus text-[11px]"></i>
+          <span>Add customer order</span>
+        </button>
+
+        <p class="text-[11px] text-slate-400 text-center leading-relaxed">
+          Each customer gets a separate order within this visit.
+        </p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-sky-50/75 border border-sky-200/80 space-y-1">
+        <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-sky-700 text-[12px]"></i>
+          <span>Purchase-only visits</span>
+        </p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Skip the garden step and open purchase assistance directly.
+        </p>
+      </div>
+    </div>
+
+    <!-- Center 6 Cols: Active Customer Basket -->
+    <div class="lg:col-span-6 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="gpa-basket-heading" class="text-sm font-bold text-slate-900">Customer 01 · Draft</h3>
+        <span id="gpa-basket-count-pill" class="px-2.5 py-0.5 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-bold">3 items</span>
+      </div>
+
+      <!-- Product Search / Quick Add -->
+      <div class="relative">
+        <i class="fa-solid fa-expand absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+        <input
+          id="gpa-product-search"
+          type="text"
+          oninput="filterCatalogDropdown(this.value)"
+          onfocus="filterCatalogDropdown(this.value)"
+          placeholder="Scan barcode or search by product name"
+          class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+        >
+        <div id="gpa-catalog-dropdown" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-20 max-h-52 overflow-y-auto divide-y divide-slate-100"></div>
+      </div>
+
+      <!-- Basket Items -->
+      <div id="gpa-basket-items" class="divide-y divide-slate-100"></div>
+    </div>
+
+    <!-- Right 3 Cols: Visit Summary, Order Summary & Send Note -->
+    <div class="lg:col-span-3 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-1.5">
+        <div class="flex items-center gap-2">
+          <span id="gpa-side-code" class="text-sm font-black text-slate-900 font-mono">B30</span>
+          <span id="gpa-side-pax" class="px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[10px] font-bold">18 passengers</span>
+        </div>
+        <p id="gpa-side-driver" class="text-xs font-bold text-slate-900">Rajan George · DR-00197</p>
+        <p id="gpa-side-vehicle" class="text-[11px] text-slate-400 font-mono">KL 10 LM 6630 · Mini bus</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Order summary</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Items</span>
+            <span id="gpa-sum-items" class="font-bold text-slate-900">3</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-400">Quantity</span>
+            <span id="gpa-sum-qty" class="font-bold text-slate-900">3</span>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-slate-500 font-medium">Item total</span>
+            <span id="gpa-sum-total" class="text-base font-black text-slate-900 font-mono">₹1,000</span>
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400">Final discounts and tax are confirmed at billing.</p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[12px]"></i>
+          <span>Send to the billing counter</span>
+        </p>
+        <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+          This creates an order for billing. It does not collect payment or generate a paid receipt.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Sticky/Footer Bar -->
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <p id="gpa-footer-meta" class="text-xs font-bold text-slate-800">B30 · Customer 01 · 3 items</p>
+    <div class="flex items-center gap-2.5 w-full sm:w-auto">
+      <button
+        type="button"
+        onclick="saveAssistanceDraft()"
+        class="flex-1 sm:flex-initial px-5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+      >
+        Save draft
+      </button>
+      <button
+        type="button"
+        onclick="sendCustomerOrderToBilling()"
+        class="flex-1 sm:flex-initial px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+      >
+        <i class="fa-solid fa-arrow-right text-[11px]"></i>
+        <span>Send to billing</span>
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block guide_scripts %}
+<script>
+  const STORE_CATALOG = [
+    { sku: 'AG-SP-001', name: 'Cardamom (80g)', price: 500 },
+    { sku: 'AG-SP-002', name: 'Black Pepper (100g)', price: 300 },
+    { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', price: 200 },
+    { sku: 'AG-TE-004', name: 'Green Tea (100g)', price: 250 },
+    { sku: 'AG-HB-005', name: 'Ashwagandha (100g)', price: 350 },
+    { sku: 'AG-OL-006', name: 'Neelabringathi (100ml)', price: 300 }
+  ];
+
+  const ASSIST_STORAGE_KEY = 'ayurgreen_guide_assistance_orders_v1';
+  const DEFAULT_CUSTOMER_ORDERS = [
+    {
+      customerName: 'Customer 01',
+      orderNo: 'ORD-008126',
+      status: 'Draft',
+      statusSub: 'Current order · Not yet sent',
+      items: [
+        { sku: 'AG-SP-001', name: 'Cardamom (80g)', price: 500, qty: 1 },
+        { sku: 'AG-SP-002', name: 'Black Pepper (100g)', price: 300, qty: 1 },
+        { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', price: 200, qty: 1 }
+      ]
+    },
+    {
+      customerName: 'Customer 02',
+      orderNo: 'ORD-008127',
+      status: 'Sent',
+      statusSub: 'ORD-008127 · At billing',
+      items: [
+        { sku: 'AG-TE-004', name: 'Green Tea (100g)', price: 250, qty: 1 },
+        { sku: 'AG-HB-005', name: 'Ashwagandha (100g)', price: 350, qty: 1 }
+      ]
+    },
+    {
+      customerName: 'Customer 03',
+      orderNo: 'ORD-008128',
+      status: 'Paid',
+      statusSub: 'ORD-008128 · Paid',
+      items: [
+        { sku: 'AG-SP-001', name: 'Cardamom (80g)', price: 500, qty: 1 },
+        { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', price: 200, qty: 1 },
+        { sku: 'AG-SP-002', name: 'Black Pepper (100g)', price: 150, qty: 1 }
+      ]
+    }
+  ];
+
+  let customerOrders = [];
+  let selectedCustomerIdx = 0;
+
+  function loadCustomerOrders() {
+    try {
+      const raw = localStorage.getItem(ASSIST_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(DEFAULT_CUSTOMER_ORDERS));
+  }
+
+  function saveCustomerOrders() {
+    try {
+      localStorage.setItem(ASSIST_STORAGE_KEY, JSON.stringify(customerOrders));
+    } catch (e) {}
+  }
+
+  function renderPurchaseAssistance() {
+    const listEl = document.getElementById('gpa-customer-list');
+    listEl.innerHTML = customerOrders.map((c, idx) => {
+      const isSel = idx === selectedCustomerIdx;
+      const boxCls = isSel
+        ? 'border-[#13382c] bg-emerald-50/45 ring-1 ring-[#13382c]'
+        : 'border-slate-200 bg-white hover:border-slate-300';
+      const totalAmt = c.items.reduce((s, it) => s + (it.price * it.qty), 0);
+      let badgeCls = 'bg-sky-50 text-sky-700 border-sky-200';
+      if (c.status === 'Sent') badgeCls = 'bg-amber-50 text-amber-800 border-amber-200';
+      if (c.status === 'Paid') badgeCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+      return `
+        <div onclick="selectedCustomerIdx=${idx}; renderPurchaseAssistance();" class="p-3 rounded-xl border ${boxCls} cursor-pointer transition space-y-1 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900">${c.customerName}</span>
+            <span class="px-2 py-0.5 rounded-md border ${badgeCls} text-[10px] font-bold">${c.status}</span>
+          </div>
+          <p class="font-semibold text-slate-700 text-[11px]">${c.items.length} items · ₹${totalAmt.toLocaleString('en-IN')}</p>
+          <p class="text-[10px] text-slate-400">${c.statusSub}</p>
+        </div>
+      `;
+    }).join('');
+
+    const cur = customerOrders[selectedCustomerIdx] || customerOrders[0];
+    const totalQty = cur.items.reduce((s, it) => s + it.qty, 0);
+    const totalAmt = cur.items.reduce((s, it) => s + (it.price * it.qty), 0);
+
+    document.getElementById('gpa-basket-heading').textContent = `${cur.customerName} · ${cur.status}`;
+    document.getElementById('gpa-basket-count-pill').textContent = `${cur.items.length} items`;
+    document.getElementById('gpa-sum-items').textContent = String(cur.items.length);
+    document.getElementById('gpa-sum-qty').textContent = String(totalQty);
+    document.getElementById('gpa-sum-total').textContent = `₹${totalAmt.toLocaleString('en-IN')}`;
+    document.getElementById('gpa-footer-meta').textContent = `B30 · ${cur.customerName} · ${cur.items.length} items`;
+
+    const itemsEl = document.getElementById('gpa-basket-items');
+    if (cur.items.length === 0) {
+      itemsEl.innerHTML = `<p class="py-8 text-center text-xs text-slate-400">No items added yet. Search or scan a product above.</p>`;
+    } else {
+      itemsEl.innerHTML = cur.items.map((it, itemIdx) => `
+        <div class="py-3.5 flex items-center justify-between gap-3 text-xs">
+          <div class="min-w-0 flex-1">
+            <p class="font-bold text-slate-900">${it.name}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">₹${it.price.toLocaleString('en-IN')} / unit</p>
+          </div>
+          <div class="flex items-center gap-3">
+            <input
+              type="number"
+              min="1"
+              value="${it.qty}"
+              oninput="updateBasketItemQty(${itemIdx}, this.value)"
+              class="w-16 px-2.5 py-1.5 text-center bg-white border border-slate-200 focus:border-emerald-600 rounded-xl font-bold text-slate-900 focus:outline-none"
+            >
+            <span class="w-16 text-right font-bold text-slate-900 font-mono">₹${(it.price * it.qty).toLocaleString('en-IN')}</span>
+          </div>
+        </div>
+      `).join('');
+    }
+  }
+
+  function updateBasketItemQty(itemIdx, rawVal) {
+    const qty = Math.max(1, parseInt(rawVal || '1', 10) || 1);
+    customerOrders[selectedCustomerIdx].items[itemIdx].qty = qty;
+    saveCustomerOrders();
+    renderPurchaseAssistance();
+  }
+
+  function addCustomerOrder() {
+    const num = String(customerOrders.length + 1).padStart(2, '0');
+    customerOrders.push({
+      customerName: `Customer ${num}`,
+      orderNo: `ORD-0081${25 + customerOrders.length}`,
+      status: 'Draft',
+      statusSub: 'Current order · Not yet sent',
+      items: []
+    });
+    selectedCustomerIdx = customerOrders.length - 1;
+    saveCustomerOrders();
+    renderPurchaseAssistance();
+    showToast(`Added Customer ${num} order`);
+  }
+
+  function filterCatalogDropdown(q) {
+    const dd = document.getElementById('gpa-catalog-dropdown');
+    const query = (q || '').trim().toLowerCase();
+    const matches = STORE_CATALOG.filter(p => !query || p.name.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query));
+    dd.innerHTML = matches.map(p => `
+      <button type="button" onclick="addProductToBasket('${p.sku}')" class="w-full px-4 py-2.5 text-left hover:bg-emerald-50 flex items-center justify-between text-xs cursor-pointer">
+        <div>
+          <p class="font-bold text-slate-900">${p.name}</p>
+          <p class="text-[10px] text-slate-400 font-mono">${p.sku}</p>
+        </div>
+        <span class="font-mono font-bold text-emerald-700">₹${p.price}</span>
+      </button>
+    `).join('');
+    dd.classList.remove('hidden');
+  }
+
+  function addProductToBasket(sku) {
+    const prod = STORE_CATALOG.find(p => p.sku === sku);
+    if (!prod) return;
+    const cur = customerOrders[selectedCustomerIdx];
+    const existing = cur.items.find(i => i.sku === sku);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      cur.items.push({ sku: prod.sku, name: prod.name, price: prod.price, qty: 1 });
+    }
+    document.getElementById('gpa-catalog-dropdown').classList.add('hidden');
+    document.getElementById('gpa-product-search').value = '';
+    saveCustomerOrders();
+    renderPurchaseAssistance();
+    showToast(`Added ${prod.name}`);
+  }
+
+  function saveAssistanceDraft() {
+    saveCustomerOrders();
+    showToast(`Saved draft for ${customerOrders[selectedCustomerIdx].customerName}`);
+  }
+
+  function sendCustomerOrderToBilling() {
+    const cur = customerOrders[selectedCustomerIdx];
+    if (!cur || cur.items.length === 0) {
+      showToast('Add at least one item before sending to billing');
+      return;
+    }
+    cur.status = 'Sent';
+    cur.statusSub = `${cur.orderNo} · At billing`;
+    saveCustomerOrders();
+
+    const totalQty = cur.items.reduce((s, it) => s + it.qty, 0);
+    const totalAmt = cur.items.reduce((s, it) => s + (it.price * it.qty), 0);
+    const qs = new URLSearchParams({
+      order: cur.orderNo,
+      customer: cur.customerName,
+      items: String(cur.items.length),
+      units: String(totalQty),
+      total: String(totalAmt)
+    });
+    window.location.href = `/assigned-staff/order-sent?${qs.toString()}`;
+  }
+
+  document.addEventListener('click', e => {
+    const dd = document.getElementById('gpa-catalog-dropdown');
+    const inp = document.getElementById('gpa-product-search');
+    if (dd && inp && !dd.contains(e.target) && e.target !== inp) {
+      dd.classList.add('hidden');
+    }
+  });
+
+  document.addEventListener('DOMContentLoaded', () => {
+    customerOrders = loadCustomerOrders();
+    renderPurchaseAssistance();
+  });
+</script>
+{% endblock %}

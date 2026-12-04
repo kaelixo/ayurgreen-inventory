@@ -1,0 +1,135 @@
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: SUPER ADMIN NAVIGATION                     -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20 h-screen overflow-y-auto">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-5 pb-4 border-b border-[#1b4d3b]">
+        <a href="/super-admin" class="block group">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
+          </div>
+        </a>
+
+        <!-- Super Admin Role Badge Pill -->
+        <div class="mt-3.5 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center border border-emerald-500/30">
+              SA
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white tracking-wide">Super Admin</p>
+              <p class="text-[10px] text-emerald-300 font-medium">Single branch · Full access</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav Section: WORKSPACE -->
+      <div class="p-3 pb-1">
+        <p class="px-3 text-[10px] font-bold text-emerald-400/80 tracking-wider uppercase mb-1">Workspace</p>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <a href="/dashboard" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-table-cells-large w-4 text-center text-slate-400"></i>
+            <span>Dashboard</span>
+          </a>
+          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-cubes w-4 text-center text-slate-400"></i>
+            <span>All modules</span>
+          </a>
+          <a href="/entry-visits" class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'super-admin-entry-visits' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+            <i class="fa-solid fa-user-group w-4 text-center {{ 'text-emerald-400' if active_tab == 'super-admin-entry-visits' else 'text-slate-400' }}"></i>
+            <span>Entry &amp; visits</span>
+          </a>
+          <a href="/assigned-staff" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-person-chalkboard w-4 text-center text-slate-400"></i>
+            <span>Guides &amp; assistance</span>
+          </a>
+          <a href="/products" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-boxes-stacked w-4 text-center text-slate-400"></i>
+            <span>Inventory</span>
+          </a>
+          <a href="/purchase-orders" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-file-invoice w-4 text-center text-slate-400"></i>
+            <span>Purchases &amp; suppliers</span>
+          </a>
+          <a href="/billing" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-barcode w-4 text-center text-slate-400"></i>
+            <span>Billing counter</span>
+          </a>
+          <a href="/cash" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+            <span>Cash counter</span>
+          </a>
+          <a href="/delivery" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-truck-ramp-box w-4 text-center text-slate-400"></i>
+            <span>Delivery counter</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Nav Section: FINANCE & INCENTIVES -->
+      <div class="p-3 py-1">
+        <p class="px-3 text-[10px] font-bold text-emerald-400/80 tracking-wider uppercase mb-1">Finance &amp; Incentives</p>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <a href="/paid-bills" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-id-card w-4 text-center text-slate-400"></i>
+            <span>Driver incentives</span>
+          </a>
+          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-award w-4 text-center text-slate-400"></i>
+            <span>Guide incentives</span>
+          </a>
+          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-user-doctor w-4 text-center text-slate-400"></i>
+            <span>Doctor incentives</span>
+          </a>
+          <a href="/refund-requests" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-wallet w-4 text-center text-slate-400"></i>
+            <span>Accounts &amp; payouts</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Nav Section: MANAGEMENT -->
+      <div class="p-3 py-1">
+        <p class="px-3 text-[10px] font-bold text-emerald-400/80 tracking-wider uppercase mb-1">Management</p>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <a href="/reports" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-chart-pie w-4 text-center text-slate-400"></i>
+            <span>Reports</span>
+          </a>
+          <a href="/admin/users" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-user-gear w-4 text-center text-slate-400"></i>
+            <span>User management</span>
+          </a>
+          <a href="/admin/roles" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+            <span>Roles &amp; permissions</span>
+          </a>
+          <a href="/reports" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-chart-line w-4 text-center text-slate-400"></i>
+            <span>Staff performance</span>
+          </a>
+          <a href="/settings" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+            <span>Settings</span>
+          </a>
+          <a href="/settings" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-regular fa-circle-question w-4 text-center text-slate-400"></i>
+            <span>Help &amp; support</span>
+          </a>
+          <a href="/stock-ledger" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-clock-rotate-left w-4 text-center text-slate-400"></i>
+            <span>Audit history</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Bottom Powered By -->
+    <div class="p-4 border-t border-[#1b4d3b] text-center">
+      <p class="text-[10px] text-slate-400">Powered by <span class="font-bold text-slate-200">KAELIXO</span></p>
+      <p class="text-[9px] text-emerald-400/70 tracking-widest uppercase mt-0.5 font-mono">Ayurgreen One Core</p>
+    </div>
+  </aside>

@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Record New Arrival — Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  {% include "_entry_sidebar.html" %}
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE CONTENT AREA                              -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+
+    <!-- Top Workspace Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <button type="button" onclick="toggleEntrySidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="text-slate-400 font-medium hidden sm:inline">Entry Desk E01</span>
+        <span class="text-slate-300 hidden sm:inline">&gt;</span>
+        <a href="/entry-visits" class="text-slate-800 font-bold hover:text-emerald-700 transition">Entry &amp; Visits</a>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-xs">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Idukki · Main store</span>
+        </span>
+        <button type="button" onclick="showToast('Entry notifications active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-200">
+            {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'TG' }}
+          </div>
+          <div class="leading-tight hidden sm:block">
+            <p class="font-bold text-slate-800 text-xs">{{ current_user.full_name if current_user is defined and current_user else 'Tara George' }}</p>
+            <p class="text-[10px] text-slate-400 font-medium">{{ user_role_label | default('Entry staff') }}</p>
+          </div>
+          <a
+            href="{{ logout_url | default('/logout') }}"
+            class="ml-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition"
+          >
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 lg:pb-8 w-full space-y-5">
+      <!-- Page Title -->
+      <div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Record new arrival</h2>
+        <p class="text-sm font-medium text-slate-500 mt-1">Driver → Visit &amp; service → Staff → Garden ticket → Review</p>
+      </div>
+
+      <!-- 8/4 Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left 8 Cols: 3 Form Cards -->
+        <div class="lg:col-span-8 space-y-5">
+
+          <!-- Card 1: 1. Driver identification -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">1. Driver identification</h3>
+
+            <div>
+              <label for="na-mobile-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Driver mobile number <span class="text-rose-600">*</span>
+              </label>
+              <input
+                id="na-mobile-input"
+                type="text"
+                value="+91 98765 00210"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs"
+              >
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button
+                type="button"
+                onclick="openFindDriverDialog(document.getElementById('na-mobile-input').value)"
+                class="py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+              >
+                Find driver
+              </button>
+              <button
+                type="button"
+                onclick="openRegisterDriverDialog(document.getElementById('na-mobile-input').value)"
+                class="py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+              >
+                Register new driver
+              </button>
+              <button
+                type="button"
+                onclick="openFindDriverDialog(document.getElementById('na-mobile-input').value)"
+                class="py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+              >
+                Scan QR
+              </button>
+            </div>
+
+            <!-- Optional New Driver Name Input -->
+            <div id="na-new-driver-wrap" class="hidden pt-1">
+              <label for="na-new-driver-name" class="block text-xs font-bold text-slate-700 mb-1.5">New driver full name</label>
+              <input
+                id="na-new-driver-name"
+                type="text"
+                oninput="syncNewDriverName(this.value)"
+                placeholder="Enter driver full name"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none"
+              >
+            </div>
+
+            <div class="flex items-center justify-between pt-1 text-xs">
+              <span class="text-slate-400 font-medium">Driver / permanent ID</span>
+              <span id="na-driver-identity" class="font-bold text-slate-900">Pradeep Nair · DR-00136</span>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+              <p class="text-xs font-bold text-emerald-800">Confirm today's vehicle</p>
+              <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+                The Driver ID belongs to the person. Each visit stores the vehicle separately.
+              </p>
+            </div>
+          </div>
+
+          <!-- Card 2: Vehicle & passengers -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Vehicle &amp; passengers</h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Arrival date · automatic</label>
+                <input
+                  type="text"
+                  readonly
+                  value="27 Nov 2026"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+                >
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Arrival time · automatic</label>
+                <input
+                  type="text"
+                  readonly
+                  value="02:42 PM"
+                  class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700"
+                >
+              </div>
+            </div>
+
+            <div>
+              <label for="na-vehicle-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Vehicle number for this visit <span class="text-rose-600">*</span>
+              </label>
+              <input
+                id="na-vehicle-input"
+                type="text"
+                value="KL 05 MN 4521"
+                class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold font-mono text-slate-800 focus:outline-none shadow-2xs"
+              >
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="na-vehicle-type" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Vehicle type <span class="text-rose-600">*</span>
+                </label>
+                <select
+                  id="na-vehicle-type"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none cursor-pointer"
+                >
+                  <option value="Sedan" selected>Sedan</option>
+                  <option value="Mini bus">Mini bus</option>
+                  <option value="Bus">Bus</option>
+                  <option value="Van">Van</option>
+                </select>
+              </div>
+              <div>
+                <label for="na-passengers-input" class="block text-xs font-bold text-slate-700 mb-1.5">
+                  Passengers <span class="text-rose-600">*</span>
+                </label>
+                <input
+                  id="na-passengers-input"
+                  type="number"
+                  min="1"
+                  value="4"
+                  oninput="syncArrivalSummary()"
+                  class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs"
+                >
+              </div>
+            </div>
+          </div>
+
+          <!-- Card 3: 3. Visit service -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-3.5">
+            <h3 class="text-sm font-bold text-slate-900">3. Visit service</h3>
+
+            <button
+              type="button"
+              id="na-service-garden"
+              onclick="selectVisitService('garden')"
+              class="w-full flex items-center justify-between p-4 rounded-xl border border-[#13382c] bg-emerald-50/45 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center text-sm">
+                  <i class="fa-solid fa-leaf"></i>
+                </span>
+                <div>
+                  <p class="text-xs font-bold text-slate-900">Garden Tour + Purchase Assistance</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">Garden ticket applies · one staff for both services</p>
+                </div>
+              </div>
+              <i id="na-service-garden-icon" class="fa-regular fa-circle-check text-emerald-700 text-base"></i>
+            </button>
+
+            <button
+              type="button"
+              id="na-service-purchase"
+              onclick="selectVisitService('purchase')"
+              class="w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer"
+            >
+              <div class="flex items-center gap-3">
+                <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-600 flex items-center justify-center text-sm">
+                  <i class="fa-solid fa-cart-shopping"></i>
+                </span>
+                <div>
+                  <p class="text-xs font-bold text-slate-900">Purchase Assistance Only</p>
+                  <p class="text-[11px] text-slate-500 mt-0.5">No garden visit · no entry fee</p>
+                </div>
+              </div>
+              <i id="na-service-purchase-icon" class="fa-regular fa-circle text-slate-300 text-base"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Right 4 Cols: Ready to confirm -->
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Ready to confirm</h3>
+
+          <div class="space-y-3 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 font-medium">Passengers / garden</span>
+              <span id="na-sum-pax" class="font-bold text-slate-900 font-mono">4 / 4</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 font-medium">Standard / concession</span>
+              <span id="na-sum-rates" class="font-bold text-slate-900 font-mono">₹400 / ₹200</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 font-medium">Collect in cash</span>
+              <span id="na-sum-cash" class="font-bold text-slate-900 font-mono">₹200</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 font-medium">Driver entry credit</span>
+              <span id="na-sum-credit" class="font-bold text-slate-900 font-mono">₹200 unpaid</span>
+            </div>
+          </div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+            <p class="text-xs font-bold text-emerald-800">Separate driver earnings</p>
+            <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+              Garden collections are tracked for the driver. Purchase incentives are added separately after paid bills.
+            </p>
+          </div>
+
+          <div class="space-y-2.5 pt-1">
+            <button
+              type="button"
+              onclick="openReviewArrivalModal()"
+              class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+            >
+              Review arrival
+            </button>
+            <a
+              href="{{ '/super-admin/entry-visits' if is_super_admin_view else '/entry-visits' }}"
+              class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+            >
+              Back to visits
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Review Arrival Confirmation Modal -->
+  <div id="na-review-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h4 class="text-sm font-black text-slate-900">Review &amp; Confirm Arrival</h4>
+          <p class="text-[11px] text-slate-500 mt-0.5">Verify driver, vehicle and garden ticket collection.</p>
+        </div>
+        <button type="button" onclick="closeReviewArrivalModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="na-review-body" class="p-5 space-y-2.5 text-xs"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeReviewArrivalModal()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Edit
+        </button>
+        <button type="button" onclick="confirmAndSaveArrival()" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl text-xs font-bold cursor-pointer">
+          Confirm Arrival
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="na-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const knownDrivers = [
+      { mobile: '9876500210', name: 'Pradeep Nair', id: 'DR-00136' },
+      { mobile: '9847011225', name: 'Rajesh Kumar', id: 'DR-00125' },
+      { mobile: '9847055197', name: 'Rajan George', id: 'DR-00197' },
+      { mobile: '9847066226', name: 'Sajeev K', id: 'DR-00226' }
+    ];
+
+    let selectedDriver = { name: 'Pradeep Nair', id: 'DR-00136' };
+    let selectedService = 'garden'; // 'garden' | 'purchase'
+
+    function showToast(msg) {
+      const t = document.getElementById('na-toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function lookupArrivalDriver() {
+      const raw = (document.getElementById('na-mobile-input')?.value || '').replace(/\D/g, '');
+      const match = knownDrivers.find(d => raw.endsWith(d.mobile) || d.mobile.includes(raw));
+      if (match) {
+        selectedDriver = { name: match.name, id: match.id };
+        document.getElementById('na-driver-identity').textContent = `${match.name} · ${match.id}`;
+        document.getElementById('na-new-driver-wrap').classList.add('hidden');
+        showToast(`Matched driver ${match.name} (${match.id})`);
+      } else {
+        toggleNewDriverFields(true);
+        showToast('Mobile not registered — enter new driver name');
+      }
+    }
+
+    function toggleNewDriverFields(forceShow) {
+      const wrap = document.getElementById('na-new-driver-wrap');
+      const show = forceShow === true ? true : wrap.classList.contains('hidden');
+      if (show) {
+        wrap.classList.remove('hidden');
+        document.getElementById('na-new-driver-name').focus();
+      } else {
+        wrap.classList.add('hidden');
+      }
+    }
+
+    function syncNewDriverName(val) {
+      const clean = val.trim() || 'New Driver';
+      selectedDriver = { name: clean, id: 'DR-00240' };
+      document.getElementById('na-driver-identity').textContent = `${clean} · DR-00240 (New)`;
+    }
+
+    function selectVisitService(mode) {
+      selectedService = mode;
+      const gBtn = document.getElementById('na-service-garden');
+      const pBtn = document.getElementById('na-service-purchase');
+      const gIcon = document.getElementById('na-service-garden-icon');
+      const pIcon = document.getElementById('na-service-purchase-icon');
+
+      if (mode === 'garden') {
+        gBtn.className = 'w-full flex items-center justify-between p-4 rounded-xl border border-[#13382c] bg-emerald-50/45 text-left transition cursor-pointer';
+        gIcon.className = 'fa-regular fa-circle-check text-emerald-700 text-base';
+        pBtn.className = 'w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer';
+        pIcon.className = 'fa-regular fa-circle text-slate-300 text-base';
+      } else {
+        pBtn.className = 'w-full flex items-center justify-between p-4 rounded-xl border border-[#13382c] bg-emerald-50/45 text-left transition cursor-pointer';
+        pIcon.className = 'fa-regular fa-circle-check text-emerald-700 text-base';
+        gBtn.className = 'w-full flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-white hover:border-slate-300 text-left transition cursor-pointer';
+        gIcon.className = 'fa-regular fa-circle text-slate-300 text-base';
+      }
+      syncArrivalSummary();
+    }
+
+    function syncArrivalSummary() {
+      const pax = Math.max(1, parseInt(document.getElementById('na-passengers-input')?.value || '4', 10) || 4);
+      if (selectedService === 'garden') {
+        const std = pax * 100;
+        const conc = pax * 50;
+        document.getElementById('na-sum-pax').textContent = `${pax} / ${pax}`;
+        document.getElementById('na-sum-rates').textContent = `₹${std.toLocaleString('en-IN')} / ₹${conc.toLocaleString('en-IN')}`;
+        document.getElementById('na-sum-cash').textContent = `₹${conc.toLocaleString('en-IN')}`;
+        document.getElementById('na-sum-credit').textContent = `₹${conc.toLocaleString('en-IN')} unpaid`;
+      } else {
+        document.getElementById('na-sum-pax').textContent = `${pax} / 0`;
+        document.getElementById('na-sum-rates').textContent = '₹0 / ₹0';
+        document.getElementById('na-sum-cash').textContent = '₹0';
+        document.getElementById('na-sum-credit').textContent = 'No entry fee';
+      }
+    }
+
+    function openReviewArrivalModal() {
+      const vehicle = (document.getElementById('na-vehicle-input')?.value || '').trim();
+      const vType = document.getElementById('na-vehicle-type')?.value || 'Sedan';
+      const pax = Math.max(1, parseInt(document.getElementById('na-passengers-input')?.value || '4', 10) || 4);
+      const serviceLabel = selectedService === 'garden' ? 'Garden Tour + Purchase Assistance' : 'Purchase Assistance Only';
+      const cash = selectedService === 'garden' ? `₹${(pax * 50).toLocaleString('en-IN')}` : '₹0';
+
+      document.getElementById('na-review-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Driver</span><span class="font-bold text-slate-900">${selectedDriver.name} (${selectedDriver.id})</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Vehicle</span><span class="font-bold text-slate-900 font-mono">${vehicle} · ${vType}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Passengers</span><span class="font-bold text-slate-900">${pax}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Visit service</span><span class="font-bold text-slate-900">${serviceLabel}</span></div>
+        <div class="flex justify-between pt-2 border-t border-slate-100"><span class="text-slate-400">Collect in cash</span><span class="font-black text-emerald-700 font-mono">${cash}</span></div>
+      `;
+      document.getElementById('na-review-modal').classList.remove('hidden');
+    }
+
+    function closeReviewArrivalModal() {
+      document.getElementById('na-review-modal').classList.add('hidden');
+    }
+
+    function confirmAndSaveArrival() {
+      const STORAGE_KEY = 'ayurgreen_entry_visits_v1';
+      const defaultVisits = [
+        { code: 'B27', arrival: '1:10 PM', driver: 'Rajesh Kumar', driverId: 'DR-00125', mobile: '9847011225', vehicle: 'KL 06 AB 1234', vehicleType: 'Bus', guests: 45, service: 'Garden + purchase', staff: 'Anjali Nair', status: 'Shopping', tone: 'emerald' },
+        { code: 'S08', arrival: '1:25 PM', driver: 'Arun Kumar', driverId: 'DR-00210', mobile: '9847022110', vehicle: 'KL 07 CD 5678', vehicleType: 'Sedan', guests: 2, service: 'Purchase only', staff: 'Meera Thomas', status: 'At cash', tone: 'amber' },
+        { code: 'B28', arrival: '1:40 PM', driver: 'Suresh Babu', driverId: 'DR-00141', mobile: '9847033141', vehicle: 'KL 09 EF 2201', vehicleType: 'Bus', guests: 32, service: 'Garden + purchase', staff: 'Vishnu Raj', status: 'Tour ongoing', tone: 'sky' },
+        { code: 'V14', arrival: '2:05 PM', driver: 'Niyas Ali', driverId: 'DR-00183', mobile: '9847044183', vehicle: 'KL 08 GH 9087', vehicleType: 'Van', guests: 7, service: 'Purchase only', staff: 'Fathima P', status: 'Shopping', tone: 'emerald' },
+        { code: 'B30', arrival: '2:35 PM', driver: 'Rajan George', driverId: 'DR-00197', mobile: '9847055197', vehicle: 'KL 10 LM 6630', vehicleType: 'Mini bus', guests: 18, service: 'Garden + purchase', staff: '', status: 'Awaiting staff', tone: 'amber' },
+        { code: 'S09', arrival: '2:38 PM', driver: 'Sajeev K', driverId: 'DR-00226', mobile: '9847066226', vehicle: 'KL 04 NP 7231', vehicleType: 'Sedan', guests: 3, service: 'Purchase only', staff: '', status: 'Awaiting staff', tone: 'amber' }
+      ];
+
+      let existing = defaultVisits;
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) existing = parsed;
+        }
+      } catch (e) {}
+
+      const mobile = (document.getElementById('na-mobile-input')?.value || '').trim();
+      const vehicle = (document.getElementById('na-vehicle-input')?.value || 'KL 05 MN 4521').trim().toUpperCase();
+      const vType = document.getElementById('na-vehicle-type')?.value || 'Sedan';
+      const pax = Math.max(1, parseInt(document.getElementById('na-passengers-input')?.value || '4', 10) || 4);
+      const serviceText = selectedService === 'garden' ? 'Garden + purchase' : 'Purchase only';
+      const prefix = vType === 'Bus' || vType === 'Mini bus' ? 'B' : (vType === 'Van' ? 'V' : 'S');
+      const code = `${prefix}${31 + existing.length}`;
+      const nowTime = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+      const newEntry = {
+        code,
+        arrival: nowTime,
+        driver: selectedDriver.name,
+        driverId: selectedDriver.id,
+        mobile: mobile.replace(/\D/g, '').slice(-10) || mobile,
+        vehicle,
+        vehicleType: vType,
+        guests: pax,
+        service: serviceText,
+        staff: '',
+        status: 'Awaiting staff',
+        tone: 'amber'
+      };
+      existing.unshift(newEntry);
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(existing));
+      } catch (e) {}
+
+      closeReviewArrivalModal();
+      showArrivalRegisteredDialog({
+        ...newEntry,
+        serviceFull: selectedService === 'garden' ? 'Garden Tour + Purchase Assistance' : 'Purchase Assistance Only'
+      });
+    }
+
+    function applySelectedDriverToArrivalForm(driver) {
+      selectedDriver = { name: driver.name, id: driver.id };
+      document.getElementById('na-mobile-input').value = driver.mobile.startsWith('+') ? driver.mobile : `+91 ${driver.mobile}`;
+      document.getElementById('na-driver-identity').textContent = `${driver.name} · ${driver.id}`;
+      if (driver.vehicle) {
+        document.getElementById('na-vehicle-input').value = driver.vehicle;
+      }
+      if (driver.vehicleType) {
+        document.getElementById('na-vehicle-type').value = driver.vehicleType;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('driver')) {
+        applySelectedDriverToArrivalForm({
+          name: params.get('driver'),
+          id: params.get('id') || 'DR-00240',
+          mobile: params.get('mobile') || '+91 98765 00210',
+          vehicle: params.get('vehicle') || '',
+          vehicleType: params.get('vtype') || 'Sedan'
+        });
+      }
+      syncArrivalSummary();
+    });
+  </script>
+  {% include "_entry_driver_dialogs.html" %}
+</body>
+</html>

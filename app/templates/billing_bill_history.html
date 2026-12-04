@@ -1,0 +1,361 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Bill History</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Find every bill, latest revision and its current payment status.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Sent today</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">12</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">All final states</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Paid</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">8</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Immutable paid bills</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Unpaid</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">3</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Current cash queue</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Cancelled</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Reason retained</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Search History, Status, Revision & View Daily Summary -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+    <div class="md:col-span-5">
+      <label for="bh-search-input" class="block text-xs font-bold text-slate-700 mb-1.5">Search history</label>
+      <input
+        id="bh-search-input"
+        type="text"
+        oninput="renderBillHistoryRecords()"
+        placeholder="Bill, customer, phone or visit"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+      >
+    </div>
+
+    <div class="md:col-span-2">
+      <label for="bh-status-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+      <select
+        id="bh-status-filter"
+        onchange="renderBillHistoryRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="ALL" selected>All states</option>
+        <option value="Awaiting payment">Awaiting payment</option>
+        <option value="Paid">Paid</option>
+        <option value="Cancelled">Cancelled</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-3">
+      <label for="bh-revision-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Revision</label>
+      <select
+        id="bh-revision-filter"
+        onchange="renderBillHistoryRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="latest" selected>Latest revisions</option>
+        <option value="all">All revisions (incl. V1)</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-2 flex justify-end">
+      <a
+        href="/billing/daily-summary"
+        class="block text-center w-full px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition shadow-2xs"
+      >
+        View daily summary
+      </a>
+    </div>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Records Table -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Records</h3>
+
+      <div class="grid grid-cols-[1.2fr_1.35fr_0.9fr_0.95fr_1.4fr] px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div>Bill / customer</div>
+        <div>Visit / driver</div>
+        <div>Prepared</div>
+        <div class="text-right pr-2">Amount</div>
+        <div class="text-right">State</div>
+      </div>
+
+      <div id="bh-records-list" class="space-y-3"></div>
+
+      <p class="text-[11px] text-slate-400 pt-1">Showing selected records · use filters to find a bill</p>
+    </div>
+
+    <!-- Right 4 Cols: Trace the Selected Bill -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Trace the selected bill</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Bill</span>
+          <span id="bh-detail-bill" class="font-bold text-slate-900 font-mono">BILL-008126</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Latest revision</span>
+          <span id="bh-detail-rev" class="font-bold text-slate-900">Version 2</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Customer</span>
+          <span id="bh-detail-customer" class="font-bold text-slate-900">Asha Menon</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Visit / driver</span>
+          <span id="bh-detail-visit" class="font-bold text-slate-900">B30 · Rajan George</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Amount</span>
+          <span id="bh-detail-amount" class="font-bold text-slate-900 font-mono">₹1,250</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button
+          type="button"
+          onclick="openSelectedRevisionHistory()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Open revision history
+        </button>
+        <button
+          type="button"
+          onclick="reprintSelectedHistorySlip()"
+          class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+        >
+          Reprint latest unpaid slip
+        </button>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Keep historical versions</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Master price changes must not rewrite old bill totals. Paid bills use the return / supplementary-bill process.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const billHistoryRecords = [
+    {
+      billNo: 'BILL-008126',
+      revision: 'Version 2',
+      versionNum: 2,
+      isLatest: true,
+      customer: 'Asha Menon',
+      phone: '9876540456',
+      visitDriver: 'B30 · Rajan George',
+      guide: 'Latha Jose',
+      preparedAt: '15:12',
+      staff: 'Neha · B01',
+      amount: 1250,
+      amountSub: 'Version 2',
+      status: 'Awaiting payment',
+      tone: 'amber',
+      actionNote: 'View latest revision'
+    },
+    {
+      billNo: 'BILL-008125',
+      revision: 'Version 1',
+      versionNum: 1,
+      isLatest: true,
+      customer: 'Customer 02',
+      phone: '9847011223',
+      visitDriver: 'B27 · Rajesh Kumar',
+      guide: 'Anjali Nair',
+      preparedAt: '14:58',
+      staff: 'Neha · B01',
+      amount: 2100,
+      amountSub: 'Version 1',
+      status: 'Paid',
+      tone: 'emerald',
+      actionNote: 'View immutable record'
+    },
+    {
+      billNo: 'BILL-008120',
+      revision: 'Version 1',
+      versionNum: 1,
+      isLatest: true,
+      customer: 'Customer 04',
+      phone: '9847022334',
+      visitDriver: 'B27 · Rajesh Kumar',
+      guide: 'Anjali Nair',
+      preparedAt: '14:45',
+      staff: 'Neha · B01',
+      amount: 1250,
+      amountSub: 'Cancelled value',
+      status: 'Cancelled',
+      tone: 'amber',
+      actionNote: 'Reason recorded'
+    },
+    {
+      billNo: 'BILL-008126 (V1)',
+      linkBillNo: 'BILL-008126',
+      revision: 'Version 1 (Superseded)',
+      versionNum: 1,
+      isLatest: false,
+      customer: 'Asha Menon',
+      phone: '9876540456',
+      visitDriver: 'B30 · Rajan George',
+      guide: 'Latha Jose',
+      preparedAt: '15:05',
+      staff: 'Neha · B01',
+      amount: 1000,
+      amountSub: 'Superseded',
+      status: 'Cancelled',
+      tone: 'slate',
+      actionNote: 'Replaced by Version 2'
+    }
+  ];
+
+  let selectedHistoryBillNo = 'BILL-008126';
+
+  function renderBillHistoryRecords() {
+    const query = (document.getElementById('bh-search-input')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('bh-status-filter')?.value || 'ALL';
+    const revFilter = document.getElementById('bh-revision-filter')?.value || 'latest';
+
+    const filtered = billHistoryRecords.filter(r => {
+      const matchesRev = revFilter === 'all' || r.isLatest;
+      const matchesStatus = statusFilter === 'ALL' || r.status === statusFilter;
+      const matchesQuery = !query || [r.billNo, r.customer, r.phone, r.visitDriver, r.guide]
+        .some(v => (v || '').toLowerCase().includes(query));
+      return matchesRev && matchesStatus && matchesQuery;
+    });
+
+    const container = document.getElementById('bh-records-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No bills match your current filters.</div>`;
+      return;
+    }
+
+    if (!filtered.some(r => r.billNo === selectedHistoryBillNo)) {
+      selectedHistoryBillNo = filtered[0].billNo;
+    }
+
+    container.innerHTML = filtered.map(r => {
+      const isSelected = r.billNo === selectedHistoryBillNo;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+
+      let badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200/80';
+      if (r.tone === 'emerald') badgeStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200/80';
+      if (r.tone === 'slate') badgeStyle = 'bg-slate-100 text-slate-600 border-slate-200';
+
+      return `
+        <div onclick="selectBillHistoryRow('${r.billNo}')" class="grid grid-cols-[1.2fr_1.35fr_0.9fr_0.95fr_1.4fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900 font-mono">${r.billNo}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.customer}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${r.visitDriver}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.guide}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${r.preparedAt}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.staff}</p>
+          </div>
+          <div class="text-right pr-2">
+            <p class="font-bold text-slate-900 font-mono">₹${r.amount.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.amountSub}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border ${badgeStyle} text-[10px] font-bold">${r.status}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${r.actionNote}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const rec = billHistoryRecords.find(x => x.billNo === selectedHistoryBillNo) || filtered[0];
+    if (rec) {
+      document.getElementById('bh-detail-bill').textContent = rec.linkBillNo || rec.billNo;
+      document.getElementById('bh-detail-rev').textContent = rec.revision;
+      document.getElementById('bh-detail-customer').textContent = rec.customer;
+      document.getElementById('bh-detail-visit').textContent = rec.visitDriver;
+      document.getElementById('bh-detail-amount').textContent = `₹${rec.amount.toLocaleString('en-IN')}`;
+    }
+  }
+
+  function selectBillHistoryRow(billNo) {
+    selectedHistoryBillNo = billNo;
+    renderBillHistoryRecords();
+  }
+
+  function openSelectedRevisionHistory() {
+    const rec = billHistoryRecords.find(x => x.billNo === selectedHistoryBillNo) || billHistoryRecords[0];
+    const targetBill = rec.linkBillNo || rec.billNo;
+    window.location.href = `/billing/bill-details?bill=${encodeURIComponent(targetBill)}`;
+  }
+
+  function reprintSelectedHistorySlip() {
+    const rec = billHistoryRecords.find(x => x.billNo === selectedHistoryBillNo) || billHistoryRecords[0];
+    const targetBill = rec.linkBillNo || rec.billNo;
+    if (rec.status === 'Paid') {
+      showToast(`${targetBill} is already Paid — reprint receipt from Cash Desk`);
+      return;
+    }
+    printUnpaidSlip(targetBill, `v${rec.versionNum}`);
+  }
+
+  document.addEventListener('DOMContentLoaded', renderBillHistoryRecords);
+</script>
+{% endblock %}

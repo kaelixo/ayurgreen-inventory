@@ -1,0 +1,279 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Held Bills</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Resume customer drafts and recheck stock before sending to Cash.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Held drafts</p>
+        <p id="hb-kpi-held-count" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">2</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Not sent to Cash</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Draft value</p>
+        <p id="hb-kpi-draft-value" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹1,450</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Provisional, not sales</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Stock recheck</p>
+        <p id="hb-kpi-recheck-count" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">2</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Required before handoff</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Oldest hold</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">18 min</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Customer still shopping</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Search Drafts, Billing Staff, Status & Clear Filters -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+    <div class="md:col-span-5">
+      <label for="hb-search-input" class="block text-xs font-bold text-slate-700 mb-1.5">Search drafts</label>
+      <input
+        id="hb-search-input"
+        type="text"
+        oninput="renderHeldDraftRecords()"
+        placeholder="Customer, visit or draft number"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+      >
+    </div>
+    <div class="md:col-span-3">
+      <label for="hb-staff-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Billing staff</label>
+      <select
+        id="hb-staff-filter"
+        onchange="renderHeldDraftRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="Neha · B01" selected>Neha · B01</option>
+        <option value="ALL">All staff</option>
+      </select>
+    </div>
+    <div class="md:col-span-2">
+      <label for="hb-status-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Status</label>
+      <select
+        id="hb-status-filter"
+        onchange="renderHeldDraftRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="Held" selected>Held</option>
+        <option value="ALL">All statuses</option>
+      </select>
+    </div>
+    <div class="md:col-span-2 flex justify-end">
+      <button
+        type="button"
+        onclick="clearHeldDraftFilters()"
+        class="w-full px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition shadow-2xs cursor-pointer"
+      >
+        Clear filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Records</h3>
+      <div class="grid grid-cols-12 px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div class="col-span-3">Draft / customer</div>
+        <div class="col-span-3">Visit / driver</div>
+        <div class="col-span-2">Held at</div>
+        <div class="col-span-2 text-right pr-3">Value</div>
+        <div class="col-span-2 text-right">Action</div>
+      </div>
+
+      <div id="hb-records-list" class="space-y-3"></div>
+
+      <p class="text-[11px] text-slate-400 pt-1">Showing selected records · use filters to find a bill</p>
+    </div>
+
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Selected draft</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Draft</span>
+          <span id="hb-detail-draft" class="font-bold text-slate-900 font-mono">DRAFT-008140</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Visit / driver</span>
+          <span id="hb-detail-visit" class="font-bold text-slate-900">B27 · Rajesh Kumar</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Provisional total</span>
+          <span id="hb-detail-total" class="font-bold text-slate-900 font-mono">₹850</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Reason</span>
+          <span id="hb-detail-reason" class="font-bold text-slate-900 text-right">Customer adding items</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Revalidate on resume</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Check available stock, batch price and any required approval before sending this draft to Cash.
+        </p>
+      </div>
+
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          onclick="resumeSelectedDraft()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Resume draft
+        </button>
+        <a
+          href="/billing?new=1"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          Start another bill
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  let selectedHeldDraftNo = 'DRAFT-008140';
+
+  function renderHeldDraftRecords() {
+    const drafts = getHeldDrafts();
+    const heldOnly = drafts.filter(d => d.status === 'Held');
+    const totalVal = heldOnly.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
+
+    document.getElementById('hb-kpi-held-count').innerText = String(heldOnly.length);
+    document.getElementById('hb-kpi-draft-value').innerText = `₹${totalVal.toLocaleString('en-IN')}`;
+    document.getElementById('hb-kpi-recheck-count').innerText = String(heldOnly.length);
+    updateSidebarHeldBadges();
+
+    const container = document.getElementById('hb-records-list');
+    const query = (document.getElementById('hb-search-input')?.value || '').trim().toLowerCase();
+    const staffFilter = document.getElementById('hb-staff-filter')?.value || 'ALL';
+    const statusFilter = document.getElementById('hb-status-filter')?.value || 'Held';
+
+    const filtered = drafts.filter(d => {
+      const matchesStaff = staffFilter === 'ALL' || d.staff === staffFilter;
+      const matchesStatus = statusFilter === 'ALL' || d.status === statusFilter;
+      const matchesQuery = !query || [d.draftNo, d.customerName, d.visitDriver, d.guide, d.groupCode]
+        .some(v => (v || '').toLowerCase().includes(query));
+      return matchesStaff && matchesStatus && matchesQuery;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No held drafts match your current filters.</div>`;
+      return;
+    }
+
+    if (!filtered.some(d => d.draftNo === selectedHeldDraftNo)) {
+      selectedHeldDraftNo = filtered[0].draftNo;
+    }
+
+    container.innerHTML = filtered.map(d => {
+      const isSelected = d.draftNo === selectedHeldDraftNo;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+      const itemsLabel = d.itemsCount === 1 ? '1 item' : `${d.itemsCount} items`;
+      return `
+        <div onclick="selectHeldDraftRecord('${d.draftNo}')" class="grid grid-cols-12 items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div class="col-span-3">
+            <p class="font-bold text-slate-900 font-mono">${d.draftNo}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${d.customerName}</p>
+          </div>
+          <div class="col-span-3">
+            <p class="font-bold text-slate-900">${d.visitDriver}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${d.guide}</p>
+          </div>
+          <div class="col-span-2">
+            <p class="font-bold text-slate-900">${d.heldAt}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${d.staff}</p>
+          </div>
+          <div class="col-span-2 text-right pr-3">
+            <p class="font-bold text-slate-900 font-mono">₹${Number(d.value).toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${itemsLabel}</p>
+          </div>
+          <div class="col-span-2 text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 border border-amber-200/80 text-[10px] font-bold">${d.status}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${d.actionNote}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const d = drafts.find(x => x.draftNo === selectedHeldDraftNo) || filtered[0];
+    if (d) {
+      document.getElementById('hb-detail-draft').textContent = d.draftNo;
+      document.getElementById('hb-detail-visit').textContent = d.visitDriver;
+      document.getElementById('hb-detail-total').textContent = `₹${Number(d.value).toLocaleString('en-IN')}`;
+      document.getElementById('hb-detail-reason').textContent = d.reason;
+    }
+  }
+
+  function selectHeldDraftRecord(draftNo) {
+    selectedHeldDraftNo = draftNo;
+    renderHeldDraftRecords();
+  }
+
+  function clearHeldDraftFilters() {
+    document.getElementById('hb-search-input').value = '';
+    document.getElementById('hb-staff-filter').value = 'Neha · B01';
+    document.getElementById('hb-status-filter').value = 'Held';
+    renderHeldDraftRecords();
+  }
+
+  function resumeSelectedDraft() {
+    const drafts = getHeldDrafts();
+    const d = drafts.find(x => x.draftNo === selectedHeldDraftNo) || drafts[0];
+    if (!d) return;
+    window.location.href = `/billing?resume=${encodeURIComponent(d.draftNo)}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', renderHeldDraftRecords);
+</script>
+{% endblock %}

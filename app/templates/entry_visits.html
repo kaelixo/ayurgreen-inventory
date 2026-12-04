@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Entry & Visits — Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  {% include "_entry_sidebar.html" %}
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE CONTENT AREA                              -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+
+    <!-- Top Workspace Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <button type="button" onclick="toggleEntrySidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="text-slate-400 font-medium hidden sm:inline">Entry Desk E01</span>
+        <span class="text-slate-300 hidden sm:inline">&gt;</span>
+        <span class="text-slate-800 font-bold">Entry &amp; Visits</span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-xs">
+        <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-slate-50 text-slate-700 border border-slate-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Idukki · Main store</span>
+        </span>
+        <button type="button" onclick="showToast('Entry notifications active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-200">
+            {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'TG' }}
+          </div>
+          <div class="leading-tight hidden sm:block">
+            <p class="font-bold text-slate-800 text-xs">{{ current_user.full_name if current_user is defined and current_user else 'Tara George' }}</p>
+            <p class="text-[10px] text-slate-400 font-medium">{{ user_role_label | default('Entry staff') }}</p>
+          </div>
+          <a
+            href="{{ logout_url | default('/logout') }}"
+            class="ml-1 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition"
+          >
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 lg:pb-8 w-full space-y-5">
+      <!-- Title & Action Buttons -->
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Entry &amp; Visits</h2>
+          <p class="text-sm font-medium text-slate-500 mt-1">Welcome each group. Keep every visit linked.</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <button
+            type="button"
+            onclick="openQrLookupModal()"
+            class="px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-qrcode"></i>
+            <span>Scan Driver QR</span>
+          </button>
+          <a
+            href="{{ '/super-admin/entry-visits/new' if is_super_admin_view else '/entry-visits/new' }}"
+            class="px-4 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2"
+          >
+            <i class="fa-solid fa-user-plus"></i>
+            <span>New arrival</span>
+          </a>
+        </div>
+      </div>
+
+      <!-- Row 1: 4 KPI Summary Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Groups arrived</p>
+            <p id="ev-kpi-groups" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">11</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Today · 21 Oct 2026</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Passengers arrived</p>
+            <p id="ev-kpi-pax" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">146</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Across all vehicle groups</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-user-group"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Awaiting staff</p>
+            <p id="ev-kpi-awaiting" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">2</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Select one staff member per group</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 border border-amber-200/80 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Active visits</p>
+            <p id="ev-kpi-active" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">11</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Tour, shopping and billing</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-regular fa-file-lines"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-Navigation Tabs Row -->
+      <div class="flex items-center justify-between border-b border-slate-200 pb-0.5">
+        <div class="flex items-center gap-6 text-xs font-bold">
+          <button type="button" onclick="switchEntrySubTab('today')" id="ev-tab-today" class="pb-2.5 border-b-2 border-[#13382c] text-slate-900 cursor-pointer transition">Today's visits</button>
+          <button type="button" onclick="switchEntrySubTab('drivers')" id="ev-tab-drivers" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-700 cursor-pointer transition">All drivers</button>
+          <button type="button" onclick="switchEntrySubTab('history')" id="ev-tab-history" class="pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-700 cursor-pointer transition">Visit history</button>
+        </div>
+        <span class="text-xs font-medium text-slate-500 flex items-center gap-1.5 pb-2">
+          <i class="fa-regular fa-calendar text-slate-400"></i>
+          <span>21 Oct 2026</span>
+        </span>
+      </div>
+
+      <!-- Main 8/4 Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left 8 Cols: Today's Visits Table -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <h3 id="ev-table-heading" class="text-sm font-bold text-slate-900">Today's visits</h3>
+              <span id="ev-table-count-pill" class="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-bold">11</span>
+            </div>
+            <span id="ev-table-shown-label" class="text-[11px] font-medium text-slate-400">6 shown · 11 visits today</span>
+          </div>
+
+          <!-- Search & Filter Controls -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+            <div class="md:col-span-6">
+              <input
+                id="ev-search-input"
+                type="text"
+                oninput="renderEntryVisitsTable()"
+                placeholder="Search driver, mobile or vehicle..."
+                class="w-full px-3.5 py-2 bg-slate-50/70 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+              >
+            </div>
+            <div class="md:col-span-3">
+              <select
+                id="ev-service-filter"
+                onchange="renderEntryVisitsTable()"
+                class="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+              >
+                <option value="ALL" selected>All services</option>
+                <option value="Garden + purchase">Garden + purchase</option>
+                <option value="Purchase only">Purchase only</option>
+              </select>
+            </div>
+            <div class="md:col-span-3">
+              <select
+                id="ev-status-filter"
+                onchange="renderEntryVisitsTable()"
+                class="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+              >
+                <option value="ALL" selected>All visit statuses</option>
+                <option value="Shopping">Shopping</option>
+                <option value="At cash">At cash</option>
+                <option value="Tour ongoing">Tour ongoing</option>
+                <option value="Awaiting staff">Awaiting staff</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Responsive Horizontal Scroll Table Wrapper -->
+          <div class="overflow-x-auto -mx-2 px-2">
+            <div class="min-w-[660px] lg:min-w-0">
+              <!-- Table Headers -->
+              <div class="grid grid-cols-[0.85fr_1.2fr_1.1fr_0.55fr_1.15fr_1.05fr_1fr_0.3fr] px-3 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+                <div>Visit / arrival</div>
+                <div>Driver</div>
+                <div>Vehicle</div>
+                <div class="text-center">Guests</div>
+                <div>Service</div>
+                <div>Assigned staff</div>
+                <div>Status</div>
+                <div></div>
+              </div>
+
+              <div id="ev-visits-list" class="divide-y divide-slate-100"></div>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+            <span id="ev-pagination-label">Showing 1-6 of 11 visits</span>
+            <div class="flex items-center gap-1.5">
+              <button type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-500 font-semibold">Previous</button>
+              <button type="button" class="w-6 h-6 rounded-full bg-[#13382c] text-white font-bold text-[10px]">1</button>
+              <button type="button" class="w-6 h-6 rounded-full bg-slate-100 text-slate-600 font-bold text-[10px]">2</button>
+              <button type="button" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 font-semibold">Next</button>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-slate-100 flex items-center gap-2 text-[11px] text-slate-500">
+            <i class="fa-regular fa-circle-check text-emerald-700"></i>
+            <span>Every visit keeps its own driver, vehicle and staff link.</span>
+          </div>
+        </div>
+
+        <!-- Right 4 Cols: 3 Stacked Sidebar Cards -->
+        <div class="lg:col-span-4 space-y-4">
+
+          <!-- Card 1: Awaiting Staff -->
+          <div id="awaiting" class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3.5">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Awaiting staff</h3>
+              <span id="ev-awaiting-badge" class="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">2</span>
+            </div>
+            <p class="text-[11px] text-slate-400">Assign a staff member before the visit begins.</p>
+
+            <div id="ev-awaiting-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Card 2: Returning Driver? -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Returning driver?</h3>
+            <p class="text-[11px] text-slate-400">Use the registered mobile or Driver QR.</p>
+
+            <input
+              id="ev-driver-mobile-input"
+              type="text"
+              placeholder="Enter driver mobile number"
+              class="w-full px-3.5 py-2.5 bg-slate-50/70 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+            >
+
+            <button
+              type="button"
+              onclick="findReturningDriver()"
+              class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+            >
+              <i class="fa-solid fa-user-group text-[11px]"></i>
+              <span>Find driver</span>
+            </button>
+          </div>
+
+          <!-- Card 3: Staff Availability -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-900">Staff availability</h3>
+              <span class="text-[11px] font-bold text-emerald-700">2 available</span>
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] flex items-center justify-center">LJ</div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">Latha Jose</p>
+                    <p class="text-[10px] text-slate-400">0 active groups</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold text-emerald-700">Available</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[11px] flex items-center justify-center">AM</div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">Abin Mathew</p>
+                    <p class="text-[10px] text-slate-400">1 active group</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-bold text-emerald-700">Available</span>
+              </div>
+
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50/70 border border-slate-100">
+                <div class="flex items-center gap-2.5">
+                  <div class="w-8 h-8 rounded-full bg-slate-100 text-slate-600 font-bold text-[11px] flex items-center justify-center">AN</div>
+                  <div>
+                    <p class="text-xs font-bold text-slate-900">Anjali Nair</p>
+                    <p class="text-[10px] text-slate-400">3 active groups</p>
+                  </div>
+                </div>
+                <span class="text-[11px] font-semibold text-slate-400">On duty</span>
+              </div>
+            </div>
+
+            <p class="text-[10px] text-slate-400 pt-0.5">One staff handles the selected services.</p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="flex items-center justify-between pt-2 text-[11px] text-slate-400">
+        <span>Last updated today, 2:42 PM</span>
+        <span>Ayurgreen One Core · Entry desk</span>
+      </div>
+    </main>
+  </div>
+
+  <!-- Assign Staff Modal -->
+  <div id="ev-assign-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h4 class="text-sm font-black text-slate-900">Assign Staff to Visit</h4>
+          <p id="ev-assign-sub" class="text-[11px] text-slate-500 mt-0.5">B30 · Rajan George (18 guests)</p>
+        </div>
+        <button type="button" onclick="closeAssignModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs">
+        <label for="ev-assign-staff-select" class="block font-bold text-slate-700">Select available staff</label>
+        <select id="ev-assign-staff-select" class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl font-semibold text-slate-800">
+          <option value="Latha Jose">Latha Jose (Available · 0 groups)</option>
+          <option value="Abin Mathew">Abin Mathew (Available · 1 group)</option>
+          <option value="Anjali Nair">Anjali Nair (On duty · 3 groups)</option>
+        </select>
+        <button type="button" onclick="confirmAssignStaff()" class="w-full py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white font-bold rounded-xl cursor-pointer">
+          Confirm Staff Assignment
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New Arrival Modal -->
+  <div id="ev-arrival-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h4 class="text-sm font-black text-slate-900">Register New Arrival</h4>
+          <p class="text-[11px] text-slate-500 mt-0.5">Create a linked driver, vehicle and guest group visit.</p>
+        </div>
+        <button type="button" onclick="closeNewArrivalModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form onsubmit="submitNewArrival(event)" class="p-5 space-y-3 text-xs">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Driver name</label>
+            <input id="ev-new-driver" required type="text" placeholder="e.g. Manoj Kumar" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Mobile number</label>
+            <input id="ev-new-mobile" required type="text" placeholder="9847000000" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Vehicle number</label>
+            <input id="ev-new-vehicle" required type="text" placeholder="KL 06 CD 1122" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Passengers</label>
+            <input id="ev-new-pax" required type="number" min="1" value="12" class="w-full px-3 py-2 border border-slate-200 rounded-xl">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Service</label>
+          <select id="ev-new-service" class="w-full px-3 py-2 border border-slate-200 rounded-xl font-semibold">
+            <option value="Garden + purchase">Garden + purchase</option>
+            <option value="Purchase only">Purchase only</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white font-bold rounded-xl cursor-pointer">
+          Register Visit
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="ev-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const ENTRY_VISITS_STORAGE_KEY = 'ayurgreen_entry_visits_v1';
+    const DEFAULT_VISIT_RECORDS = [
+      { code: 'B27', arrival: '1:10 PM', driver: 'Rajesh Kumar', driverId: 'DR-00125', mobile: '9847011225', vehicle: 'KL 06 AB 1234', vehicleType: 'Bus', guests: 45, service: 'Garden + purchase', staff: 'Anjali Nair', status: 'Shopping', tone: 'emerald' },
+      { code: 'S08', arrival: '1:25 PM', driver: 'Arun Kumar', driverId: 'DR-00210', mobile: '9847022110', vehicle: 'KL 07 CD 5678', vehicleType: 'Sedan', guests: 2, service: 'Purchase only', staff: 'Meera Thomas', status: 'At cash', tone: 'amber' },
+      { code: 'B28', arrival: '1:40 PM', driver: 'Suresh Babu', driverId: 'DR-00141', mobile: '9847033141', vehicle: 'KL 09 EF 2201', vehicleType: 'Bus', guests: 32, service: 'Garden + purchase', staff: 'Vishnu Raj', status: 'Tour ongoing', tone: 'sky' },
+      { code: 'V14', arrival: '2:05 PM', driver: 'Niyas Ali', driverId: 'DR-00183', mobile: '9847044183', vehicle: 'KL 08 GH 9087', vehicleType: 'Van', guests: 7, service: 'Purchase only', staff: 'Fathima P', status: 'Shopping', tone: 'emerald' },
+      { code: 'B30', arrival: '2:35 PM', driver: 'Rajan George', driverId: 'DR-00197', mobile: '9847055197', vehicle: 'KL 10 LM 6630', vehicleType: 'Mini bus', guests: 18, service: 'Garden + purchase', staff: '', status: 'Awaiting staff', tone: 'amber' },
+      { code: 'S09', arrival: '2:38 PM', driver: 'Sajeev K', driverId: 'DR-00226', mobile: '9847066226', vehicle: 'KL 04 NP 7231', vehicleType: 'Sedan', guests: 3, service: 'Purchase only', staff: '', status: 'Awaiting staff', tone: 'amber' }
+    ];
+
+    function loadVisitRecords() {
+      try {
+        const raw = localStorage.getItem(ENTRY_VISITS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_VISIT_RECORDS));
+    }
+
+    function saveVisitRecords() {
+      try {
+        localStorage.setItem(ENTRY_VISITS_STORAGE_KEY, JSON.stringify(visitRecords));
+      } catch (e) {}
+    }
+
+    const visitRecords = loadVisitRecords();
+
+    let activeSubTab = 'today';
+    let assignTargetCode = null;
+
+    function showToast(msg) {
+      const t = document.getElementById('ev-toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function statusPillClass(tone) {
+      if (tone === 'emerald') return 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
+      if (tone === 'sky') return 'bg-sky-50 text-sky-700 border-sky-200/80';
+      return 'bg-amber-50 text-amber-800 border-amber-200/80';
+    }
+
+    function codeBadgeClass(code) {
+      return code.startsWith('B')
+        ? 'bg-sky-50 text-sky-800 border-sky-200'
+        : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+    }
+
+    function renderEntryVisitsTable() {
+      const q = (document.getElementById('ev-search-input')?.value || '').trim().toLowerCase();
+      const serviceFilter = document.getElementById('ev-service-filter')?.value || 'ALL';
+      const statusFilter = document.getElementById('ev-status-filter')?.value || 'ALL';
+
+      const filtered = visitRecords.filter(v => {
+        const matchesService = serviceFilter === 'ALL' || v.service === serviceFilter;
+        const matchesStatus = statusFilter === 'ALL' || v.status === statusFilter;
+        const matchesQ = !q || [v.code, v.driver, v.driverId, v.mobile, v.vehicle, v.staff].some(x => (x || '').toLowerCase().includes(q));
+        return matchesService && matchesStatus && matchesQ;
+      });
+
+      const awaiting = visitRecords.filter(v => !v.staff);
+      const extraCount = Math.max(0, visitRecords.length - DEFAULT_VISIT_RECORDS.length);
+      const extraPax = visitRecords.slice(0, extraCount).reduce((s, v) => s + (Number(v.guests) || 0), 0);
+      document.getElementById('ev-kpi-groups').textContent = String(11 + extraCount);
+      document.getElementById('ev-kpi-pax').textContent = String(146 + extraPax);
+      document.getElementById('ev-kpi-active').textContent = String(11 + extraCount);
+      document.getElementById('ev-table-count-pill').textContent = String(11 + extraCount);
+      document.getElementById('ev-kpi-awaiting').textContent = String(awaiting.length);
+      document.getElementById('ev-awaiting-badge').textContent = String(awaiting.length);
+      document.getElementById('ev-table-shown-label').textContent = `${filtered.length} shown · ${11 + extraCount} visits today`;
+      document.getElementById('ev-pagination-label').textContent = `Showing 1-${filtered.length} of ${11 + extraCount} visits`;
+
+      const container = document.getElementById('ev-visits-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400">No visits match your filters.</div>`;
+      } else {
+        container.innerHTML = filtered.map(v => {
+          const staffCell = v.staff
+            ? `<p class="font-bold text-slate-900">${v.staff}</p><p class="text-[11px] text-slate-400">Assigned</p>`
+            : `<p class="font-bold text-amber-700">Not assigned</p><button type="button" onclick="openAssignModal('${v.code}')" class="text-[11px] font-bold text-amber-600 hover:underline cursor-pointer">Assign staff</button>`;
+
+          return `
+            <div class="grid grid-cols-[0.85fr_1.2fr_1.1fr_0.55fr_1.15fr_1.05fr_1fr_0.3fr] items-center py-3 px-3 hover:bg-slate-50/70 transition text-xs">
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-md border ${codeBadgeClass(v.code)} font-mono font-bold text-[11px]">${v.code}</span>
+                <p class="text-[10px] text-slate-400 mt-0.5">${v.arrival}</p>
+              </div>
+              <div>
+                <p class="font-bold text-slate-900">${v.driver}</p>
+                <p class="text-[10px] text-slate-400 font-mono">${v.driverId}</p>
+              </div>
+              <div>
+                <p class="font-bold text-slate-900 font-mono text-[11px]">${v.vehicle}</p>
+                <p class="text-[10px] text-slate-400">${v.vehicleType}</p>
+              </div>
+              <div class="text-center font-bold text-slate-900">${v.guests}</div>
+              <div class="text-slate-600 font-medium text-[11px]">${v.service}</div>
+              <div>${staffCell}</div>
+              <div>
+                <span class="inline-block px-2 py-0.5 rounded-full border ${statusPillClass(v.tone)} text-[10px] font-bold">${v.status}</span>
+              </div>
+              <div class="text-right">
+                <a href="/billing/active-groups" title="Open in Billing" class="text-slate-400 hover:text-emerald-700 transition">
+                  <i class="fa-solid fa-arrow-right text-[11px]"></i>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const awaitingContainer = document.getElementById('ev-awaiting-list');
+      if (awaiting.length === 0) {
+        awaitingContainer.innerHTML = `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-800">All arrived groups have assigned staff.</div>`;
+      } else {
+        awaitingContainer.innerHTML = awaiting.map(v => `
+          <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50/70 border border-slate-100">
+            <div>
+              <p class="text-xs font-bold text-slate-900">${v.driver}</p>
+              <p class="text-[11px] text-slate-400">${v.code} · ${v.guests} passengers · ${v.service}</p>
+            </div>
+            <button type="button" onclick="openAssignModal('${v.code}')" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-lg text-xs font-bold text-slate-700 cursor-pointer">
+              Assign
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function switchEntrySubTab(tab) {
+      activeSubTab = tab;
+      ['today', 'drivers', 'history'].forEach(k => {
+        const el = document.getElementById(`ev-tab-${k}`);
+        el.className = k === tab
+          ? 'pb-2.5 border-b-2 border-[#13382c] text-slate-900 cursor-pointer transition'
+          : 'pb-2.5 border-b-2 border-transparent text-slate-400 hover:text-slate-700 cursor-pointer transition';
+      });
+      const titles = { today: "Today's visits", drivers: 'All drivers', history: 'Visit history' };
+      document.getElementById('ev-table-heading').textContent = titles[tab];
+      renderEntryVisitsTable();
+    }
+
+    function openAssignModal(code) {
+      assignTargetCode = code;
+      const v = visitRecords.find(x => x.code === code);
+      if (v) {
+        document.getElementById('ev-assign-sub').textContent = `${v.code} · ${v.driver} (${v.guests} guests)`;
+      }
+      document.getElementById('ev-assign-modal').classList.remove('hidden');
+    }
+
+    function closeAssignModal() {
+      document.getElementById('ev-assign-modal').classList.add('hidden');
+    }
+
+    function confirmAssignStaff() {
+      const staff = document.getElementById('ev-assign-staff-select').value;
+      const v = visitRecords.find(x => x.code === assignTargetCode);
+      if (v) {
+        v.staff = staff;
+        v.status = v.service === 'Garden + purchase' ? 'Tour ongoing' : 'Shopping';
+        v.tone = v.service === 'Garden + purchase' ? 'sky' : 'emerald';
+        saveVisitRecords();
+        showToast(`Assigned ${staff} to ${v.code} (${v.driver})`);
+      }
+      closeAssignModal();
+      renderEntryVisitsTable();
+    }
+
+    function openNewArrivalModal() {
+      document.getElementById('ev-arrival-modal').classList.remove('hidden');
+    }
+
+    function closeNewArrivalModal() {
+      document.getElementById('ev-arrival-modal').classList.add('hidden');
+    }
+
+    function submitNewArrival(e) {
+      e.preventDefault();
+      const driver = document.getElementById('ev-new-driver').value.trim();
+      const mobile = document.getElementById('ev-new-mobile').value.trim();
+      const vehicle = document.getElementById('ev-new-vehicle').value.trim().toUpperCase();
+      const pax = parseInt(document.getElementById('ev-new-pax').value || '1', 10);
+      const service = document.getElementById('ev-new-service').value;
+      const code = `B${31 + visitRecords.length}`;
+      visitRecords.unshift({
+        code,
+        arrival: 'Just now',
+        driver,
+        driverId: `DR-00${230 + visitRecords.length}`,
+        mobile,
+        vehicle,
+        vehicleType: pax > 15 ? 'Mini bus' : 'Sedan',
+        guests: pax,
+        service,
+        staff: '',
+        status: 'Awaiting staff',
+        tone: 'amber'
+      });
+      closeNewArrivalModal();
+      renderEntryVisitsTable();
+      showToast(`Registered arrival ${code} · ${driver}`);
+    }
+
+    function findReturningDriver() {
+      const mobile = (document.getElementById('ev-driver-mobile-input')?.value || '').trim();
+      if (!mobile) {
+        openFindDriverDialog('');
+        return;
+      }
+      const digits = mobile.replace(/\D/g, '');
+      const drivers = getSavedEntryDrivers();
+      const match = drivers.find(d => {
+        const dDigits = (d.mobile || '').replace(/\D/g, '');
+        return digits && (dDigits.endsWith(digits) || digits.endsWith(dDigits) || dDigits.includes(digits));
+      });
+      if (match) {
+        openDriverIdentifiedDialog(match);
+      } else {
+        openRegisterDriverDialog(mobile);
+      }
+    }
+
+    function openQrLookupModal() {
+      openFindDriverDialog('+91 98765 00210');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const tab = new URLSearchParams(window.location.search).get('tab');
+      if (tab && ['today', 'drivers', 'history'].includes(tab)) {
+        switchEntrySubTab(tab);
+      } else {
+        renderEntryVisitsTable();
+      }
+    });
+  </script>
+  {% include "_entry_driver_dialogs.html" %}
+</body>
+</html>

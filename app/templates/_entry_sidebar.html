@@ -1,0 +1,116 @@
+  <!-- Mobile/Tablet Sidebar Backdrop -->
+  <div id="entry-sidebar-backdrop" onclick="toggleEntrySidebar(false)" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"></div>
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: STANDALONE ENTRY DESK E01 SESSION          -->
+  <!-- ======================================================== -->
+  <aside id="entry-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between py-5 px-3 select-none shrink-0 min-h-screen h-screen overflow-y-auto transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-200 ease-out">
+    <div>
+      <!-- Brand Logo Header + Mobile Close -->
+      <div class="flex items-center justify-between px-3 mb-4">
+        <a href="/entry-visits" class="block flex-1 group">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-36 lg:w-40 h-auto object-contain">
+          </div>
+        </a>
+        <button type="button" onclick="toggleEntrySidebar(false)" class="lg:hidden w-8 h-8 rounded-lg text-slate-300 hover:bg-[#1a4939] hover:text-white flex items-center justify-center cursor-pointer" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Station / Role Badge -->
+      <div class="mx-2 mb-5 p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 shadow-inner">
+        <p class="text-xs font-bold text-white tracking-wide">Entry Desk E01</p>
+        <p class="text-[11px] text-slate-400 font-medium mt-0.5">
+          {{ current_user.full_name if current_user is defined and current_user else 'Tara George' }} · {{ user_role_label | default('Entry staff') }}
+        </p>
+      </div>
+
+      <!-- Standalone Entry & Visits Navigation -->
+      <nav class="space-y-1 text-xs font-medium px-1">
+        <a href="/entry-visits" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'entry-visits' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-users w-4 text-center {{ 'text-emerald-400' if active_tab == 'entry-visits' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Today's visits</span>
+        </a>
+
+        <a href="/entry-visits/new" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'entry-visits-new' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-user-plus w-4 text-center {{ 'text-emerald-400' if active_tab == 'entry-visits-new' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Record new arrival</span>
+        </a>
+
+        <a href="/entry-visits?tab=drivers" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
+          <i class="fa-solid fa-id-card w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
+          <span>All drivers</span>
+        </a>
+
+        <a href="/entry-visits?tab=history" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
+          <i class="fa-solid fa-clock-rotate-left w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
+          <span>Visit history</span>
+        </a>
+
+        <a href="/entry-visits/staff" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'entry-visits-staff' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-user-check w-4 text-center {{ 'text-emerald-400' if active_tab == 'entry-visits-staff' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Staff assignment</span>
+        </a>
+
+        <a href="/entry-visits/my-visits" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'entry-visits-my-visits' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-id-badge w-4 text-center {{ 'text-emerald-400' if active_tab == 'entry-visits-my-visits' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>My visits</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Section -->
+    <div class="px-2 pt-4 space-y-3">
+      <div class="bg-[#0d271f] p-3.5 rounded-xl border border-emerald-950/60 shadow-inner">
+        <p class="text-xs font-bold text-white mb-0.5">Welcome each group.</p>
+        <p class="text-[11px] text-slate-400 font-medium leading-relaxed">
+          Keep every visit, driver and staff link separate.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-emerald-950/70 flex items-center justify-between text-[11px] text-slate-400 px-1">
+        <span class="font-mono tracking-wider uppercase text-[10px]">Ayurgreen One Core</span>
+        {% if is_manager_or_admin is not defined or is_manager_or_admin %}
+        <a href="/dashboard" class="hover:text-white transition flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile / Tablet Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 text-[10px] font-bold shadow-lg">
+    <a href="/entry-visits" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'entry-visits' else 'text-slate-500' }}">
+      <i class="fa-solid fa-users text-sm mb-0.5"></i>
+      <span>Visits</span>
+    </a>
+    <a href="/entry-visits/new" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'entry-visits-new' else 'text-slate-500' }}">
+      <i class="fa-solid fa-user-plus text-sm mb-0.5"></i>
+      <span>Arrival</span>
+    </a>
+    <a href="/entry-visits/staff" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'entry-visits-staff' else 'text-slate-500' }}">
+      <i class="fa-solid fa-user-check text-sm mb-0.5"></i>
+      <span>Staff</span>
+    </a>
+    <a href="/entry-visits/my-visits" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'entry-visits-my-visits' else 'text-slate-500' }}">
+      <i class="fa-solid fa-id-badge text-sm mb-0.5"></i>
+      <span>My visits</span>
+    </a>
+  </nav>
+
+  <script>
+    function toggleEntrySidebar(open) {
+      const aside = document.getElementById('entry-sidebar');
+      const backdrop = document.getElementById('entry-sidebar-backdrop');
+      if (!aside || !backdrop) return;
+      if (open) {
+        aside.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        aside.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+  </script>

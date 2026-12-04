@@ -1,0 +1,314 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Dashboard{% endblock %}
+
+{% block billing_content %}
+<div id="pane-dashboard" class="space-y-6">
+  <!-- Page Header -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Billing Dashboard</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Counter B01 overview · Live throughput, ready orders &amp; cash queue</p>
+    </div>
+    <div class="flex items-center gap-4 text-xs font-bold">
+      <a href="/billing/active-groups" class="text-slate-600 hover:text-emerald-800 transition">
+        Active groups <span class="text-slate-900">11</span>
+      </a>
+      <span class="text-slate-300">•</span>
+      <a href="/billing/held-bills" class="text-amber-700 hover:text-amber-800 transition">
+        Held bills <span id="top-held-count" class="text-amber-800">2</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Row 1: 4 Billing KPI Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+    <div class="bg-[#13382c] p-5 rounded-2xl shadow-xs text-white flex items-center justify-between border border-emerald-900/60">
+      <div>
+        <p class="text-xs font-medium text-emerald-300">Today's Billed Value</p>
+        <p class="text-3xl font-black text-white mt-1.5 font-mono">₹84,500</p>
+        <p class="text-xs font-medium text-emerald-400 mt-1">68 bills prepared</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-900/60 text-emerald-400 border border-emerald-700/50 flex items-center justify-center text-xl shadow-xs">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+      </div>
+    </div>
+
+    <a href="/billing" class="text-left bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-emerald-500 shadow-xs transition flex items-center justify-between group">
+      <div>
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Ready for Billing</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-mono">4</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Across 11 active visits</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+        <i class="fa-solid fa-cart-shopping"></i>
+      </div>
+    </a>
+
+    <a href="/billing/sent-to-cash" class="text-left bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-emerald-500 shadow-xs transition flex items-center justify-between group">
+      <div>
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Sent to Cash C01</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-mono">3</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">2 awaiting · 1 cleared</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+        <i class="fa-solid fa-paper-plane"></i>
+      </div>
+    </a>
+
+    <a href="/billing/held-bills" class="text-left bg-white p-5 rounded-2xl border border-slate-200/90 hover:border-amber-400 shadow-xs transition flex items-center justify-between group">
+      <div>
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Held Bills</p>
+        <p id="bd-kpi-held-count" class="text-3xl font-black text-amber-700 mt-1.5 font-mono">2</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">₹1,450 provisional drafts</p>
+      </div>
+      <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center text-xl group-hover:scale-105 transition-transform">
+        <i class="fa-regular fa-clock"></i>
+      </div>
+    </a>
+  </div>
+
+  <!-- Row 2: Billing Station Activity Strip -->
+  <div class="bg-white p-4 px-6 rounded-2xl border border-slate-200/90 shadow-xs flex flex-wrap items-center justify-between gap-4">
+    <div class="flex flex-wrap items-center gap-6 text-xs">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+        <div>
+          <p class="font-bold text-slate-900">Billing Counter B01</p>
+          <p class="text-[11px] text-slate-400">Operator: {{ current_user.full_name if current_user is defined and current_user else 'Staff' }}</p>
+        </div>
+      </div>
+      <div class="h-8 w-px bg-slate-200 hidden sm:block"></div>
+      <div>
+        <p class="text-[11px] text-slate-400 font-medium">Avg Bill Value</p>
+        <p class="font-black font-mono text-slate-900 text-sm">₹1,242</p>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-400 font-medium">Items Scanned</p>
+        <p class="font-black font-mono text-slate-900 text-sm">214 units</p>
+      </div>
+      <div>
+        <p class="text-[11px] text-slate-400 font-medium">Scanner Status</p>
+        <p class="font-bold text-emerald-700 text-xs">BOXP QPS120 Ready</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-2.5">
+      <a href="/billing/held-bills" class="px-3.5 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition">
+        Held Bills
+      </a>
+      <a href="/billing" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl text-xs font-bold shadow-xs transition flex items-center gap-2">
+        <i class="fa-solid fa-barcode text-xs"></i>
+        <span>Open Live Billing</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Row 3: 2-Column Main Billing Dashboard Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols -->
+    <div class="lg:col-span-8 space-y-5">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Hourly Billing Throughput</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Bills prepared at Counter B01 by hour</p>
+          </div>
+          <div class="flex items-center gap-4 text-[11px] font-semibold">
+            <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2 h-2 rounded-full bg-[#13382c]"></span> Completed</span>
+            <span class="flex items-center gap-1.5 text-slate-600"><span class="w-2 h-2 rounded-full bg-[#c99e5a]"></span> Current hour</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-6 gap-4 items-end h-36 pt-4 border-b border-slate-100 pb-3">
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold text-slate-500">₹8.5k</span>
+            <div class="w-10 bg-[#13382c] rounded-t-lg h-12"></div>
+            <span class="text-[11px] font-medium text-slate-500">9 AM</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold text-slate-500">₹12k</span>
+            <div class="w-10 bg-[#13382c] rounded-t-lg h-16"></div>
+            <span class="text-[11px] font-medium text-slate-500">10 AM</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold text-slate-500">₹18k</span>
+            <div class="w-10 bg-[#13382c] rounded-t-lg h-24"></div>
+            <span class="text-[11px] font-medium text-slate-500">11 AM</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold text-slate-500">₹16k</span>
+            <div class="w-10 bg-[#13382c] rounded-t-lg h-20"></div>
+            <span class="text-[11px] font-medium text-slate-500">12 PM</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold text-slate-500">₹14k</span>
+            <div class="w-10 bg-[#13382c] rounded-t-lg h-[72px]"></div>
+            <span class="text-[11px] font-medium text-slate-500">1 PM</span>
+          </div>
+          <div class="flex flex-col items-center gap-1.5">
+            <span class="text-[10px] font-mono font-bold text-amber-700">₹16k</span>
+            <div class="w-10 bg-[#c99e5a] rounded-t-lg h-20"></div>
+            <span class="text-[11px] font-bold text-slate-700">2 PM</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-xs overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Orders Ready for Billing</h3>
+            <p class="text-xs text-slate-400 mt-0.5">Select any order to load its items directly in Billing Counter</p>
+          </div>
+          <a href="/billing" class="text-xs font-bold text-emerald-700 hover:text-emerald-800">Open Counter →</a>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-slate-100 bg-slate-50/70">
+                <th class="py-3 px-5">Order</th>
+                <th class="py-3 px-5">Customer / Group</th>
+                <th class="py-3 px-5">Staff</th>
+                <th class="py-3 px-5 text-right">Estimate</th>
+                <th class="py-3 px-5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-5 font-mono font-bold text-slate-900">ORD-008126</td>
+                <td class="py-3.5 px-5">
+                  <p class="font-bold text-slate-900">Asha Menon</p>
+                  <p class="text-[11px] text-slate-400">Visit B30 · Rajan George</p>
+                </td>
+                <td class="py-3.5 px-5 text-slate-600">Latha Jose · 3 items</td>
+                <td class="py-3.5 px-5 text-right font-mono font-bold text-slate-900">₹1,000</td>
+                <td class="py-3.5 px-5 text-right">
+                  <a href="/billing?order=ORD-008126" class="inline-block px-3 py-1.5 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-lg text-[11px] font-bold transition">Bill Now →</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-5 font-mono font-bold text-slate-900">ORD-008127</td>
+                <td class="py-3.5 px-5">
+                  <p class="font-bold text-slate-900">Customer 02</p>
+                  <p class="text-[11px] text-slate-400">Visit B30 · Rajan George</p>
+                </td>
+                <td class="py-3.5 px-5 text-slate-600">Latha Jose · 2 items</td>
+                <td class="py-3.5 px-5 text-right font-mono font-bold text-slate-900">₹600</td>
+                <td class="py-3.5 px-5 text-right">
+                  <a href="/billing?order=ORD-008127" class="inline-block px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold transition">Bill Now →</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-5 font-mono font-bold text-slate-900">ORD-008130</td>
+                <td class="py-3.5 px-5">
+                  <p class="font-bold text-slate-900">Customer 01</p>
+                  <p class="text-[11px] text-slate-400">Visit S08 · Arun Kumar</p>
+                </td>
+                <td class="py-3.5 px-5 text-slate-600">Meera Thomas · 1 item</td>
+                <td class="py-3.5 px-5 text-right font-mono font-bold text-slate-900">₹600</td>
+                <td class="py-3.5 px-5 text-right">
+                  <a href="/billing?order=ORD-008130" class="inline-block px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold transition">Bill Now →</a>
+                </td>
+              </tr>
+              <tr class="hover:bg-slate-50/80 transition">
+                <td class="py-3.5 px-5 font-mono font-bold text-slate-900">ORD-008131</td>
+                <td class="py-3.5 px-5">
+                  <p class="font-bold text-slate-900">Customer 06</p>
+                  <p class="text-[11px] text-slate-400">Visit B27 · Rajesh Kumar</p>
+                </td>
+                <td class="py-3.5 px-5 text-slate-600">Anjali Nair · 2 items</td>
+                <td class="py-3.5 px-5 text-right font-mono font-bold text-slate-900">₹850</td>
+                <td class="py-3.5 px-5 text-right">
+                  <a href="/billing?order=ORD-008131" class="inline-block px-3 py-1.5 bg-white hover:bg-emerald-50 text-emerald-800 border border-emerald-200 rounded-lg text-[11px] font-bold transition">Bill Now →</a>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols -->
+    <div class="lg:col-span-4 space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Billing Attention Queues</h3>
+          <span class="text-[11px] font-semibold text-slate-400">3 active</span>
+        </div>
+
+        <a href="/billing" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200/80 flex items-center justify-between text-left transition">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Ready orders waiting</p>
+            <p class="text-[11px] text-slate-500">4 customer orders from visits B30, S08, B27</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 font-bold text-xs">4 ›</span>
+        </a>
+
+        <a href="/billing/held-bills" class="w-full p-3.5 rounded-xl bg-amber-50/50 hover:bg-amber-50 border border-amber-200/80 flex items-center justify-between text-left transition">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Held bills expiring</p>
+            <p class="text-[11px] text-slate-500">Resume or recheck stock before handoff</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-amber-100 text-amber-800 font-bold text-xs">2 ›</span>
+        </a>
+
+        <a href="/billing/sent-to-cash" class="w-full p-3.5 rounded-xl bg-slate-50 hover:bg-sky-50/60 border border-slate-200/80 flex items-center justify-between text-left transition">
+          <div>
+            <p class="text-xs font-bold text-slate-800">Awaiting payment at C01</p>
+            <p class="text-[11px] text-slate-500">Amend before cash settlement if needed</p>
+          </div>
+          <span class="px-2 py-0.5 rounded-lg bg-sky-100 text-sky-800 font-bold text-xs">2 ›</span>
+        </a>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Recent Bills Sent to Cash</h3>
+          <a href="/billing/sent-to-cash" class="text-xs font-bold text-emerald-700 hover:text-emerald-800">View all →</a>
+        </div>
+        <div class="space-y-2.5 text-xs">
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+            <div>
+              <p class="font-mono font-bold text-slate-900">BILL-008126</p>
+              <p class="text-[11px] text-slate-500">Asha Menon · B30</p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono font-bold text-slate-900">₹1,000</p>
+              <span class="text-[10px] font-bold text-amber-700">Awaiting</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
+            <div>
+              <p class="font-mono font-bold text-slate-900">BILL-008125</p>
+              <p class="text-[11px] text-slate-500">Rahul Verma · B27</p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono font-bold text-slate-900">₹3,400</p>
+              <span class="text-[10px] font-bold text-amber-700">Awaiting</span>
+            </div>
+          </div>
+          <div class="p-3 rounded-xl bg-emerald-50/40 border border-emerald-200/70 flex items-center justify-between">
+            <div>
+              <p class="font-mono font-bold text-slate-900">BILL-008123</p>
+              <p class="text-[11px] text-slate-500">Deepa Nair · S08</p>
+            </div>
+            <div class="text-right">
+              <p class="font-mono font-bold text-slate-900">₹1,800</p>
+              <span class="text-[10px] font-bold text-emerald-700">Paid &amp; Cleared</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const heldOnly = getHeldDrafts().filter(d => d.status === 'Held');
+    const bdHeld = document.getElementById('bd-kpi-held-count');
+    if (bdHeld) bdHeld.innerText = String(heldOnly.length);
+  });
+</script>
+{% endblock %}

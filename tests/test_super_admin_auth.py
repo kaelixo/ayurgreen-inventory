@@ -80,6 +80,15 @@ async def test_manager_dashboard_login_and_protection(client: AsyncClient, db_se
         assert resp.status_code == 302
         assert resp.headers["location"].startswith("/login?next=")
 
+    # 1b. Unauthenticated request to /assigned-staff redirects to Staff Workspace login
+    guide_unauth = await client.get("/assigned-staff", follow_redirects=False)
+    assert guide_unauth.status_code == 302
+    assert guide_unauth.headers["location"].startswith("/assigned-staff/login?next=")
+
+    guide_login_page = await client.get("/assigned-staff/login")
+    assert guide_login_page.status_code == 200
+    assert "Sign in to Staff Workspace" in guide_login_page.text
+
     # 2. Workspace login page renders cleanly on /login, /user/login, /staff/login, /manager/login
     for login_path in ("/login", "/user/login", "/staff/login", "/manager/login"):
         login_page = await client.get(login_path)
@@ -116,6 +125,60 @@ async def test_manager_dashboard_login_and_protection(client: AsyncClient, db_se
     already_authed = await client.get("/login?next=//evil.com", follow_redirects=False)
     assert already_authed.status_code == 302
     assert already_authed.headers["location"] == "/dashboard"
+
+    # 5b. Manager can access Cash Counter Daily Closing & Delivery Counter pages
+    dc_resp = await client.get("/daily-closing")
+    assert dc_resp.status_code == 200
+    assert "Daily Closing" in dc_resp.text
+    assert "Cash denomination count" in dc_resp.text
+    assert "Submit Closing for Review" in dc_resp.text
+
+    ev_resp = await client.get("/entry-visits")
+    assert ev_resp.status_code == 200
+    assert "Entry &amp; Visits" in ev_resp.text
+    assert "Awaiting staff" in ev_resp.text
+    assert "Returning driver?" in ev_resp.text
+
+    ev_new_resp = await client.get("/entry-visits/new")
+    assert ev_new_resp.status_code == 200
+    assert "Record new arrival" in ev_new_resp.text
+    assert "1. Driver identification" in ev_new_resp.text
+    assert "Ready to confirm" in ev_new_resp.text
+
+    ev_staff_resp = await client.get("/entry-visits/staff")
+    assert ev_staff_resp.status_code == 200
+    assert "Entry &amp; Visit staff" in ev_staff_resp.text
+    assert "Assign &amp; notify" in ev_staff_resp.text
+
+    ev_my_resp = await client.get("/entry-visits/my-visits")
+    assert ev_my_resp.status_code == 200
+    assert "My visits" in ev_my_resp.text
+    assert "New group assigned" in ev_my_resp.text
+
+    for guide_path, expected_text in (
+        ("/assigned-staff", "My visits"),
+        ("/assigned-staff/garden-tours", "Garden tour"),
+        ("/assigned-staff/purchase-assistance", "Customer orders"),
+        ("/assigned-staff/order-sent", "Order sent to billing"),
+        ("/assigned-staff/my-orders", "My orders"),
+        ("/assigned-staff/notifications", "Notifications"),
+    ):
+        g_resp = await client.get(guide_path)
+        assert g_resp.status_code == 200
+        assert expected_text in g_resp.text
+
+    for del_path, expected_heading in (
+        ("/delivery", "Delivery Overview"),
+        ("/delivery/preparation", "Prepare Order"),
+        ("/delivery/ready", "Ready for Collection"),
+        ("/delivery/handover", "Verify Handover"),
+        ("/delivery/handover/complete", "Handover Complete"),
+        ("/delivery/completed", "Completed Orders"),
+        ("/delivery/exceptions", "Delivery Exceptions"),
+    ):
+        del_resp = await client.get(del_path)
+        assert del_resp.status_code == 200
+        assert expected_heading in del_resp.text
 
     # 6. Manager cookie does NOT unlock /super-admin
     sa_resp = await client.get("/super-admin", follow_redirects=False)
@@ -192,7 +255,7 @@ async def test_staff_user_creation_login_and_role_permissions(client: AsyncClien
     assert '<span>Driver Incentives</span>' not in dash.text
     assert "Today's collections" not in dash.text
 
-    # 4. Sahmak can access her permitted pages (Billing Dashboard, Billing Counter, and Billing Reports)
+    # 4. Sahmak can access her permitted dedicated Billing pages and Billing Reports
     billing_dash = await client.get("/billing/dashboard")
     assert billing_dash.status_code == 200
     assert "Billing Dashboard" in billing_dash.text
@@ -200,14 +263,86 @@ async def test_staff_user_creation_login_and_role_permissions(client: AsyncClien
 
     billing_page = await client.get("/billing")
     assert billing_page.status_code == 200
+    assert "Billing Counter" in billing_page.text
     assert "Sahmak" in billing_page.text
     assert "Billing staff" in billing_page.text
+    assert 'href="/billing/active-groups"' in billing_page.text
+    assert 'href="/billing/held-bills"' in billing_page.text
+    assert 'href="/billing/sent-to-cash"' in billing_page.text
+    assert 'href="/billing/returns"' in billing_page.text
+    assert 'href="/billing/daily-summary"' in billing_page.text
+
+    active_groups_page = await client.get("/billing/active-groups")
+    assert active_groups_page.status_code == 200
+    assert "Active Groups" in active_groups_page.text
+    assert "Open customer billing" in active_groups_page.text
+
+    held_bills_page = await client.get("/billing/held-bills")
+    assert held_bills_page.status_code == 200
+    assert "Held Bills" in held_bills_page.text
+    assert "Resume draft" in held_bills_page.text
+
+    sent_cash_page = await client.get("/billing/sent-to-cash")
+    assert sent_cash_page.status_code == 200
+    assert "Sent to Cash" in sent_cash_page.text
+    assert "View bill details" in sent_cash_page.text
+    assert "Request item changes" in sent_cash_page.text
+
+    returns_page = await client.get("/billing/returns")
+    assert returns_page.status_code == 200
+    assert "Returns" in returns_page.text
+    assert "Return responsibilities" in returns_page.text
+    assert "Prepare return request" in returns_page.text
+    assert "View original bill" in returns_page.text
+
+    daily_summary_page = await client.get("/billing/daily-summary")
+    assert daily_summary_page.status_code == 200
+    assert "Daily Billing Summary" in daily_summary_page.text
+    assert "Daily Summary" in daily_summary_page.text
+    assert "Billing activity today" in daily_summary_page.text
+    assert "Payment and return context" in daily_summary_page.text
+
+    billing_reports_page = await client.get("/billing/reports")
+    assert billing_reports_page.status_code == 200
+    assert "Available report views" in billing_reports_page.text
+    assert "Generate PDF / CSV" in billing_reports_page.text
+    assert 'href="/billing/reports"' in billing_reports_page.text
+
+    report_export_page = await client.get("/billing/reports/export")
+    assert report_export_page.status_code == 200
+    assert "Report Export Ready" in report_export_page.text
+    assert "Download PDF" in report_export_page.text
+    assert "Download CSV" in report_export_page.text
+
+    bill_history_page = await client.get("/billing/bill-history")
+    assert bill_history_page.status_code == 200
+    assert "Bill History" in bill_history_page.text
+    assert "Trace the selected bill" in bill_history_page.text
+    assert "Open revision history" in bill_history_page.text
+    assert 'href="/billing/bill-history"' in bill_history_page.text
+
+    bill_details_page = await client.get("/billing/bill-details?bill=BILL-008126")
+    assert bill_details_page.status_code == 200
+    assert "Bill Details &amp; Revision History" in bill_details_page.text
+    assert "Customer and handoff" in bill_details_page.text
+
+    return_new_page = await client.get("/billing/returns/new")
+    assert return_new_page.status_code == 200
+    assert "New Return Request" in return_new_page.text
+    assert "Submit return request" in return_new_page.text
+
+    return_submitted_page = await client.get("/billing/returns/submitted")
+    assert return_submitted_page.status_code == 200
+    assert "Return Request Submitted" in return_submitted_page.text
+    assert "Back to return register" in return_submitted_page.text
+    assert "Detailed billing report" in daily_summary_page.text
+    assert "View bill history" in daily_summary_page.text
 
     reports_res = await client.get("/reports")
     assert reports_res.status_code == 200
 
     # 5. Server enforces 403 Access Restricted on Inventory and non-permitted modules
-    for blocked_path in ("/overview", "/products", "/cash", "/pending-payments", "/paid-bills", "/purchase-orders", "/stock-audit", "/settings"):
+    for blocked_path in ("/overview", "/products", "/cash", "/pending-payments", "/paid-bills", "/daily-closing", "/delivery", "/delivery/preparation", "/delivery/exceptions", "/entry-visits", "/entry-visits/new", "/entry-visits/staff", "/entry-visits/my-visits", "/assigned-staff", "/assigned-staff/garden-tours", "/purchase-orders", "/stock-audit", "/settings"):
         blocked = await client.get(blocked_path, follow_redirects=False)
         assert blocked.status_code == 403
         assert "Access Restricted" in blocked.text

@@ -1,0 +1,325 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Report Export Ready</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Download the same filtered billing records with their reporting cutoff.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Report</p>
+        <p id="re-kpi-report" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">Billing</p>
+        <p id="re-kpi-report-sub" class="text-[11px] font-medium text-slate-400 mt-1">Register export</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Valid bills</p>
+        <p id="re-kpi-bills" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">11</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Current selected scope</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Date basis</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">Prepared</p>
+        <p id="re-kpi-date" class="text-[11px] font-medium text-slate-400 mt-1">27 Nov 2026</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Formats</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">PDF / CSV</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Same filtered records</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Report Export Ready Card -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-5">
+      <h3 class="text-sm font-bold text-slate-900">Report export ready</h3>
+
+      <!-- Green Success Banner -->
+      <div class="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[13px]"></i>
+          <span>Export generated successfully</span>
+        </p>
+        <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+          The generated report uses the current filter snapshot and includes its cutoff.
+        </p>
+      </div>
+
+      <!-- Summary Rows -->
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Report</span>
+          <span id="re-detail-report" class="font-bold text-slate-900">Billing register</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Period</span>
+          <span id="re-detail-period" class="font-bold text-slate-900">27 Nov 2026</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Counter / staff</span>
+          <span id="re-detail-counter" class="font-bold text-slate-900">B01 · Neha</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Included states</span>
+          <span id="re-detail-states" class="font-bold text-slate-900">8 paid + 3 unpaid</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Excluded from valid total</span>
+          <span id="re-detail-excluded" class="font-bold text-slate-900">1 cancelled bill</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Bill value</span>
+          <span id="re-detail-value" class="font-bold text-slate-900 font-mono">₹13,150</span>
+        </div>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        PDF: readable report with totals and source references. CSV: rows for analysis with the same scope.
+      </p>
+
+      <!-- Action Buttons Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <button
+          type="button"
+          onclick="downloadExportPdf()"
+          class="py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Download PDF
+        </button>
+        <button
+          type="button"
+          onclick="downloadExportCsv()"
+          class="py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+        >
+          Download CSV
+        </button>
+        <a
+          href="/billing/reports"
+          class="block text-center py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          Back to reports
+        </a>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Export Checks -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Export checks</h3>
+
+      <p class="text-xs text-slate-500 leading-relaxed">
+        Billing register values are not drawer collections. Refunds and payment-date reporting remain separate.
+      </p>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Permission controls apply</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Staff export only the scope they are authorised to view. Record export actions in audit history.
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const exportViewMeta = {
+    register: {
+      shortTitle: 'Billing',
+      sub: 'Register export',
+      title: 'Billing register',
+      billsCount: '11',
+      states: '8 paid + 3 unpaid',
+      excluded: '1 cancelled bill',
+      value: '₹13,150',
+      rows: [
+        ['BILL-008126', 'Asha Menon', 'B30 · Rajan George', '15:12 (Neha · B01)', '1250', 'Version 2', 'Awaiting payment'],
+        ['BILL-008125', 'Customer 02', 'B27 · Rajesh Kumar', '14:58 (Neha · B01)', '2100', 'Version 1', 'Paid'],
+        ['BILL-008130', 'Customer 01', 'S08 · Arun Kumar', '15:18 (Neha · B01)', '1050', 'Version 1', 'Awaiting payment'],
+        ['BILL-008131', 'Customer 06', 'B27 · Rajesh Kumar', '15:22 (Neha · B01)', '850', 'Version 1', 'Awaiting payment']
+      ]
+    },
+    attribution: {
+      shortTitle: 'Visits',
+      sub: 'Driver attribution export',
+      title: 'Visit and driver attribution',
+      billsCount: '11',
+      states: '3 active visits',
+      excluded: '0 unlinked bills',
+      value: '₹13,150',
+      rows: [
+        ['B30 · Garden + Shop', '18 pax', 'Rajan George · DR-00197', '14:25 (Neha · B01)', '4650', '4 bills', 'Verified'],
+        ['B27 · Garden + Shop', '45 pax', 'Rajesh Kumar · DR-00123', '14:10 (Neha · B01)', '6800', '5 bills', 'Verified'],
+        ['S08 · Purchase only', '2 pax', 'Arun Kumar · DR-00210', '14:40 (Neha · B01)', '1700', '2 bills', 'Verified']
+      ]
+    },
+    held: {
+      shortTitle: 'Held',
+      sub: 'Drafts & cancelled export',
+      title: 'Held and cancelled bills',
+      billsCount: '3',
+      states: '2 held + 1 cancelled',
+      excluded: 'Provisional drafts',
+      value: '₹2,700',
+      rows: [
+        ['DRAFT-008140', 'Customer 03', 'B27 · Rajesh Kumar', '14:42 (Neha · B01)', '850', '3 items', 'Held'],
+        ['DRAFT-008141', 'Customer 01', 'S08 · Arun Kumar', '14:50 (Neha · B01)', '600', '2 items', 'Held'],
+        ['BILL-008126-V1', 'Asha Menon', 'B30 · Rajan George', '15:02 (Neha · B01)', '1000', 'Superseded', 'Cancelled']
+      ]
+    },
+    returns: {
+      shortTitle: 'Returns',
+      sub: 'Return requests export',
+      title: 'Return requests',
+      billsCount: '2',
+      states: '1 pending + 1 completed',
+      excluded: 'Pending inspection',
+      value: '₹700',
+      rows: [
+        ['RET-00412', 'Customer 04', 'B27 · Rajesh Kumar', '13:45 (Neha · B01)', '500', 'Cardamom (80g)', 'Pending cash'],
+        ['RET-00411', 'Deepa Nair', 'S08 · Arun Kumar', '12:55 (Neha · B01)', '200', 'Turmeric (100g)', 'Completed']
+      ]
+    }
+  };
+
+  let activeExportState = {
+    viewKey: 'register',
+    period: '27 Nov 2026',
+    counter: 'B01 · Neha'
+  };
+
+  function initReportExportPage() {
+    const params = new URLSearchParams(window.location.search);
+    const viewKey = params.get('view') || 'register';
+    const fromVal = params.get('from') || '27 Nov 2026';
+    const toVal = params.get('to') || '27 Nov 2026';
+    const counter = params.get('counter') || 'B01 · Neha';
+    const period = fromVal === toVal ? fromVal : `${fromVal} – ${toVal}`;
+
+    activeExportState = { viewKey: viewKey in exportViewMeta ? viewKey : 'register', period, counter };
+    const meta = exportViewMeta[activeExportState.viewKey];
+
+    document.getElementById('re-kpi-report').textContent = meta.shortTitle;
+    document.getElementById('re-kpi-report-sub').textContent = meta.sub;
+    document.getElementById('re-kpi-bills').textContent = meta.billsCount;
+    document.getElementById('re-kpi-date').textContent = period;
+
+    document.getElementById('re-detail-report').textContent = meta.title;
+    document.getElementById('re-detail-period').textContent = period;
+    document.getElementById('re-detail-counter').textContent = counter;
+    document.getElementById('re-detail-states').textContent = meta.states;
+    document.getElementById('re-detail-excluded').textContent = meta.excluded;
+    document.getElementById('re-detail-value').textContent = meta.value;
+  }
+
+  function downloadExportCsv() {
+    const meta = exportViewMeta[activeExportState.viewKey];
+    const generatedAt = new Date().toLocaleString('en-IN');
+    const lines = [
+      `"Report","${meta.title}"`,
+      `"Period","${activeExportState.period}"`,
+      `"Counter / staff","${activeExportState.counter}"`,
+      `"Generated at","${generatedAt}"`,
+      '',
+      '"Reference","Customer","Visit / Driver","Prepared","Amount (INR)","Detail","State"'
+    ];
+    meta.rows.forEach(r => {
+      lines.push(r.map(v => `"${v}"`).join(','));
+    });
+
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `ayurgreen_${activeExportState.viewKey}_report.csv`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast(`Downloaded ${meta.title} CSV`);
+  }
+
+  function downloadExportPdf() {
+    const meta = exportViewMeta[activeExportState.viewKey];
+    const w = window.open('', '_blank', 'width=820,height=640');
+    if (!w) {
+      window.print();
+      return;
+    }
+    const rowsHtml = meta.rows.map(r => `
+      <tr>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;font-family:monospace;">${r[0]}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${r[1]}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${r[2]}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${r[3]}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;text-align:right;font-family:monospace;">₹${Number(r[4]).toLocaleString('en-IN')}</td>
+        <td style="padding:8px;border-bottom:1px solid #e2e8f0;">${r[6]}</td>
+      </tr>
+    `).join('');
+    w.document.write(`
+      <html><head><title>${meta.title} — Ayurgreen</title></head>
+      <body style="font-family:sans-serif;padding:32px;color:#0f172a;">
+        <h2 style="margin:0 0 4px;">Ayurgreen Spices &amp; Herbals — ${meta.title}</h2>
+        <p style="margin:0 0 20px;color:#64748b;font-size:13px;">Period: ${activeExportState.period} · Counter/Staff: ${activeExportState.counter} · Value: ${meta.value}</p>
+        <table style="width:100%;border-collapse:collapse;font-size:12px;">
+          <thead>
+            <tr style="text-align:left;background:#f8fafc;color:#475569;">
+              <th style="padding:8px;border-bottom:2px solid #cbd5e1;">Reference</th>
+              <th style="padding:8px;border-bottom:2px solid #cbd5e1;">Customer</th>
+              <th style="padding:8px;border-bottom:2px solid #cbd5e1;">Visit / Driver</th>
+              <th style="padding:8px;border-bottom:2px solid #cbd5e1;">Prepared</th>
+              <th style="padding:8px;border-bottom:2px solid #cbd5e1;text-align:right;">Amount</th>
+              <th style="padding:8px;border-bottom:2px solid #cbd5e1;">State</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </body></html>
+    `);
+    w.document.close();
+    w.focus();
+    w.print();
+  }
+
+  document.addEventListener('DOMContentLoaded', initReportExportPage);
+</script>
+{% endblock %}

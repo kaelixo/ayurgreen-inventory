@@ -1,0 +1,646 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Returns</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Request a return against a paid bill and follow Accounts approval.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Requests today</p>
+        <p id="ret-kpi-today" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">3</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Billing Counter B01</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Pending approval</p>
+        <p id="ret-kpi-pending" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">No refund paid yet</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Awaiting inspection</p>
+        <p id="ret-kpi-inspection" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Inventory checks condition</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Completed</p>
+        <p id="ret-kpi-completed" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Confirmed by Accounts</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Search, Request Status, Date & New Return Request -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+    <div class="md:col-span-5">
+      <label for="ret-search-input" class="block text-xs font-bold text-slate-700 mb-1.5">Find a return</label>
+      <input
+        id="ret-search-input"
+        type="text"
+        oninput="renderReturnRecords()"
+        placeholder="Request, bill or customer"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+      >
+    </div>
+    <div class="md:col-span-3">
+      <label for="ret-status-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Request status</label>
+      <select
+        id="ret-status-filter"
+        onchange="renderReturnRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="ALL" selected>All statuses</option>
+        <option value="Pending approval">Pending approval</option>
+        <option value="Inspection pending">Inspection pending</option>
+        <option value="Completed">Completed</option>
+      </select>
+    </div>
+    <div class="md:col-span-2">
+      <label for="ret-date-filter" class="block text-xs font-bold text-slate-700 mb-1.5">Date</label>
+      <input
+        id="ret-date-filter"
+        type="text"
+        value="27 Nov 2026"
+        oninput="renderReturnRecords()"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs"
+      >
+    </div>
+    <div class="md:col-span-2 flex justify-end">
+      <button
+        type="button"
+        onclick="openPrepareReturnModal()"
+        class="w-full px-4 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl text-xs font-bold transition shadow-xs cursor-pointer"
+      >
+        New return request
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Records Table -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Records</h3>
+
+      <div class="grid grid-cols-[1.1fr_1.4fr_0.9fr_0.75fr_1.4fr] px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div>Request / bill</div>
+        <div>Customer / visit</div>
+        <div>Requested</div>
+        <div class="text-right pr-2">Amount</div>
+        <div class="text-right">Status</div>
+      </div>
+
+      <div id="ret-records-list" class="space-y-3"></div>
+
+      <p class="text-[11px] text-slate-400 pt-1">Showing selected records · use filters to find a bill</p>
+    </div>
+
+    <!-- Right 4 Cols: Return Responsibilities Panel -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Return responsibilities</h3>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Billing prepares the request</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Approval and refund disbursement happen at Cash / Accounts. Physical stock follows inspection.
+        </p>
+      </div>
+
+      <div class="space-y-3 text-xs pt-1">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Original bill</span>
+          <span class="font-bold text-slate-900">Paid reference required</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Return quantity</span>
+          <span class="font-bold text-slate-900">Within net sold quantity</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Stock status</span>
+          <span class="font-bold text-slate-900">Inspection required</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <a
+          href="/billing/returns/new"
+          class="block text-center w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+        >
+          Prepare return request
+        </a>
+        <button
+          type="button"
+          onclick="openOriginalBillModal()"
+          class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+        >
+          View original bill
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Prepare Return Request Modal -->
+<div id="ret-prepare-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h4 class="text-sm font-black text-slate-900">Prepare return request</h4>
+        <p class="text-[11px] text-slate-500 mt-0.5">Select a paid bill and item within net sold quantity.</p>
+      </div>
+      <button type="button" onclick="closePrepareReturnModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <form id="ret-prepare-form" onsubmit="submitNewReturnRequest(event)" class="p-5 space-y-4 text-xs">
+      <div>
+        <label for="ret-form-bill" class="block font-bold text-slate-700 mb-1.5">Paid bill reference</label>
+        <select
+          id="ret-form-bill"
+          onchange="handleReturnBillChange()"
+          class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl font-semibold text-slate-800 focus:outline-none"
+        ></select>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label for="ret-form-item" class="block font-bold text-slate-700 mb-1.5">Returned item</label>
+          <select
+            id="ret-form-item"
+            onchange="handleReturnItemChange()"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl font-semibold text-slate-800 focus:outline-none"
+          ></select>
+        </div>
+        <div>
+          <label for="ret-form-qty" class="block font-bold text-slate-700 mb-1.5">Return quantity</label>
+          <input
+            id="ret-form-qty"
+            type="number"
+            min="1"
+            value="1"
+            oninput="updateCalculatedReturnAmount()"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl font-bold text-slate-900 focus:outline-none"
+            required
+          >
+          <p id="ret-form-qty-hint" class="text-[10px] text-slate-400 mt-1">Net sold qty: 1</p>
+        </div>
+      </div>
+
+      <div>
+        <label for="ret-form-reason" class="block font-bold text-slate-700 mb-1.5">Return reason</label>
+        <input
+          id="ret-form-reason"
+          type="text"
+          value="Sealed item returned"
+          placeholder="e.g. Sealed item returned, Incorrect item"
+          class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl font-medium text-slate-800 focus:outline-none"
+          required
+        >
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/70 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-emerald-900">Estimated refund request</p>
+          <p class="text-[11px] text-emerald-700">Forwarded to Accounts / Cash for approval</p>
+        </div>
+        <span id="ret-form-amount" class="text-lg font-black font-mono text-emerald-900">₹300</span>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+        <button type="button" onclick="closePrepareReturnModal()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl font-bold text-slate-700 hover:bg-slate-50 cursor-pointer">
+          Cancel
+        </button>
+        <button type="submit" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl font-bold cursor-pointer">
+          Submit return request
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Original Bill & Audit Trail Modal -->
+<div id="ret-bill-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h4 id="ret-modal-heading" class="text-sm font-black text-slate-900 font-mono">BILL-008126 · Paid</h4>
+        <p id="ret-modal-sub" class="text-[11px] text-slate-500 mt-0.5">Asha Menon · B30 · Rajan George</p>
+      </div>
+      <button type="button" onclick="closeOriginalBillModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4 text-xs">
+      <div class="p-3 rounded-xl bg-slate-50 border border-slate-100 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Return request</span>
+          <span id="ret-modal-req" class="font-bold font-mono text-slate-900">RF-00124</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Receipt / Payment</span>
+          <span id="ret-modal-receipt" class="font-bold text-slate-900">RCPT-006218 · Cash</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Return status</span>
+          <span id="ret-modal-status" class="font-bold text-amber-800">Pending approval</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400">Reason</span>
+          <span id="ret-modal-reason" class="font-medium text-slate-700">Sealed item returned</span>
+        </div>
+      </div>
+
+      <div>
+        <p class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">Original Bill Items</p>
+        <div id="ret-modal-items" class="border border-slate-100 rounded-xl divide-y divide-slate-100"></div>
+      </div>
+
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-sm">
+        <span class="font-semibold text-slate-500">Original Bill Total</span>
+        <span id="ret-modal-total" class="font-black font-mono text-slate-900">₹1,250</span>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeOriginalBillModal()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+        Close
+      </button>
+      <button type="button" onclick="closeOriginalBillModal(); openPrepareReturnModal(true);" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl text-xs font-bold cursor-pointer">
+        Prepare return request
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const PAID_BILLS_CATALOG = [
+    {
+      billNo: 'BILL-008126',
+      receiptNo: 'RCPT-006218',
+      paymentMode: 'Cash',
+      customerVisit: 'Asha Menon · B30',
+      driver: 'Rajan George',
+      total: 1250,
+      items: [
+        { name: 'Black Pepper (100g)', unitPrice: 300, soldQty: 1, returnedQty: 1 },
+        { name: 'Cardamom (80g)', unitPrice: 500, soldQty: 1, returnedQty: 0 },
+        { name: 'Green Tea 100g', unitPrice: 250, soldQty: 1, returnedQty: 0 },
+        { name: 'Turmeric Powder (100g)', unitPrice: 200, soldQty: 1, returnedQty: 0 }
+      ]
+    },
+    {
+      billNo: 'BILL-008118',
+      receiptNo: 'RCPT-006211',
+      paymentMode: 'UPI',
+      customerVisit: 'Customer 02 · B27',
+      driver: 'Rajesh Kumar',
+      total: 950,
+      items: [
+        { name: 'Turmeric Powder (100g)', unitPrice: 200, soldQty: 2, returnedQty: 1 },
+        { name: 'Cardamom (80g)', unitPrice: 550, soldQty: 1, returnedQty: 0 }
+      ]
+    },
+    {
+      billNo: 'BILL-008101',
+      receiptNo: 'RCPT-006198',
+      paymentMode: 'Cash',
+      customerVisit: 'Customer 01 · S08',
+      driver: 'Arun Kumar',
+      total: 650,
+      items: [
+        { name: 'Ginger Candy (150g)', unitPrice: 150, soldQty: 2, returnedQty: 1 },
+        { name: 'Ashwagandha 100g', unitPrice: 350, soldQty: 1, returnedQty: 0 }
+      ]
+    },
+    {
+      billNo: 'BILL-008123',
+      receiptNo: 'RCPT-006214',
+      paymentMode: 'UPI',
+      customerVisit: 'Deepa Nair · S08',
+      driver: 'Arun Kumar',
+      total: 1800,
+      items: [
+        { name: 'Cardamom (80g)', unitPrice: 500, soldQty: 2, returnedQty: 0 },
+        { name: 'Black Pepper (100g)', unitPrice: 300, soldQty: 2, returnedQty: 0 },
+        { name: 'Turmeric Powder (100g)', unitPrice: 200, soldQty: 1, returnedQty: 0 }
+      ]
+    }
+  ];
+
+  const DEFAULT_RETURN_RECORDS = [
+    {
+      requestId: 'RF-00124',
+      billNo: 'BILL-008126',
+      customerVisit: 'Asha Menon · B30',
+      driver: 'Rajan George',
+      requestedAt: '15:35',
+      staff: 'Neha · B01',
+      date: '27 Nov 2026',
+      amount: 300,
+      itemsCount: 1,
+      itemName: 'Black Pepper (100g)',
+      reason: 'Sealed item returned',
+      status: 'Pending approval',
+      actionLabel: 'Review request'
+    },
+    {
+      requestId: 'RF-00125',
+      billNo: 'BILL-008118',
+      customerVisit: 'Customer 02 · B27',
+      driver: 'Rajesh Kumar',
+      requestedAt: '14:20',
+      staff: 'Neha · B01',
+      date: '27 Nov 2026',
+      amount: 200,
+      itemsCount: 1,
+      itemName: 'Turmeric Powder (100g)',
+      reason: 'Damaged outer seal',
+      status: 'Inspection pending',
+      actionLabel: 'Inventory review'
+    },
+    {
+      requestId: 'RF-00126',
+      billNo: 'BILL-008101',
+      customerVisit: 'Customer 01 · S08',
+      driver: 'Arun Kumar',
+      requestedAt: '13:40',
+      staff: 'Neha · B01',
+      date: '27 Nov 2026',
+      amount: 150,
+      itemsCount: 1,
+      itemName: 'Ginger Candy (150g)',
+      reason: 'Exchanged for spice pack',
+      status: 'Completed',
+      actionLabel: 'View audit trail'
+    }
+  ];
+
+  let selectedReturnId = 'RF-00124';
+
+  function getReturnRecords() {
+    try {
+      const stored = localStorage.getItem('ayurgreen_billing_returns');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch (e) {}
+    localStorage.setItem('ayurgreen_billing_returns', JSON.stringify(DEFAULT_RETURN_RECORDS));
+    return JSON.parse(JSON.stringify(DEFAULT_RETURN_RECORDS));
+  }
+
+  function saveReturnRecords(list) {
+    localStorage.setItem('ayurgreen_billing_returns', JSON.stringify(list));
+  }
+
+  function renderReturnRecords() {
+    const records = getReturnRecords();
+    const query = (document.getElementById('ret-search-input')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('ret-status-filter')?.value || 'ALL';
+    const dateFilter = (document.getElementById('ret-date-filter')?.value || '').trim().toLowerCase();
+
+    document.getElementById('ret-kpi-today').textContent = String(records.length);
+    document.getElementById('ret-kpi-pending').textContent = String(records.filter(r => r.status === 'Pending approval').length);
+    document.getElementById('ret-kpi-inspection').textContent = String(records.filter(r => r.status === 'Inspection pending').length);
+    document.getElementById('ret-kpi-completed').textContent = String(records.filter(r => r.status === 'Completed').length);
+
+    const filtered = records.filter(r => {
+      const matchesStatus = statusFilter === 'ALL' || r.status === statusFilter;
+      const matchesDate = !dateFilter || (r.date || '').toLowerCase().includes(dateFilter);
+      const matchesQuery = !query || [r.requestId, r.billNo, r.customerVisit, r.driver, r.itemName]
+        .some(v => (v || '').toLowerCase().includes(query));
+      return matchesStatus && matchesDate && matchesQuery;
+    });
+
+    const container = document.getElementById('ret-records-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No return requests match your current filters.</div>`;
+      return;
+    }
+
+    if (!filtered.some(r => r.requestId === selectedReturnId)) {
+      selectedReturnId = filtered[0].requestId;
+    }
+
+    container.innerHTML = filtered.map(r => {
+      const isSelected = r.requestId === selectedReturnId;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+      const badgeStyle = r.status === 'Completed'
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+        : 'bg-amber-50 text-amber-800 border-amber-200/80';
+      const itemsLabel = r.itemsCount === 1 ? '1 item' : `${r.itemsCount} items`;
+
+      return `
+        <div onclick="selectReturnRecord('${r.requestId}')" class="grid grid-cols-[1.1fr_1.4fr_0.9fr_0.75fr_1.4fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900 font-mono">${r.requestId}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5 font-mono">${r.billNo}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${r.customerVisit}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.driver}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${r.requestedAt}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.staff}</p>
+          </div>
+          <div class="text-right pr-2">
+            <p class="font-bold text-slate-900 font-mono">₹${Number(r.amount).toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${itemsLabel}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border ${badgeStyle} text-[10px] font-bold">${r.status}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${r.actionLabel}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function selectReturnRecord(requestId) {
+    selectedReturnId = requestId;
+    renderReturnRecords();
+  }
+
+  function openOriginalBillModal() {
+    const records = getReturnRecords();
+    const rec = records.find(r => r.requestId === selectedReturnId) || records[0];
+    if (!rec) return;
+
+    const bill = PAID_BILLS_CATALOG.find(b => b.billNo === rec.billNo) || PAID_BILLS_CATALOG[0];
+    document.getElementById('ret-modal-heading').textContent = `${bill.billNo} · Paid`;
+    document.getElementById('ret-modal-sub').textContent = `${bill.customerVisit} · ${bill.driver}`;
+    document.getElementById('ret-modal-req').textContent = rec.requestId;
+    document.getElementById('ret-modal-receipt').textContent = `${bill.receiptNo} · ${bill.paymentMode}`;
+    document.getElementById('ret-modal-status').textContent = rec.status;
+    document.getElementById('ret-modal-status').className = rec.status === 'Completed'
+      ? 'font-bold text-emerald-700'
+      : 'font-bold text-amber-800';
+    document.getElementById('ret-modal-reason').textContent = rec.reason || 'Customer return';
+    document.getElementById('ret-modal-total').textContent = `₹${bill.total.toLocaleString('en-IN')}`;
+
+    document.getElementById('ret-modal-items').innerHTML = bill.items.map(it => `
+      <div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <div>
+          <p class="font-semibold text-slate-900">${it.name}</p>
+          <p class="text-[11px] text-slate-400">Sold ${it.soldQty} · Returned ${it.returnedQty}</p>
+        </div>
+        <span class="font-mono font-bold text-slate-900">₹${(it.unitPrice * it.soldQty).toLocaleString('en-IN')}</span>
+      </div>
+    `).join('');
+
+    document.getElementById('ret-bill-modal').classList.remove('hidden');
+  }
+
+  function closeOriginalBillModal() {
+    document.getElementById('ret-bill-modal').classList.add('hidden');
+  }
+
+  function openPrepareReturnModal(preferSelectedBill = false) {
+    const billSelect = document.getElementById('ret-form-bill');
+    billSelect.innerHTML = PAID_BILLS_CATALOG.map(b =>
+      `<option value="${b.billNo}">${b.billNo} · ${b.customerVisit} · ₹${b.total.toLocaleString('en-IN')}</option>`
+    ).join('');
+
+    if (preferSelectedBill) {
+      const rec = getReturnRecords().find(r => r.requestId === selectedReturnId);
+      if (rec && PAID_BILLS_CATALOG.some(b => b.billNo === rec.billNo)) {
+        billSelect.value = rec.billNo;
+      }
+    } else {
+      billSelect.value = 'BILL-008123';
+    }
+
+    handleReturnBillChange();
+    document.getElementById('ret-prepare-modal').classList.remove('hidden');
+  }
+
+  function closePrepareReturnModal() {
+    document.getElementById('ret-prepare-modal').classList.add('hidden');
+  }
+
+  function handleReturnBillChange() {
+    const billNo = document.getElementById('ret-form-bill').value;
+    const bill = PAID_BILLS_CATALOG.find(b => b.billNo === billNo) || PAID_BILLS_CATALOG[0];
+    const itemSelect = document.getElementById('ret-form-item');
+
+    itemSelect.innerHTML = bill.items.map((it, idx) => {
+      const remaining = Math.max(1, it.soldQty - it.returnedQty);
+      return `<option value="${idx}">${it.name} (₹${it.unitPrice})</option>`;
+    }).join('');
+
+    handleReturnItemChange();
+  }
+
+  function handleReturnItemChange() {
+    const billNo = document.getElementById('ret-form-bill').value;
+    const bill = PAID_BILLS_CATALOG.find(b => b.billNo === billNo) || PAID_BILLS_CATALOG[0];
+    const itemIdx = parseInt(document.getElementById('ret-form-item').value || '0', 10);
+    const item = bill.items[itemIdx] || bill.items[0];
+    const maxQty = Math.max(1, item.soldQty);
+
+    const qtyInput = document.getElementById('ret-form-qty');
+    qtyInput.max = String(maxQty);
+    qtyInput.value = '1';
+    document.getElementById('ret-form-qty-hint').textContent = `Net sold qty: ${maxQty}`;
+    updateCalculatedReturnAmount();
+  }
+
+  function updateCalculatedReturnAmount() {
+    const billNo = document.getElementById('ret-form-bill').value;
+    const bill = PAID_BILLS_CATALOG.find(b => b.billNo === billNo) || PAID_BILLS_CATALOG[0];
+    const itemIdx = parseInt(document.getElementById('ret-form-item').value || '0', 10);
+    const item = bill.items[itemIdx] || bill.items[0];
+    let qty = parseInt(document.getElementById('ret-form-qty').value || '1', 10);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    if (qty > item.soldQty) qty = item.soldQty;
+    const amount = qty * item.unitPrice;
+    document.getElementById('ret-form-amount').textContent = `₹${amount.toLocaleString('en-IN')}`;
+  }
+
+  function submitNewReturnRequest(event) {
+    event.preventDefault();
+    const billNo = document.getElementById('ret-form-bill').value;
+    const bill = PAID_BILLS_CATALOG.find(b => b.billNo === billNo) || PAID_BILLS_CATALOG[0];
+    const itemIdx = parseInt(document.getElementById('ret-form-item').value || '0', 10);
+    const item = bill.items[itemIdx] || bill.items[0];
+    const qty = Math.min(item.soldQty, Math.max(1, parseInt(document.getElementById('ret-form-qty').value || '1', 10)));
+    const reason = (document.getElementById('ret-form-reason').value || 'Sealed item returned').trim();
+
+    const records = getReturnRecords();
+    const nextNum = 124 + records.length;
+    const newId = `RF-${String(nextNum).padStart(5, '0')}`;
+    const now = new Date();
+    const hh = String(now.getHours()).padStart(2, '0');
+    const mm = String(now.getMinutes()).padStart(2, '0');
+
+    const newRecord = {
+      requestId: newId,
+      billNo: bill.billNo,
+      customerVisit: bill.customerVisit,
+      driver: bill.driver,
+      requestedAt: `${hh}:${mm}`,
+      staff: 'Neha · B01',
+      date: '27 Nov 2026',
+      amount: qty * item.unitPrice,
+      itemsCount: qty,
+      itemName: item.name,
+      reason: reason,
+      status: 'Pending approval',
+      actionLabel: 'Review request'
+    };
+
+    records.unshift(newRecord);
+    saveReturnRecords(records);
+    selectedReturnId = newId;
+    closePrepareReturnModal();
+    renderReturnRecords();
+    showToast(`Return request ${newId} prepared for ${bill.billNo}`, 'success');
+  }
+
+  document.addEventListener('DOMContentLoaded', renderReturnRecords);
+</script>
+{% endblock %}

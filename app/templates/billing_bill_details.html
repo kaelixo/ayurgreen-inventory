@@ -1,0 +1,394 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Bill Details &amp; Revision History</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Review one bill from original preparation to the latest handoff.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Latest revision</p>
+        <p id="bd-kpi-rev" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">V2</p>
+        <p id="bd-kpi-rev-sub" class="text-[11px] font-medium text-slate-400 mt-1">Only this version is payable</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Bill total</p>
+        <p id="bd-kpi-total" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹1,250</p>
+        <p id="bd-kpi-items" class="text-[11px] font-medium text-slate-400 mt-1">4 items</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Payment status</p>
+        <p id="bd-kpi-status" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">Unpaid</p>
+        <p id="bd-kpi-status-sub" class="text-[11px] font-medium text-slate-400 mt-1">Awaiting Cash Counter</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Driver visit</p>
+        <p id="bd-kpi-visit" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">B30</p>
+        <p id="bd-kpi-driver" class="text-[11px] font-medium text-slate-400 mt-1">Rajan George</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Revision Timeline & Current Items -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-5">
+      <h3 id="bd-timeline-title" class="text-sm font-bold text-slate-900">BILL-008126 · revision timeline</h3>
+
+      <div id="bd-timeline-list" class="space-y-3"></div>
+
+      <div class="space-y-3 pt-1">
+        <h4 class="text-sm font-bold text-slate-900">Current items</h4>
+        <div id="bd-items-list" class="space-y-2.5 text-xs"></div>
+
+        <div class="flex items-center justify-between pt-3 border-t border-slate-100 text-xs">
+          <span class="font-bold text-slate-900">Grand total</span>
+          <span id="bd-grand-total" class="font-black text-slate-900 font-mono">₹1,250</span>
+        </div>
+      </div>
+
+      <div id="bd-notice-box" class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p id="bd-notice-title" class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>No payment has been recorded</span>
+        </p>
+        <p id="bd-notice-body" class="text-[11px] text-amber-800/90 leading-relaxed">
+          An unpaid bill has no sale stock deduction. Cash checks the latest revision before payment.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Customer and Handoff -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Customer and handoff</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Customer</span>
+          <span id="bd-side-customer" class="font-bold text-slate-900">Asha Menon</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Phone</span>
+          <span id="bd-side-phone" class="font-bold text-slate-900 font-mono">+91 9XXXX XX456</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Driver</span>
+          <span id="bd-side-driver" class="font-bold text-slate-900">Rajan George · DR-00197</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Vehicle</span>
+          <span id="bd-side-vehicle" class="font-bold text-slate-900 font-mono">KL 10 LM 6630</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Assigned staff</span>
+          <span id="bd-side-staff" class="font-bold text-slate-900">Latha Jose</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Cash queue</span>
+          <span id="bd-side-queue" class="font-bold text-slate-900">Awaiting payment</span>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button
+          type="button"
+          id="bd-reprint-btn"
+          onclick="reprintBillRevisionSlip()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Reprint unpaid V2
+        </button>
+        <button
+          type="button"
+          onclick="amendBillFromDetails()"
+          class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+        >
+          Request item changes
+        </button>
+        <a
+          href="/billing/sent-to-cash"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          Back to sent bills
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const billDetailsCatalog = {
+    'BILL-008126': {
+      billNo: 'BILL-008126',
+      latestRev: 'V2',
+      latestRevNum: 2,
+      revSub: 'Only this version is payable',
+      total: 1250,
+      paymentStatus: 'Unpaid',
+      paymentSub: 'Awaiting Cash Counter',
+      visitCode: 'B30',
+      driverName: 'Rajan George',
+      customer: 'Asha Menon',
+      phone: '+91 9XXXX XX456',
+      driverFull: 'Rajan George · DR-00197',
+      vehicle: 'KL 10 LM 6630',
+      assignedStaff: 'Latha Jose',
+      cashQueue: 'Awaiting payment',
+      reprintLabel: 'Reprint unpaid V2',
+      noticeTitle: 'No payment has been recorded',
+      noticeBody: 'An unpaid bill has no sale stock deduction. Cash checks the latest revision before payment.',
+      noticeTone: 'amber',
+      revisions: [
+        {
+          version: 'Version 1',
+          summary: 'Original handoff',
+          customerVisit: 'Asha Menon · B30',
+          driver: 'Rajan George',
+          time: '15:05',
+          staff: 'Neha · B01',
+          total: 1000,
+          itemCountText: '3 items',
+          badge: 'Superseded',
+          badgeTone: 'amber',
+          actionNote: 'Cannot receive payment',
+          isCurrent: false
+        },
+        {
+          version: 'Version 2',
+          summary: 'Green Tea added',
+          customerVisit: 'Asha Menon · B30',
+          driver: 'Rajan George',
+          time: '15:12',
+          staff: 'Neha · B01',
+          total: 1250,
+          itemCountText: '4 items',
+          badge: 'Current unpaid',
+          badgeTone: 'amber',
+          actionNote: 'Re-sent to Cash',
+          isCurrent: true
+        }
+      ],
+      items: [
+        { label: 'Cardamom 80 g · 1 × ₹500', amount: 500 },
+        { label: 'Black Pepper 100 g · 1 × ₹300', amount: 300 },
+        { label: 'Turmeric Powder 100 g · 1 × ₹200', amount: 200 },
+        { label: 'Green Tea 100 g · 1 × ₹250', amount: 250 }
+      ]
+    },
+    'BILL-008125': {
+      billNo: 'BILL-008125',
+      latestRev: 'V1',
+      latestRevNum: 1,
+      revSub: 'Immutable paid bill',
+      total: 2100,
+      paymentStatus: 'Paid',
+      paymentSub: 'Settled at Cash C01',
+      visitCode: 'B27',
+      driverName: 'Rajesh Kumar',
+      customer: 'Customer 02',
+      phone: '+91 9XXXX XX223',
+      driverFull: 'Rajesh Kumar · DR-00123',
+      vehicle: 'KL 06 AB 1234',
+      assignedStaff: 'Anjali Nair',
+      cashQueue: 'Paid & Cleared',
+      reprintLabel: 'Paid — view receipt at Cash',
+      noticeTitle: 'Payment confirmed & immutable',
+      noticeBody: 'Paid bills cannot be edited directly. Use Returns or a supplementary bill for any changes.',
+      noticeTone: 'emerald',
+      revisions: [
+        {
+          version: 'Version 1',
+          summary: 'Original handoff · paid',
+          customerVisit: 'Customer 02 · B27',
+          driver: 'Rajesh Kumar',
+          time: '14:58',
+          staff: 'Neha · B01',
+          total: 2100,
+          itemCountText: '3 items',
+          badge: 'Paid',
+          badgeTone: 'emerald',
+          actionNote: 'Receipt printed at Cash',
+          isCurrent: true
+        }
+      ],
+      items: [
+        { label: 'Cardamom 80 g · 2 × ₹500', amount: 1000 },
+        { label: 'Black Pepper 100 g · 2 × ₹300', amount: 600 },
+        { label: 'Green Tea 100 g · 2 × ₹250', amount: 500 }
+      ]
+    },
+    'BILL-008120': {
+      billNo: 'BILL-008120',
+      latestRev: 'V1',
+      latestRevNum: 1,
+      revSub: 'Cancelled before payment',
+      total: 1250,
+      paymentStatus: 'Cancelled',
+      paymentSub: 'Reason recorded',
+      visitCode: 'B27',
+      driverName: 'Rajesh Kumar',
+      customer: 'Customer 04',
+      phone: '+91 9XXXX XX334',
+      driverFull: 'Rajesh Kumar · DR-00123',
+      vehicle: 'KL 06 AB 1234',
+      assignedStaff: 'Anjali Nair',
+      cashQueue: 'Cancelled',
+      reprintLabel: 'Cancelled — slip voided',
+      noticeTitle: 'Bill cancelled before payment',
+      noticeBody: 'No stock deduction occurred. Reason retained for audit trace.',
+      noticeTone: 'amber',
+      revisions: [
+        {
+          version: 'Version 1',
+          summary: 'Cancelled by customer',
+          customerVisit: 'Customer 04 · B27',
+          driver: 'Rajesh Kumar',
+          time: '14:45',
+          staff: 'Neha · B01',
+          total: 1250,
+          itemCountText: '3 items',
+          badge: 'Cancelled',
+          badgeTone: 'amber',
+          actionNote: 'Reason recorded',
+          isCurrent: true
+        }
+      ],
+      items: [
+        { label: 'Cardamom 80 g · 2 × ₹500', amount: 1000 },
+        { label: 'Green Tea 100 g · 1 × ₹250', amount: 250 }
+      ]
+    }
+  };
+
+  let activeBillRecord = billDetailsCatalog['BILL-008126'];
+
+  function loadBillDetailsPage() {
+    const params = new URLSearchParams(window.location.search);
+    const reqBill = params.get('bill') || 'BILL-008126';
+    activeBillRecord = billDetailsCatalog[reqBill] || billDetailsCatalog['BILL-008126'];
+    const b = activeBillRecord;
+
+    document.getElementById('bd-kpi-rev').textContent = b.latestRev;
+    document.getElementById('bd-kpi-rev-sub').textContent = b.revSub;
+    document.getElementById('bd-kpi-total').textContent = `₹${b.total.toLocaleString('en-IN')}`;
+    document.getElementById('bd-kpi-items').textContent = `${b.items.length} items`;
+    document.getElementById('bd-kpi-status').textContent = b.paymentStatus;
+    document.getElementById('bd-kpi-status-sub').textContent = b.paymentSub;
+    document.getElementById('bd-kpi-visit').textContent = b.visitCode;
+    document.getElementById('bd-kpi-driver').textContent = b.driverName;
+
+    document.getElementById('bd-timeline-title').textContent = `${b.billNo} · revision timeline`;
+    document.getElementById('bd-timeline-list').innerHTML = b.revisions.map(rev => {
+      const boxStyle = rev.isCurrent
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-slate-50/60';
+      const badgeStyle = rev.badgeTone === 'emerald'
+        ? 'bg-emerald-50 text-emerald-800 border-emerald-200/80'
+        : 'bg-amber-50 text-amber-800 border-amber-200/80';
+
+      return `
+        <div class="grid grid-cols-[1.1fr_1.3fr_0.9fr_0.9fr_1.3fr] items-center px-4 py-3.5 rounded-xl border ${boxStyle} text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${rev.version}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${rev.summary}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${rev.customerVisit}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${rev.driver}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${rev.time}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${rev.staff}</p>
+          </div>
+          <div class="text-right pr-2">
+            <p class="font-bold text-slate-900 font-mono">₹${rev.total.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${rev.itemCountText}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border ${badgeStyle} text-[10px] font-bold">${rev.badge}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${rev.actionNote}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    document.getElementById('bd-items-list').innerHTML = b.items.map(it => `
+      <div class="flex items-center justify-between text-slate-600">
+        <span>${it.label}</span>
+        <span class="font-bold text-slate-900 font-mono">₹${it.amount.toLocaleString('en-IN')}</span>
+      </div>
+    `).join('');
+    document.getElementById('bd-grand-total').textContent = `₹${b.total.toLocaleString('en-IN')}`;
+
+    const noticeBox = document.getElementById('bd-notice-box');
+    const noticeTitle = document.getElementById('bd-notice-title');
+    const noticeBody = document.getElementById('bd-notice-body');
+    noticeTitle.innerHTML = `<i class="fa-solid ${b.noticeTone === 'emerald' ? 'fa-circle-check' : 'fa-triangle-exclamation'} text-[11px]"></i><span>${b.noticeTitle}</span>`;
+    noticeBody.textContent = b.noticeBody;
+    if (b.noticeTone === 'emerald') {
+      noticeBox.className = 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1';
+      noticeTitle.className = 'text-xs font-bold text-emerald-800 flex items-center gap-1.5';
+      noticeBody.className = 'text-[11px] text-emerald-800/90 leading-relaxed';
+    }
+
+    document.getElementById('bd-side-customer').textContent = b.customer;
+    document.getElementById('bd-side-phone').textContent = b.phone;
+    document.getElementById('bd-side-driver').textContent = b.driverFull;
+    document.getElementById('bd-side-vehicle').textContent = b.vehicle;
+    document.getElementById('bd-side-staff').textContent = b.assignedStaff;
+    document.getElementById('bd-side-queue').textContent = b.cashQueue;
+    document.getElementById('bd-reprint-btn').textContent = b.reprintLabel;
+  }
+
+  function reprintBillRevisionSlip() {
+    if (activeBillRecord.paymentStatus !== 'Unpaid') {
+      showToast(`${activeBillRecord.billNo} is ${activeBillRecord.paymentStatus}`);
+      return;
+    }
+    printUnpaidSlip(activeBillRecord.billNo, `v${activeBillRecord.latestRevNum}`);
+  }
+
+  function amendBillFromDetails() {
+    window.location.href = `/billing?amend=${encodeURIComponent(activeBillRecord.billNo)}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', loadBillDetailsPage);
+</script>
+{% endblock %}

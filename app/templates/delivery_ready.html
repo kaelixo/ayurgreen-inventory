@@ -1,0 +1,262 @@
+{% extends "delivery_base.html" %}
+{% block breadcrumb %}Delivery Counter{% endblock %}
+
+{% block delivery_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top Status Pills -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Ready for Collection</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">One customer bill · One visit · One matching package</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-semibold">
+      <span class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700">Delivery D01</span>
+      <span class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">Connected</span>
+    </div>
+  </div>
+
+  <!-- 3-Column Layout: Left Ready Queue (3) + Main Ready Workspace (9) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left 3 Cols: Ready for Collection Queue -->
+    <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3.5">
+      <h3 class="text-sm font-bold text-slate-900">Ready for collection</h3>
+
+      <input
+        id="ready-queue-search"
+        type="text"
+        oninput="renderReadyQueue()"
+        placeholder="Order, receipt or customer..."
+        class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+      >
+
+      <div id="ready-queue-list" class="space-y-2.5"></div>
+
+      <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1">
+        <p class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-sky-700"></i>
+          <span>Each customer stays separate</span>
+        </p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Match the order, customer and visit. A shared driver does not combine customer purchases.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right 9 Cols: Active Ready Order -->
+    <div class="lg:col-span-9 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <!-- Order Header Row -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h3 id="ready-order-id" class="text-base font-black text-slate-900 font-mono">DO-004126</h3>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">PAID</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Ready</span>
+        </div>
+        <span id="ready-order-refs" class="text-[11px] font-mono font-semibold text-slate-400">BILL-008126 · V2 · RCPT-006218</span>
+      </div>
+
+      <!-- Green Customer Banner -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5">
+        <p id="ready-customer-banner" class="text-xs font-bold text-emerald-900">Asha Menon · Customer 01 · Visit B30</p>
+        <p id="ready-driver-banner" class="text-[11px] text-emerald-800/85">Driver: Rajan George (DR-00197) · Vehicle: KL 10 LM 6630 · Assigned staff: Latha Jose</p>
+      </div>
+
+      <!-- Ready Banner -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[12px]"></i>
+          <span>Order is ready for collection</span>
+        </p>
+        <p class="text-[11px] text-emerald-800/90">Scan the customer's paid receipt, then confirm the name and visit before release.</p>
+      </div>
+
+      <!-- Inner 8/4 Split: Paid Order Items + Find Paid Receipt -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start pt-1">
+        <!-- Paid Order Items (8 cols) -->
+        <div class="xl:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">Paid order items</h4>
+            <span id="ready-checked-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">4 of 4 checked</span>
+          </div>
+
+          <div class="grid grid-cols-12 px-2 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+            <div class="col-span-6">Product</div>
+            <div class="col-span-2 text-center">Order</div>
+            <div class="col-span-2 text-center">Checked</div>
+            <div class="col-span-2 text-right">Status</div>
+          </div>
+
+          <div id="ready-items-list" class="divide-y divide-slate-100"></div>
+
+          <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-0.5 text-xs">
+            <p class="font-bold text-slate-900">Package ready</p>
+            <p id="ready-package-meta" class="text-[11px] text-slate-500">1 package · 4 verified units</p>
+            <p id="ready-time-meta" class="text-[11px] text-slate-400">Ready at 3:20 PM · Sreejith / D01</p>
+          </div>
+        </div>
+
+        <!-- Find Paid Receipt Card (4 cols) -->
+        <div class="xl:col-span-4 rounded-2xl border border-slate-200/90 p-4 space-y-3.5 bg-slate-50/30">
+          <h4 class="text-sm font-bold text-slate-900">Find paid receipt</h4>
+
+          <div>
+            <label for="ready-receipt-input" class="block text-[11px] font-semibold text-slate-500 mb-1.5">Scan receipt barcode / Enter bill reference</label>
+            <input
+              id="ready-receipt-input"
+              type="text"
+              value="BILL-008126-V2"
+              onkeydown="if(event.key==='Enter'){findAndOpenHandover();}"
+              class="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-bold font-mono text-slate-900 focus:outline-none"
+            >
+          </div>
+
+          <button
+            type="button"
+            onclick="findAndOpenHandover()"
+            class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <i class="fa-solid fa-expand"></i>
+            <span>Find Paid Receipt</span>
+          </button>
+
+          <div class="p-3 rounded-xl bg-amber-50/75 border border-amber-200/80 space-y-1">
+            <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+              <span>Customer match required</span>
+            </p>
+            <p class="text-[11px] text-amber-800/90 leading-relaxed">
+              Receipt lookup and customer / visit confirmation are required before handover.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            disabled
+            class="w-full py-2.5 px-4 bg-[#8ea39b] text-white text-xs font-bold rounded-xl cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            <i class="fa-regular fa-circle-check"></i>
+            <span>Confirm Handover</span>
+          </button>
+
+          <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1">
+            <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-check text-sky-700 text-[11px]"></i>
+              <span>Ready notification queued</span>
+            </p>
+            <p id="ready-whatsapp-note" class="text-[11px] text-slate-500 leading-relaxed">
+              WhatsApp notice queued for +91 9XXXX XX456. Collection can continue with the paid receipt.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block delivery_scripts %}
+<script>
+  let selectedReadyOrderId = 'DO-004126';
+
+  function renderReadyQueue() {
+    const allOrders = getDeliveryOrders();
+    let readyOrders = allOrders.filter(o => o.status === 'Ready');
+    if (readyOrders.length === 0) {
+      readyOrders = allOrders.filter(o => o.orderId === 'DO-004126');
+    }
+
+    const q = (document.getElementById('ready-queue-search')?.value || '').trim().toLowerCase();
+    const filtered = readyOrders.filter(o => !q || [o.orderId, o.customer, o.billNo, o.visitCode].some(v => v.toLowerCase().includes(q)));
+
+    const list = document.getElementById('ready-queue-list');
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No ready orders found.</p>`;
+      return;
+    }
+
+    if (!filtered.some(o => o.orderId === selectedReadyOrderId)) {
+      selectedReadyOrderId = filtered[0].orderId;
+    }
+
+    list.innerHTML = filtered.map(o => {
+      const isSelected = o.orderId === selectedReadyOrderId;
+      const boxStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/45 ring-1 ring-[#13382c]'
+        : 'border-slate-200 bg-white hover:border-slate-300';
+
+      return `
+        <div onclick="selectReadyOrder('${o.orderId}')" class="p-3 rounded-xl border ${boxStyle} cursor-pointer transition space-y-1 text-xs">
+          <p class="font-bold text-slate-900 font-mono">${o.orderId}</p>
+          <p class="font-semibold text-slate-700 text-[11px]">${o.customer} · ${o.customerLabel}</p>
+          <p class="text-[11px] text-slate-400">${o.visitCode} · ${o.driverShort}</p>
+          <p class="text-[11px] text-slate-400 font-mono">${o.billNo}</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-bold text-slate-700 text-[11px]">${o.items.length} items</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Ready</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const sel = readyOrders.find(x => x.orderId === selectedReadyOrderId) || filtered[0];
+    renderReadyWorkspace(sel);
+  }
+
+  function renderReadyWorkspace(o) {
+    if (!o) return;
+    const totalUnits = o.items.reduce((s, it) => s + it.qty, 0);
+    document.getElementById('ready-order-id').textContent = o.orderId;
+    document.getElementById('ready-order-refs').textContent = `${o.billNo} · ${o.receiptNo}`;
+    document.getElementById('ready-customer-banner').textContent = `${o.customer} · ${o.customerLabel} · Visit ${o.visitCode}`;
+    document.getElementById('ready-driver-banner').textContent = `Driver: ${o.driver} · Vehicle: ${o.vehicle} · Assigned staff: ${o.assignedStaff}`;
+    document.getElementById('ready-checked-pill').textContent = `${totalUnits} of ${totalUnits} checked`;
+    document.getElementById('ready-package-meta').textContent = `${o.packages || 1} package · ${totalUnits} verified units`;
+    document.getElementById('ready-time-meta').textContent = `Ready at ${o.readyAt || '3:20 PM'} · Sreejith / D01`;
+    document.getElementById('ready-receipt-input').value = o.receiptLookupRef;
+    document.getElementById('ready-whatsapp-note').textContent = `WhatsApp notice queued for ${o.phone}. Collection can continue with the paid receipt.`;
+
+    document.getElementById('ready-items-list').innerHTML = o.items.map(it => `
+      <div class="grid grid-cols-12 items-center py-3 px-2 text-xs">
+        <div class="col-span-6">
+          <p class="font-bold text-slate-900">${it.name}</p>
+          <p class="text-[11px] text-slate-400 font-mono mt-0.5">${it.sku}</p>
+        </div>
+        <div class="col-span-2 text-center font-bold text-slate-900 font-mono">${it.qty}</div>
+        <div class="col-span-2 text-center font-bold text-slate-900 font-mono">${it.qty}</div>
+        <div class="col-span-2 text-right">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Verified</span>
+          <p class="text-[10px] text-slate-400 mt-0.5">Product matched</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectReadyOrder(orderId) {
+    selectedReadyOrderId = orderId;
+    renderReadyQueue();
+  }
+
+  function findAndOpenHandover() {
+    const ref = (document.getElementById('ready-receipt-input')?.value || '').trim().toUpperCase();
+    const orders = getDeliveryOrders();
+    const match = orders.find(o =>
+      o.receiptLookupRef.toUpperCase() === ref ||
+      o.receiptNo.toUpperCase() === ref ||
+      o.orderId.toUpperCase() === ref
+    ) || orders.find(o => o.orderId === selectedReadyOrderId);
+
+    if (!match) {
+      showToast('Paid receipt not found');
+      return;
+    }
+    window.location.href = `/delivery/handover?order=${encodeURIComponent(match.orderId)}&matched=1`;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const reqOrder = params.get('order');
+    if (reqOrder) selectedReadyOrderId = reqOrder;
+    renderReadyQueue();
+  });
+</script>
+{% endblock %}

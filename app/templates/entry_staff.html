@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Entry & Visit Staff — Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  {% include "_entry_sidebar.html" %}
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE CONTENT AREA                              -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+
+    <!-- Top Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <button type="button" onclick="toggleEntrySidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-300 hidden sm:inline">·</span>
+        <span class="text-slate-600 font-semibold hidden sm:inline">Entry &amp; Visit Staff</span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-xs">
+        <span class="font-medium text-slate-500 hidden md:inline">21 Oct 2026 · Entry Desk E01</span>
+        <button type="button" onclick="showToast('Live staff allocation active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300">
+            {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'TG' }}
+          </div>
+          <a href="{{ logout_url | default('/logout') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 font-semibold text-[11px] transition">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 lg:pb-8 w-full space-y-5">
+
+      <!-- VIEW 1: Entry & Visit staff (Overview / Available / On service) -->
+      <section id="es-view-overview" class="space-y-5">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Entry &amp; Visit staff</h2>
+            <p class="text-sm font-medium text-slate-500 mt-1">21 Oct 2026 · Entry desk · Live staff allocation</p>
+          </div>
+          <button
+            type="button"
+            onclick="openStaffWorkspace('STAFF-006')"
+            class="px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer flex items-center gap-2"
+          >
+            <i class="fa-solid fa-id-badge"></i>
+            <span>My visits workspace</span>
+          </button>
+        </div>
+
+        <!-- 2 KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs font-medium text-slate-500">Awaiting staff</p>
+            <p id="es-kpi-awaiting" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">2</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs font-medium text-slate-500">Available now</p>
+            <p id="es-kpi-available" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">2</p>
+          </div>
+        </div>
+
+        <!-- 3 Filter Pill Tabs -->
+        <div class="flex items-center gap-2.5 text-xs font-bold">
+          <button type="button" id="es-pill-overview" onclick="switchStaffFilterTab('overview')" class="px-4 py-2 rounded-xl bg-[#13382c] text-white cursor-pointer transition">Overview</button>
+          <button type="button" id="es-pill-available" onclick="switchStaffFilterTab('available')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer transition">Available</button>
+          <button type="button" id="es-pill-service" onclick="switchStaffFilterTab('service')" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer transition">On service</button>
+        </div>
+
+        <!-- Content List -->
+        <div class="space-y-3">
+          <h3 id="es-list-title" class="text-sm font-bold text-slate-900">Awaiting assignment · 2</h3>
+          <div id="es-cards-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: Assign staff -->
+      <section id="es-view-assign" class="hidden max-w-2xl space-y-5">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Assign staff</h2>
+          <p id="es-assign-subtitle" class="text-sm font-medium text-slate-500 mt-1">Visit B30 · Choose one staff member</p>
+        </div>
+
+        <!-- Visit Summary Card -->
+        <div id="es-assign-visit-card" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3"></div>
+
+        <!-- Select Staff Section -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Select staff · <span id="es-select-avail-count">2</span> available</h3>
+          </div>
+
+          <input
+            id="es-staff-search"
+            type="text"
+            oninput="renderAssignStaffOptions()"
+            placeholder="Search staff name or ID"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+          >
+
+          <div id="es-staff-options-list" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button
+            type="button"
+            onclick="showStaffSection('overview')"
+            class="px-5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            onclick="confirmAssignAndNotify()"
+            class="flex-1 py-2.5 px-5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <i class="fa-regular fa-circle-check"></i>
+            <span>Assign &amp; notify</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 3: Staff assigned -->
+      <section id="es-view-assigned" class="hidden max-w-2xl space-y-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Staff assigned</h2>
+          <p id="es-assigned-subtitle" class="text-sm font-medium text-slate-500 mt-1">B30 is now assigned to Latha Jose.</p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5">
+          <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+            <i class="fa-regular fa-circle-check text-[12px]"></i>
+            <span>Assignment saved</span>
+          </p>
+          <p id="es-assigned-banner-sub" class="text-[11px] text-emerald-800/90">Garden Tour + Purchase Assistance · One staff for the full visit.</p>
+        </div>
+
+        <div id="es-assigned-visit-card" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3"></div>
+
+        <div id="es-assigned-staff-card" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2"></div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5">
+          <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+            <i class="fa-regular fa-circle-check text-[12px]"></i>
+            <span>Staff notification sent</span>
+          </p>
+          <p id="es-notified-sub" class="text-[11px] text-emerald-800/90">A new-group alert is shown in Latha's workspace.</p>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          <button
+            type="button"
+            onclick="showStaffSection('overview')"
+            class="px-5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+          >
+            Back to staff
+          </button>
+          <button
+            type="button"
+            onclick="openStaffWorkspace(selectedStaffId)"
+            class="flex-1 py-2.5 px-5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+          >
+            View staff workspace
+          </button>
+        </div>
+      </section>
+
+      <!-- VIEW 4: My visits (Assigned staff workspace) -->
+      <section id="es-view-workspace" class="hidden max-w-3xl space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">My visits</h2>
+            <p id="es-ws-subtitle" class="text-sm font-medium text-slate-500 mt-1">Latha Jose · STAFF-006 · On duty</p>
+          </div>
+          <button
+            type="button"
+            onclick="showStaffSection('overview')"
+            class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+          >
+            Back to staff allocation
+          </button>
+        </div>
+
+        <!-- Amber New Group Assigned Alert -->
+        <div id="es-ws-alert" class="p-4 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
+          <i class="fa-regular fa-bell text-amber-700 mt-0.5"></i>
+          <div class="space-y-0.5 text-xs">
+            <p class="font-bold text-amber-900">New group assigned</p>
+            <p id="es-ws-alert-body" class="text-amber-800 font-medium">B30 · 18 passengers · Garden + purchase</p>
+            <p class="text-[11px] text-amber-700/85">Just now · Notification sound on</p>
+          </div>
+        </div>
+
+        <!-- 2 KPI Cards -->
+        <div class="grid grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs font-medium text-slate-500">Active groups</p>
+            <p id="es-ws-groups" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs">
+            <p class="text-xs font-medium text-slate-500">Passengers</p>
+            <p id="es-ws-pax" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">18</p>
+          </div>
+        </div>
+
+        <!-- Assigned Visit Cards -->
+        <div id="es-ws-visits-list" class="space-y-4"></div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="es-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const ENTRY_VISITS_STORAGE_KEY = 'ayurgreen_entry_visits_v1';
+    const DEFAULT_VISIT_RECORDS = [
+      { code: 'B27', arrival: '1:10 PM', driver: 'Rajesh Kumar', driverId: 'DR-00125', mobile: '9847011225', vehicle: 'KL 06 AB 1234', vehicleType: 'Bus', guests: 45, service: 'Garden + purchase', staff: 'Anjali Nair', status: 'Shopping', tone: 'emerald' },
+      { code: 'S08', arrival: '1:25 PM', driver: 'Arun Kumar', driverId: 'DR-00210', mobile: '9847022110', vehicle: 'KL 07 CD 5678', vehicleType: 'Sedan', guests: 2, service: 'Purchase only', staff: 'Meera Thomas', status: 'At cash', tone: 'amber' },
+      { code: 'B28', arrival: '1:40 PM', driver: 'Suresh Babu', driverId: 'DR-00141', mobile: '9847033141', vehicle: 'KL 09 EF 2201', vehicleType: 'Bus', guests: 32, service: 'Garden + purchase', staff: 'Vishnu Raj', status: 'Tour ongoing', tone: 'sky' },
+      { code: 'V14', arrival: '2:05 PM', driver: 'Niyas Ali', driverId: 'DR-00183', mobile: '9847044183', vehicle: 'KL 08 GH 9087', vehicleType: 'Van', guests: 7, service: 'Purchase only', staff: 'Fathima P', status: 'Shopping', tone: 'emerald' },
+      { code: 'B30', arrival: '2:35 PM', driver: 'Rajan George', driverId: 'DR-00197', mobile: '9847055197', vehicle: 'KL 10 LM 6630', vehicleType: 'Mini bus', guests: 18, service: 'Garden + purchase', staff: '', status: 'Awaiting staff', tone: 'amber' },
+      { code: 'S09', arrival: '2:38 PM', driver: 'Sajeev K', driverId: 'DR-00226', mobile: '9847066226', vehicle: 'KL 04 NP 7231', vehicleType: 'Sedan', guests: 3, service: 'Purchase only', staff: '', status: 'Awaiting staff', tone: 'amber' }
+    ];
+
+    const staffRoster = [
+      { id: 'STAFF-006', initials: 'LJ', name: 'Latha Jose', activeGroups: 0, status: 'Available', role: 'Garden tour & purchase' },
+      { id: 'STAFF-008', initials: 'AM', name: 'Abin Mathew', activeGroups: 1, status: 'Available', role: 'Garden tour & purchase' },
+      { id: 'STAFF-003', initials: 'AN', name: 'Anjali Nair', activeGroups: 3, status: 'On duty', role: 'Garden tour & purchase' }
+    ];
+
+    let activeStaffTab = 'overview';
+    let targetVisitCode = 'B30';
+    let selectedStaffId = 'STAFF-006';
+
+    function loadVisits() {
+      try {
+        const raw = localStorage.getItem(ENTRY_VISITS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_VISIT_RECORDS));
+    }
+
+    function saveVisits(list) {
+      try {
+        localStorage.setItem(ENTRY_VISITS_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('es-toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function showStaffSection(name) {
+      ['overview', 'assign', 'assigned', 'workspace'].forEach(k => {
+        document.getElementById(`es-view-${k}`)?.classList.toggle('hidden', k !== name);
+      });
+      if (name === 'overview') renderStaffOverview();
+    }
+
+    function switchStaffFilterTab(tab) {
+      activeStaffTab = tab;
+      const map = { overview: 'overview', available: 'available', service: 'service' };
+      Object.keys(map).forEach(k => {
+        const btn = document.getElementById(`es-pill-${k}`);
+        btn.className = k === tab
+          ? 'px-4 py-2 rounded-xl bg-[#13382c] text-white cursor-pointer transition'
+          : 'px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 cursor-pointer transition';
+      });
+      renderStaffOverview();
+    }
+
+    function renderStaffOverview() {
+      const visits = loadVisits();
+      const awaiting = visits.filter(v => !v.staff);
+      const availableStaff = staffRoster.filter(s => s.status === 'Available');
+
+      document.getElementById('es-kpi-awaiting').textContent = String(awaiting.length);
+      document.getElementById('es-kpi-available').textContent = String(availableStaff.length);
+
+      const grid = document.getElementById('es-cards-grid');
+
+      if (activeStaffTab === 'overview') {
+        document.getElementById('es-list-title').textContent = `Awaiting assignment · ${awaiting.length}`;
+        if (awaiting.length === 0) {
+          grid.innerHTML = `<div class="col-span-full p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-emerald-800">All arrived groups have assigned staff.</div>`;
+          return;
+        }
+        grid.innerHTML = awaiting.map(v => {
+          const svcFull = v.service === 'Garden + purchase' ? 'Garden Tour + Purchase Assistance' : 'Purchase Assistance Only';
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3 flex flex-col justify-between">
+              <div class="space-y-2">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-mono font-bold text-[11px]">${v.code}</span>
+                    <span class="text-xs font-bold text-slate-700">${v.guests} passengers</span>
+                  </div>
+                  <i class="fa-solid fa-triangle-exclamation text-amber-500 text-xs"></i>
+                </div>
+                <div class="flex items-center justify-between">
+                  <p class="text-sm font-black text-slate-900">${v.driver}</p>
+                  <span class="text-[11px] font-mono text-slate-400">${v.driverId}</span>
+                </div>
+                <p class="text-xs text-slate-500 font-mono">${v.vehicle} · ${v.vehicleType}</p>
+                <p class="text-xs font-semibold text-slate-700">${svcFull}</p>
+                <p class="text-[11px] font-semibold text-amber-700">${v.arrival} · Waiting assignment</p>
+              </div>
+              <button
+                type="button"
+                onclick="openAssignStaffStep('${v.code}')"
+                class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+              >
+                <i class="fa-solid fa-user-group text-[11px]"></i>
+                <span>Assign staff</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      } else {
+        const list = activeStaffTab === 'available' ? availableStaff : staffRoster;
+        document.getElementById('es-list-title').textContent = activeStaffTab === 'available' ? `Available staff · ${list.length}` : `All staff on service · ${list.length}`;
+        grid.innerHTML = list.map(s => `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">${s.initials}</div>
+                <div>
+                  <p class="text-xs font-bold text-slate-900">${s.name}</p>
+                  <p class="text-[11px] text-slate-400 font-mono">${s.id} · ${s.activeGroups} active groups</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md ${s.status === 'Available' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 border border-slate-200'} text-[10px] font-bold">${s.status}</span>
+            </div>
+            <p class="text-xs text-slate-500">${s.role}</p>
+            <button type="button" onclick="openStaffWorkspace('${s.id}')" class="w-full py-2 px-3 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 cursor-pointer">
+              Open staff workspace
+            </button>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openAssignStaffStep(visitCode) {
+      targetVisitCode = visitCode;
+      const visits = loadVisits();
+      const v = visits.find(x => x.code === visitCode) || visits[0];
+      if (!v) return;
+      const svcFull = v.service === 'Garden + purchase' ? 'Garden Tour + Purchase Assistance' : 'Purchase Assistance Only';
+      document.getElementById('es-assign-subtitle').textContent = `Visit ${v.code} · Choose one staff member`;
+      document.getElementById('es-assign-visit-card').innerHTML = `
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-mono font-bold text-xs">${v.code}</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">${v.guests} passengers</span>
+        </div>
+        <p class="text-sm font-black text-slate-900">${v.driver} · ${v.driverId}</p>
+        <p class="text-xs text-slate-500 font-mono">${v.vehicle} · ${v.vehicleType}</p>
+        <p class="text-[11px] text-slate-400">Arrived ${v.arrival} · 21 Oct 2026</p>
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+          <p class="text-xs font-bold text-slate-800">${svcFull}</p>
+          <p class="text-[11px] text-slate-500 mt-0.5">One staff handles both services.</p>
+        </div>
+      `;
+      renderAssignStaffOptions();
+      showStaffSection('assign');
+    }
+
+    function renderAssignStaffOptions() {
+      const q = (document.getElementById('es-staff-search')?.value || '').trim().toLowerCase();
+      const visits = loadVisits();
+      const v = visits.find(x => x.code === targetVisitCode) || visits[0];
+      const guests = v ? v.guests : 18;
+      const filtered = staffRoster.filter(s => !q || s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q));
+
+      document.getElementById('es-select-avail-count').textContent = String(staffRoster.filter(s => s.status === 'Available').length);
+      document.getElementById('es-staff-options-list').innerHTML = filtered.map(s => {
+        const isSel = s.id === selectedStaffId;
+        const boxStyle = isSel
+          ? 'border-[#13382c] bg-emerald-50/45 ring-1 ring-[#13382c]'
+          : 'border-slate-200 bg-white hover:border-slate-300';
+        const icon = isSel
+          ? '<i class="fa-regular fa-circle-check text-emerald-700 text-base"></i>'
+          : '<i class="fa-regular fa-circle text-slate-300 text-base"></i>';
+
+        return `
+          <div onclick="selectedStaffId='${s.id}'; renderAssignStaffOptions();" class="p-4 rounded-2xl border ${boxStyle} cursor-pointer transition space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center">${s.initials}</div>
+                <div>
+                  <p class="font-bold text-slate-900">${s.name}</p>
+                  <p class="text-[11px] text-slate-400">${s.activeGroups} active groups</p>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">${s.status}</span>
+            </div>
+            <div class="flex items-center justify-between pt-1">
+              <div>
+                <p class="font-semibold text-slate-700">${s.role}</p>
+                <p class="text-[11px] text-emerald-700 font-medium">${guests} guests after assignment</p>
+              </div>
+              ${icon}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function confirmAssignAndNotify() {
+      const visits = loadVisits();
+      const v = visits.find(x => x.code === targetVisitCode);
+      const staff = staffRoster.find(s => s.id === selectedStaffId) || staffRoster[0];
+      if (!v || !staff) return;
+
+      v.staff = staff.name;
+      v.status = v.service === 'Garden + purchase' ? 'Tour ongoing' : 'Shopping';
+      v.tone = v.service === 'Garden + purchase' ? 'sky' : 'emerald';
+      saveVisits(visits);
+
+      const svcFull = v.service === 'Garden + purchase' ? 'Garden Tour + Purchase Assistance' : 'Purchase Assistance Only';
+      document.getElementById('es-assigned-subtitle').textContent = `${v.code} is now assigned to ${staff.name}.`;
+      document.getElementById('es-assigned-banner-sub').textContent = `${svcFull} · One staff for the full visit.`;
+      document.getElementById('es-notified-sub').textContent = `A new-group alert is shown in ${staff.name.split(' ')[0]}'s workspace.`;
+
+      document.getElementById('es-assigned-visit-card').innerHTML = document.getElementById('es-assign-visit-card').innerHTML;
+      document.getElementById('es-assigned-staff-card').innerHTML = `
+        <div class="flex items-center justify-between text-xs">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center">${staff.initials}</div>
+            <div>
+              <p class="font-bold text-slate-900">${staff.name}</p>
+              <p class="text-[11px] text-slate-400">${staff.activeGroups + 1} active group</p>
+            </div>
+          </div>
+          <span class="font-bold text-emerald-700">Assigned</span>
+        </div>
+        <p class="text-[11px] text-slate-500 pt-1">${staff.id} · ${v.guests} passengers in this visit</p>
+      `;
+
+      showStaffSection('assigned');
+      showToast(`Assigned ${staff.name} to ${v.code}`);
+    }
+
+    function openStaffWorkspace(staffId) {
+      const staff = staffRoster.find(s => s.id === staffId) || staffRoster[0];
+      selectedStaffId = staff.id;
+      const visits = loadVisits();
+      let myVisits = visits.filter(v => v.staff === staff.name);
+      if (myVisits.length === 0) {
+        myVisits = [visits.find(v => v.code === 'B30') || visits[0]];
+      }
+      const totalPax = myVisits.reduce((s, v) => s + (Number(v.guests) || 0), 0);
+
+      document.getElementById('es-ws-subtitle').textContent = `${staff.name} · ${staff.id} · On duty`;
+      document.getElementById('es-ws-groups').textContent = String(myVisits.length);
+      document.getElementById('es-ws-pax').textContent = String(totalPax);
+      document.getElementById('es-ws-alert-body').textContent = `${myVisits[0].code} · ${myVisits[0].guests} passengers · ${myVisits[0].service}`;
+
+      document.getElementById('es-ws-visits-list').innerHTML = myVisits.map(v => {
+        const svcFull = v.service === 'Garden + purchase' ? 'Garden Tour + Purchase Assistance' : 'Purchase Assistance Only';
+        const maskedPhone = v.mobile ? `+91 ${v.mobile.slice(0, 1)}XXXX XX${v.mobile.slice(-3)}` : '+91 9XXXX XX897';
+        return `
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-3">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-mono font-bold text-xs">${v.code}</span>
+              <span class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">${v.guests} passengers</span>
+            </div>
+            <p class="text-sm font-black text-slate-900">${v.driver} · ${v.driverId}</p>
+            <p class="text-xs text-slate-500 font-mono">${v.vehicle} · ${v.vehicleType}</p>
+            <p class="text-[11px] text-slate-400">Arrived ${v.arrival} · 21 Oct 2026</p>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70">
+              <p class="text-xs font-bold text-slate-800">${svcFull}</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">One staff handles both services.</p>
+            </div>
+            <div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+              <div>
+                <p class="font-bold text-slate-800">Driver contact</p>
+                <p class="text-[11px] text-slate-500">${v.driver} · ${v.driverId} · ${maskedPhone}</p>
+              </div>
+              <a href="/billing/active-groups" class="px-3 py-1.5 bg-[#13382c] text-white text-[11px] font-bold rounded-lg">Open in Billing</a>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      showStaffSection('workspace');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const mode = "{{ initial_view | default('overview') }}";
+      if (mode === 'workspace') {
+        openStaffWorkspace('STAFF-006');
+      } else {
+        showStaffSection('overview');
+      }
+    });
+  </script>
+</body>
+</html>

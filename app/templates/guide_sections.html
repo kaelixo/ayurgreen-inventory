@@ -1,0 +1,116 @@
+{% extends "guide_base.html" %}
+
+{% block guide_content %}
+<div class="space-y-5">
+  {% if section_mode == 'purchase' %}
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Purchase assistance</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">B30 · Rajan George · Assist customers with spice &amp; herbal selection before billing.</p>
+    </div>
+    <a href="/billing/active-groups" class="px-4 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition">
+      Send group to Billing
+    </a>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Assisted customer baskets · Visit B30</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">Shopping active</span>
+      </div>
+
+      <div class="divide-y divide-slate-100 text-xs">
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-slate-900">Customer 01 · Asha Menon</p>
+            <p class="text-[11px] text-slate-400">Cardamom (80g), Black Pepper (100g), Turmeric (100g) · 3 items</p>
+          </div>
+          <a href="/billing?order=ORD-008126" class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg font-bold text-slate-700">Open in Billing</a>
+        </div>
+        <div class="py-3 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-slate-900">Customer 02</p>
+            <p class="text-[11px] text-slate-400">Green Tea (100g), Ashwagandha (100g) · 2 items</p>
+          </div>
+          <a href="/billing?order=ORD-008127" class="px-3 py-1.5 bg-white border border-slate-200 hover:bg-slate-50 rounded-lg font-bold text-slate-700">Open in Billing</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3 text-xs">
+      <h3 class="text-sm font-bold text-slate-900">Visit B30 link</h3>
+      <p class="text-slate-500">Every customer order remains linked to Rajan George (`DR-00197`) and `Latha Jose`.</p>
+      <a href="/assigned-staff" class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 font-bold rounded-xl">Back to My visits</a>
+    </div>
+  </div>
+
+  {% elif section_mode == 'orders' %}
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">My orders</h2>
+    <p class="text-sm font-medium text-slate-500 mt-1">View-only tracking of customer orders from your assigned visits.</p>
+  </div>
+
+  <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+    <div class="divide-y divide-slate-100 text-xs">
+      <div class="py-3 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-slate-900 font-mono">ORD-008126 · B30 · Asha Menon</p>
+          <p class="text-[11px] text-slate-400">3 items · ₹1,000</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">Ready for billing</span>
+      </div>
+      <div class="py-3 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-slate-900 font-mono">ORD-008120 · B24 · Customer 02</p>
+          <p class="text-[11px] text-slate-400">2 items · ₹850</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">At billing</span>
+      </div>
+      <div class="py-3 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-slate-900 font-mono">ORD-008118 · B24 · Customer 01</p>
+          <p class="text-[11px] text-slate-400">4 items · ₹1,450</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Paid</span>
+      </div>
+      <div class="py-3 flex items-center justify-between">
+        <div>
+          <p class="font-bold text-slate-900 font-mono">ORD-008111 · B21 · Customer 03</p>
+          <p class="text-[11px] text-slate-400">2 items · ₹600</p>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Paid</span>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Notifications</h2>
+    <p class="text-sm font-medium text-slate-500 mt-1">Entry desk group assignments and visit updates.</p>
+  </div>
+
+  <div class="space-y-3">
+    <div class="p-4 rounded-2xl bg-amber-50/85 border border-amber-200/80 flex items-start justify-between gap-3">
+      <div class="flex items-start gap-3">
+        <i class="fa-regular fa-bell text-amber-700 mt-0.5"></i>
+        <div class="text-xs space-y-0.5">
+          <p class="font-bold text-amber-900">New group assigned · B30</p>
+          <p class="text-amber-800">Rajan George · 18 passengers · Garden Tour + Purchase Assistance</p>
+          <p class="text-[11px] text-amber-700/85">Assigned 2:42 PM · Entry Desk E01</p>
+        </div>
+      </div>
+      <a href="/assigned-staff/garden-tours?visit=B30" class="px-3 py-1.5 bg-[#13382c] text-white text-[11px] font-bold rounded-lg shrink-0">Open tour</a>
+    </div>
+
+    <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-start gap-3 text-xs">
+      <i class="fa-regular fa-circle-check text-emerald-700 mt-0.5"></i>
+      <div class="space-y-0.5">
+        <p class="font-bold text-slate-900">Visit B24 completed</p>
+        <p class="text-slate-500">All customer orders settled at Cash Counter C01.</p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

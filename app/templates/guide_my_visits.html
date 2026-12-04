@@ -1,0 +1,260 @@
+{% extends "guide_base.html" %}
+
+{% block guide_content %}
+<div class="space-y-5">
+  <!-- Header -->
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">My visits</h2>
+    <p class="text-sm font-medium text-slate-500 mt-1">
+      {{ current_user.full_name if current_user is defined and current_user else 'Latha Jose' }} · STAFF-006 · Wednesday, 21 Oct 2026
+    </p>
+  </div>
+
+  <!-- Amber New Group Assigned Banner -->
+  <div class="p-4 rounded-2xl bg-amber-50/85 border border-amber-200/80 flex items-start gap-3">
+    <i class="fa-regular fa-bell text-amber-700 mt-0.5"></i>
+    <div class="space-y-0.5 text-xs">
+      <p class="font-bold text-amber-900">New group assigned</p>
+      <p class="text-amber-800 font-medium">B30 · 18 passengers · Garden + purchase</p>
+      <p class="text-[11px] text-amber-700/90">Just now · Notification sound on</p>
+    </div>
+  </div>
+
+  <!-- 4 KPI Cards -->
+  <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Active visits</p>
+        <p id="gmv-kpi-active" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Assigned to you</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-user-group"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Passengers</p>
+        <p id="gmv-kpi-pax" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">18</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Visit B30</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-truck"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Orders sent</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">8</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Across today's visits</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Completed today</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">3</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Visits closed</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-circle-check"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left 8 Cols: Visit Filter Pills, Active Visit Card & Service Plan -->
+    <div class="lg:col-span-8 space-y-5">
+      <div class="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+        <button type="button" id="gmv-tab-active" onclick="switchGuideVisitTab('active')" class="px-5 py-2.5 rounded-xl bg-[#13382c] text-white cursor-pointer transition">Active (1)</button>
+        <button type="button" id="gmv-tab-new" onclick="switchGuideVisitTab('new')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer transition">New (1)</button>
+        <button type="button" id="gmv-tab-completed" onclick="switchGuideVisitTab('completed')" class="px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer transition">Completed</button>
+      </div>
+
+      <div id="gmv-visit-cards" class="space-y-4"></div>
+
+      <!-- Service Plan for B30 -->
+      <div id="gmv-service-plan" class="space-y-3">
+        <h3 id="gmv-plan-title" class="text-sm font-bold text-slate-900">Service plan for B30</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-900">
+              <i class="fa-solid fa-leaf text-emerald-700"></i>
+              <span>1. Garden tour</span>
+            </div>
+            <span id="gmv-plan-tour-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">Not started</span>
+            <p class="text-[11px] text-slate-500">Guide the group through the botanical garden.</p>
+          </div>
+
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-2">
+            <div class="flex items-center gap-2 text-xs font-bold text-slate-900">
+              <i class="fa-solid fa-cart-shopping text-emerald-700"></i>
+              <span>2. Purchase assistance</span>
+            </div>
+            <span id="gmv-plan-purchase-badge" class="inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold">Not started</span>
+            <p class="text-[11px] text-slate-500">Continue with the same group after the tour.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: My Recent Orders, My Shift Summary & Every Customer Stays Linked -->
+    <div class="lg:col-span-4 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3.5">
+        <h3 class="text-sm font-bold text-slate-900">My recent orders</h3>
+
+        <div class="divide-y divide-slate-100 text-xs">
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-slate-900 font-mono">ORD-008120</p>
+              <p class="text-[11px] text-slate-400">B24 · Customer 02</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-[10px] font-bold">At billing</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-slate-900 font-mono">ORD-008118</p>
+              <p class="text-[11px] text-slate-400">B24 · Customer 01</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Paid</span>
+          </div>
+
+          <div class="py-2.5 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-slate-900 font-mono">ORD-008111</p>
+              <p class="text-[11px] text-slate-400">B21 · Customer 03</p>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Paid</span>
+          </div>
+        </div>
+
+        <p class="text-[11px] text-slate-400">Payment status is view-only here.</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">My shift summary</h3>
+        <div class="space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">Visits completed</span>
+            <span class="font-bold text-slate-900">3</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">Garden tours completed</span>
+            <span class="font-bold text-slate-900">2</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500">Customer orders sent</span>
+            <span class="font-bold text-slate-900">8</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[12px]"></i>
+          <span>Every customer stays linked</span>
+        </p>
+        <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+          Use the visit ID when assisting customers. Driver and vehicle details carry into each order.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block guide_scripts %}
+<script>
+  let currentGuideTab = 'active';
+
+  function switchGuideVisitTab(tab) {
+    currentGuideTab = tab;
+    ['active', 'new', 'completed'].forEach(k => {
+      const btn = document.getElementById(`gmv-tab-${k}`);
+      btn.className = k === tab
+        ? 'px-5 py-2.5 rounded-xl bg-[#13382c] text-white cursor-pointer transition'
+        : 'px-5 py-2.5 rounded-xl bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 cursor-pointer transition';
+    });
+    renderGuideVisits();
+  }
+
+  function renderGuideVisits() {
+    const visits = getGuideVisits();
+    const activeList = visits.filter(v => v.status === 'active');
+    const newList = visits.filter(v => v.isNew);
+    const completedList = visits.filter(v => v.status === 'completed');
+
+    document.getElementById('gmv-tab-active').textContent = `Active (${activeList.length})`;
+    document.getElementById('gmv-tab-new').textContent = `New (${newList.length})`;
+    document.getElementById('gmv-kpi-active').textContent = String(activeList.length);
+    document.getElementById('gmv-kpi-pax').textContent = String(activeList.reduce((s, v) => s + v.passengers, 0) || 18);
+
+    const list = currentGuideTab === 'active' ? activeList : (currentGuideTab === 'new' ? newList : completedList);
+    const container = document.getElementById('gmv-visit-cards');
+
+    container.innerHTML = list.map(v => {
+      const ctaHref = v.tourStatus === 'Completed'
+        ? `/assigned-staff/purchase-assistance?visit=${encodeURIComponent(v.code)}`
+        : `/assigned-staff/garden-tours?visit=${encodeURIComponent(v.code)}`;
+      const ctaLabel = v.tourStatus === 'Completed' ? 'Open purchase assistance' : 'Start garden tour';
+      const ctaIcon = v.tourStatus === 'Completed' ? 'fa-cart-shopping' : 'fa-leaf';
+      const badgeText = v.status === 'completed' ? 'Completed' : (v.tourStatus === 'Completed' ? 'Ready for shopping' : 'New assignment');
+      const badgeCls = v.status === 'completed'
+        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+        : 'bg-amber-50 border-amber-200 text-amber-800';
+
+      return `
+        <div class="bg-white p-5 rounded-2xl border border-[#13382c]/40 ring-1 ring-[#13382c]/15 shadow-2xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2.5">
+              <span class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-mono font-bold text-xs">${v.code}</span>
+              <span class="text-xs font-bold text-slate-900">${v.passengers} passengers</span>
+            </div>
+            <span class="px-2.5 py-0.5 rounded-md border ${badgeCls} text-[10px] font-bold">${badgeText}</span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <p class="text-sm font-black text-slate-900">${v.driver}</p>
+            <span class="text-[11px] font-mono text-slate-400">${v.driverId}</span>
+          </div>
+
+          <p class="text-xs text-slate-500 font-mono">${v.vehicle}</p>
+          <p class="text-xs font-bold text-slate-800">${v.service}</p>
+          <p class="text-[11px] text-slate-400">${v.assignedText}</p>
+
+          ${v.status !== 'completed' ? `
+          <div class="pt-1">
+            <a href="${ctaHref}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition">
+              <i class="fa-solid ${ctaIcon}"></i>
+              <span>${ctaLabel}</span>
+            </a>
+          </div>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    const primary = activeList[0] || visits[0];
+    if (primary) {
+      document.getElementById('gmv-plan-title').textContent = `Service plan for ${primary.code}`;
+      const tBadge = document.getElementById('gmv-plan-tour-badge');
+      const pBadge = document.getElementById('gmv-plan-purchase-badge');
+      tBadge.textContent = primary.tourStatus;
+      pBadge.textContent = primary.purchaseStatus;
+      tBadge.className = primary.tourStatus === 'Completed'
+        ? 'inline-block px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold'
+        : 'inline-block px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-bold';
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', renderGuideVisits);
+</script>
+{% endblock %}

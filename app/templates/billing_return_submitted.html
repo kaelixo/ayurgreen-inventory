@@ -1,0 +1,137 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Return Request Submitted</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">The request is saved; approval, refund and stock inspection are tracked separately.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Full-Width Green Confirmation Banner -->
+  <div class="p-4 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+    <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+      <i class="fa-regular fa-circle-check text-[13px]"></i>
+      <span id="rs-banner-title">Return request RF-00124 submitted</span>
+    </p>
+    <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+      Billing has saved the request and sent it for authorised review. No refund or stock return has been posted.
+    </p>
+  </div>
+
+  <!-- 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Request Details Card -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-5">
+      <h3 id="rs-details-heading" class="text-sm font-bold text-slate-900 font-mono">RF-00124 · request details</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Original paid bill</span>
+          <span id="rs-bill-no" class="font-bold text-slate-900 font-mono">BILL-008126</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Customer / visit</span>
+          <span id="rs-customer-visit" class="font-bold text-slate-900">Asha Menon · B30</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Requested item</span>
+          <span id="rs-item" class="font-bold text-slate-900">Black Pepper 100 g · 1 pack</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Requested refund</span>
+          <span id="rs-refund" class="font-bold text-slate-900 font-mono">₹300</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Approval</span>
+          <span class="font-bold text-slate-900">Pending manager review</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Disbursement</span>
+          <span class="font-bold text-slate-900">Not paid</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Physical return</span>
+          <span id="rs-condition" class="font-bold text-slate-900">Awaiting Inventory inspection</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Three separate statuses</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Approval, refund payout and inventory acceptance must each be confirmed by the responsible role.
+        </p>
+      </div>
+
+      <div>
+        <a
+          href="/billing/returns"
+          class="inline-block px-6 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+        >
+          Back to return register
+        </a>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Next Actions Card -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Next actions</h3>
+
+      <ol class="space-y-1.5 text-xs text-slate-500 font-medium leading-relaxed">
+        <li>1. Manager reviews the request.</li>
+        <li>2. Cash / Accounts records actual disbursement.</li>
+        <li>3. Inventory inspects and records the return condition.</li>
+      </ol>
+
+      <div class="space-y-2.5 pt-1">
+        <a
+          href="/billing/returns/new"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          Prepare another request
+        </a>
+        <a
+          href="/billing/bill-history"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          Open billing history
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref') || 'RF-00124';
+    const bill = params.get('bill') || 'BILL-008126';
+    const customerVisit = params.get('customerVisit') || 'Asha Menon · B30';
+    const item = params.get('item') || 'Black Pepper 100 g · 1 pack';
+    const refund = params.get('refund') || '300';
+    const condition = params.get('condition') || 'Awaiting Inventory inspection';
+
+    document.getElementById('rs-banner-title').textContent = `Return request ${ref} submitted`;
+    document.getElementById('rs-details-heading').textContent = `${ref} · request details`;
+    document.getElementById('rs-bill-no').textContent = bill;
+    document.getElementById('rs-customer-visit').textContent = customerVisit;
+    document.getElementById('rs-item').textContent = item;
+    document.getElementById('rs-refund').textContent = `₹${Number(refund).toLocaleString('en-IN')}`;
+    document.getElementById('rs-condition').textContent = condition;
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,312 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">New Return Request</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Record returned items and route the request to Cash / Accounts.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Return Request Form -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-5">
+      <h3 class="text-sm font-bold text-slate-900">New return request</h3>
+
+      <!-- Paid Bill Number Lookup -->
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+        <div class="md:col-span-7">
+          <label for="ret-new-bill-input" class="block text-xs font-bold text-slate-700 mb-1.5">Paid bill number</label>
+          <input
+            id="ret-new-bill-input"
+            type="text"
+            value="BILL-008126"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-bold font-mono text-slate-800 focus:outline-none shadow-2xs"
+          >
+        </div>
+        <div class="md:col-span-5">
+          <button
+            type="button"
+            onclick="loadPaidBillForReturn()"
+            class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer"
+          >
+            Load paid bill
+          </button>
+        </div>
+      </div>
+
+      <!-- Green Confirmation Banner -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[12px]"></i>
+          <span id="ret-new-banner-title">Example: original payment confirmed</span>
+        </p>
+        <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+          This return form is opened only after the original bill is confirmed paid.
+        </p>
+      </div>
+
+      <!-- Selectable Bill Item Row -->
+      <div id="ret-new-items-list" class="space-y-2.5"></div>
+
+      <!-- 2x2 Return Form Inputs -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label for="ret-new-qty" class="block text-xs font-bold text-slate-700 mb-1.5">Return quantity</label>
+          <input
+            id="ret-new-qty"
+            type="number"
+            min="1"
+            max="1"
+            value="1"
+            oninput="syncReturnTotals()"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs"
+          >
+        </div>
+
+        <div>
+          <label for="ret-new-reason" class="block text-xs font-bold text-slate-700 mb-1.5">Reason</label>
+          <select
+            id="ret-new-reason"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+          >
+            <option value="Customer return request" selected>Customer return request</option>
+            <option value="Damaged / broken seal">Damaged / broken seal</option>
+            <option value="Wrong pack billed">Wrong pack billed</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ret-new-condition" class="block text-xs font-bold text-slate-700 mb-1.5">Item condition</label>
+          <select
+            id="ret-new-condition"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+          >
+            <option value="Awaiting Inventory inspection" selected>Awaiting Inventory inspection</option>
+            <option value="Unopened / resealable">Unopened / resealable</option>
+            <option value="Opened / damaged">Opened / damaged</option>
+          </select>
+        </div>
+
+        <div>
+          <label for="ret-new-method" class="block text-xs font-bold text-slate-700 mb-1.5">Requested refund method</label>
+          <select
+            id="ret-new-method"
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+          >
+            <option value="Cash" selected>Cash</option>
+            <option value="UPI">UPI</option>
+            <option value="Card">Card</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Notes / Evidence -->
+      <div class="space-y-1.5">
+        <p class="text-xs font-bold text-slate-800">Notes / evidence</p>
+        <p class="text-[11px] text-slate-400">
+          Customer and original batch confirmed. Photograph / evidence can be attached under the approved process.
+        </p>
+      </div>
+
+      <div>
+        <button
+          type="button"
+          onclick="submitNewReturnRequest()"
+          class="px-6 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Submit return request
+        </button>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Customer and Controls -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Customer and controls</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Customer</span>
+          <span id="ret-side-customer" class="font-bold text-slate-900">Asha Menon</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Visit / driver</span>
+          <span id="ret-side-visit" class="font-bold text-slate-900">B30 · Rajan George</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Requested amount</span>
+          <span id="ret-side-amount" class="font-bold text-slate-900 font-mono">₹300</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Request does not pay a refund</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Cash / Accounts verifies approval and disbursement. Inventory inspects any physically returned goods.
+        </p>
+      </div>
+
+      <a
+        href="/billing/returns"
+        class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+      >
+        Cancel request
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const paidBillsForReturn = {
+    'BILL-008126': {
+      billNo: 'BILL-008126',
+      customer: 'Asha Menon',
+      visitDriver: 'B30 · Rajan George',
+      items: [
+        { sku: 'AG-SP-002', name: 'Black Pepper 100 g', soldQty: 1, remainingQty: 1, unitPrice: 300 }
+      ]
+    },
+    'BILL-008125': {
+      billNo: 'BILL-008125',
+      customer: 'Customer 02',
+      visitDriver: 'B27 · Rajesh Kumar',
+      items: [
+        { sku: 'AG-SP-001', name: 'Cardamom 80 g', soldQty: 2, remainingQty: 2, unitPrice: 500 },
+        { sku: 'AG-SP-002', name: 'Black Pepper 100 g', soldQty: 2, remainingQty: 2, unitPrice: 300 }
+      ]
+    },
+    'BILL-008123': {
+      billNo: 'BILL-008123',
+      customer: 'Deepa Nair',
+      visitDriver: 'S08 · Arun Kumar',
+      items: [
+        { sku: 'AG-HB-003', name: 'Turmeric Powder 100 g', soldQty: 1, remainingQty: 1, unitPrice: 200 }
+      ]
+    }
+  };
+
+  let activeReturnBill = paidBillsForReturn['BILL-008126'];
+  let selectedReturnItemSku = 'AG-SP-002';
+
+  function loadPaidBillForReturn() {
+    const billInput = (document.getElementById('ret-new-bill-input')?.value || '').trim().toUpperCase();
+    const found = paidBillsForReturn[billInput];
+    if (!found) {
+      showToast('Paid bill not found in recent settled queue (try BILL-008126 or BILL-008125)');
+      return;
+    }
+    activeReturnBill = found;
+    selectedReturnItemSku = found.items[0].sku;
+    document.getElementById('ret-side-customer').textContent = found.customer;
+    document.getElementById('ret-side-visit').textContent = found.visitDriver;
+    renderReturnItems();
+    syncReturnTotals();
+    showToast(`Loaded ${found.billNo} for return selection`);
+  }
+
+  function selectReturnItem(sku) {
+    selectedReturnItemSku = sku;
+    const item = activeReturnBill.items.find(i => i.sku === sku) || activeReturnBill.items[0];
+    const qtyInput = document.getElementById('ret-new-qty');
+    qtyInput.max = String(item.remainingQty);
+    qtyInput.value = '1';
+    renderReturnItems();
+    syncReturnTotals();
+  }
+
+  function renderReturnItems() {
+    const qty = Math.max(1, Number(document.getElementById('ret-new-qty')?.value || 1));
+    document.getElementById('ret-new-items-list').innerHTML = activeReturnBill.items.map(item => {
+      const isSelected = item.sku === selectedReturnItemSku;
+      const boxStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+      const itemQty = isSelected ? qty : 0;
+      const proposed = itemQty * item.unitPrice;
+      return `
+        <div onclick="selectReturnItem('${item.sku}')" class="grid grid-cols-[1.3fr_1.15fr_0.75fr_0.9fr_1.1fr] items-center px-4 py-3.5 rounded-xl border ${boxStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900">${item.name}</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">${item.sku}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">Original sold: ${item.soldQty} pack</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Remaining returnable: ${item.remainingQty}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${itemQty}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Return qty</p>
+          </div>
+          <div class="text-right pr-2">
+            <p class="font-bold text-slate-900 font-mono">₹${proposed.toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Proposed refund</p>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] font-bold ${isSelected ? 'text-amber-700' : 'text-slate-500'}">Select item</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Batch from original bill</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function syncReturnTotals() {
+    const item = activeReturnBill.items.find(i => i.sku === selectedReturnItemSku) || activeReturnBill.items[0];
+    const qtyInput = document.getElementById('ret-new-qty');
+    let qty = parseInt(qtyInput.value || '1', 10);
+    if (isNaN(qty) || qty < 1) qty = 1;
+    if (qty > item.remainingQty) {
+      qty = item.remainingQty;
+      qtyInput.value = String(qty);
+    }
+    const total = qty * item.unitPrice;
+    document.getElementById('ret-side-amount').textContent = `₹${total.toLocaleString('en-IN')}`;
+    renderReturnItems();
+  }
+
+  function submitNewReturnRequest() {
+    const item = activeReturnBill.items.find(i => i.sku === selectedReturnItemSku) || activeReturnBill.items[0];
+    const qty = Math.max(1, parseInt(document.getElementById('ret-new-qty').value || '1', 10));
+    const total = qty * item.unitPrice;
+    const condition = document.getElementById('ret-new-condition')?.value || 'Awaiting Inventory inspection';
+    const visitCode = (activeReturnBill.visitDriver || 'B30').split('·')[0].trim();
+    const packLabel = qty === 1 ? '1 pack' : `${qty} packs`;
+    const qs = new URLSearchParams({
+      ref: 'RF-00124',
+      bill: activeReturnBill.billNo,
+      customerVisit: `${activeReturnBill.customer} · ${visitCode}`,
+      item: `${item.name} · ${packLabel}`,
+      refund: String(total),
+      condition
+    });
+    window.location.href = `/billing/returns/submitted?${qs.toString()}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const billParam = (params.get('bill') || '').trim().toUpperCase();
+    if (billParam && paidBillsForReturn[billParam]) {
+      document.getElementById('ret-new-bill-input').value = billParam;
+      loadPaidBillForReturn();
+    } else {
+      renderReturnItems();
+      syncReturnTotals();
+    }
+  });
+</script>
+{% endblock %}

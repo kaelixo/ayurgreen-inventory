@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Staff Workspace — Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- Mobile/Tablet Sidebar Backdrop -->
+  <div id="guide-sidebar-backdrop" onclick="toggleGuideSidebar(false)" class="hidden fixed inset-0 z-40 bg-slate-900/50 backdrop-blur-xs lg:hidden"></div>
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: ASSIGNED STAFF / GUIDES WORKSPACE          -->
+  <!-- ======================================================== -->
+  <aside id="guide-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between py-5 px-3 select-none shrink-0 min-h-screen h-screen overflow-y-auto transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 transition-transform duration-200 ease-out">
+    <div>
+      <!-- Brand Logo Header + Mobile Close -->
+      <div class="flex items-center justify-between px-3 mb-4">
+        <a href="/assigned-staff" class="block flex-1 group">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-36 lg:w-40 h-auto object-contain">
+          </div>
+        </a>
+        <button type="button" onclick="toggleGuideSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg text-slate-300 hover:bg-[#1a4939] hover:text-white flex items-center justify-center cursor-pointer" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <!-- Staff Identity Card -->
+      <div class="mx-2 mb-5 p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 shadow-inner space-y-2">
+        <div class="w-8 h-8 rounded-full bg-white text-[#123b2c] font-bold text-xs flex items-center justify-center">
+          {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'LJ' }}
+        </div>
+        <div>
+          <p class="text-xs font-bold text-white tracking-wide">{{ current_user.full_name if current_user is defined and current_user else 'Latha Jose' }}</p>
+          <p class="text-[11px] text-slate-400 font-medium mt-0.5">STAFF-006 · {{ user_role_label | default('Assigned staff') }}</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1 text-xs font-medium px-1">
+        <a href="/assigned-staff" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-my-visits' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-user-group w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-my-visits' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>My visits</span>
+        </a>
+
+        <a href="/assigned-staff/garden-tours" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-garden-tours' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-leaf w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-garden-tours' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Garden tours</span>
+        </a>
+
+        <a href="/assigned-staff/purchase-assistance" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-purchase-assistance' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-cart-shopping w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-purchase-assistance' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Purchase assistance</span>
+        </a>
+
+        <a href="/assigned-staff/my-orders" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-my-orders' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-regular fa-file-lines w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-my-orders' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>My orders</span>
+        </a>
+
+        <a href="/assigned-staff/notifications" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-notifications' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-regular fa-bell w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-notifications' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Notifications</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Section -->
+    <div class="px-2 pt-4 space-y-3">
+      <div class="bg-[#0d271f] p-3.5 rounded-xl border border-emerald-950/60 shadow-inner">
+        <p class="text-xs font-bold text-white mb-0.5">On duty today</p>
+        <p class="text-[11px] text-slate-400 font-medium leading-relaxed">
+          Entry desk assigns your groups.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-emerald-950/70 flex items-center justify-between text-[11px] text-slate-400 px-1">
+        <span class="font-mono tracking-wider uppercase text-[10px]">Ayurgreen One Core</span>
+        {% if is_manager_or_admin is not defined or is_manager_or_admin %}
+        <a href="/dashboard" class="hover:text-white transition flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile / Tablet Bottom Navigation Bar -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 text-[10px] font-bold shadow-lg">
+    <a href="/assigned-staff" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'guide-my-visits' else 'text-slate-500' }}">
+      <i class="fa-solid fa-user-group text-sm mb-0.5"></i>
+      <span>My visits</span>
+    </a>
+    <a href="/assigned-staff/garden-tours" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'guide-garden-tours' else 'text-slate-500' }}">
+      <i class="fa-solid fa-leaf text-sm mb-0.5"></i>
+      <span>Tours</span>
+    </a>
+    <a href="/assigned-staff/purchase-assistance" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'guide-purchase-assistance' else 'text-slate-500' }}">
+      <i class="fa-solid fa-cart-shopping text-sm mb-0.5"></i>
+      <span>Assist</span>
+    </a>
+    <a href="/assigned-staff/my-orders" class="flex flex-col items-center justify-center py-1 rounded-xl {{ 'bg-emerald-50 text-emerald-800' if active_tab == 'guide-my-orders' else 'text-slate-500' }}">
+      <i class="fa-regular fa-file-lines text-sm mb-0.5"></i>
+      <span>Orders</span>
+    </a>
+  </nav>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE CONTENT AREA                              -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+
+    <!-- Top Workspace Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <button type="button" onclick="toggleGuideSidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-400 font-medium hidden sm:inline">Staff workspace</span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-xs">
+        <span class="font-medium text-slate-500 hidden md:inline">21 Oct 2026</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span>On duty</span>
+        </span>
+        <a href="/assigned-staff/notifications" class="text-slate-400 hover:text-slate-600 transition">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </a>
+        <div class="flex items-center gap-2 pl-2 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300">
+            {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'LJ' }}
+          </div>
+          <a href="{{ logout_url | default('/assigned-staff/logout') if logout_url is not defined or logout_url == '/logout' else logout_url }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 font-semibold text-[11px] transition">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-24 lg:pb-8 w-full">
+      {% block guide_content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="guide-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const GUIDE_STATE_KEY = 'ayurgreen_guide_visits_v1';
+    const DEFAULT_GUIDE_VISITS = [
+      {
+        code: 'B30',
+        passengers: 18,
+        driver: 'Rajan George',
+        driverId: 'DR-00197',
+        vehicle: 'KL 10 LM 6630 · Mini bus',
+        service: 'Garden Tour + Purchase Assistance',
+        assignedText: 'Assigned 2:42 PM · Just now',
+        status: 'active',
+        isNew: true,
+        tourStatus: 'Not started',
+        purchaseStatus: 'Not started',
+        note: 'Group prefers a short garden introduction.'
+      },
+      {
+        code: 'B24',
+        passengers: 24,
+        driver: 'Manoj Kumar',
+        driverId: 'DR-00112',
+        vehicle: 'KL 06 AC 8821 · Mini bus',
+        service: 'Garden Tour + Purchase Assistance',
+        assignedText: 'Assigned 11:15 AM',
+        status: 'completed',
+        isNew: false,
+        tourStatus: 'Completed',
+        purchaseStatus: 'Completed',
+        note: 'Completed garden tour and billing.'
+      },
+      {
+        code: 'B21',
+        passengers: 32,
+        driver: 'Varghese P',
+        driverId: 'DR-00098',
+        vehicle: 'KL 10 AB 4401 · Bus',
+        service: 'Garden Tour + Purchase Assistance',
+        assignedText: 'Assigned 9:40 AM',
+        status: 'completed',
+        isNew: false,
+        tourStatus: 'Completed',
+        purchaseStatus: 'Completed',
+        note: 'All customer orders settled.'
+      }
+    ];
+
+    function getGuideVisits() {
+      try {
+        const raw = localStorage.getItem(GUIDE_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_GUIDE_VISITS));
+    }
+
+    function saveGuideVisits(list) {
+      try {
+        localStorage.setItem(GUIDE_STATE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function toggleGuideSidebar(open) {
+      const aside = document.getElementById('guide-sidebar');
+      const backdrop = document.getElementById('guide-sidebar-backdrop');
+      if (!aside || !backdrop) return;
+      if (open) {
+        aside.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        aside.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('guide-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+  </script>
+  {% block guide_scripts %}{% endblock %}
+</body>
+</html>

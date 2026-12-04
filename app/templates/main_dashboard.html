@@ -74,7 +74,7 @@
 
         <!-- Entry & Visits -->
         {% if can_access is not defined or can_access('/entry-visits') %}
-        <a href="#visits" onclick="showToast('Entry & Visits management queue'); return false;" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
+        <a href="/entry-visits" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-user-plus w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Entry & Visits</span>
         </a>
@@ -82,7 +82,7 @@
 
         <!-- Assigned Staff -->
         {% if can_access is not defined or can_access('/assigned-staff') %}
-        <a href="#staff" onclick="showToast('Assigned Staff roster & tour allocation'); return false;" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
+        <a href="/assigned-staff" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white group">
           <i class="fa-solid fa-id-badge w-4 text-center text-slate-400 group-hover:text-emerald-400"></i>
           <span>Assigned Staff</span>
         </a>

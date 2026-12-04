@@ -1,0 +1,329 @@
+{% extends "delivery_base.html" %}
+{% block breadcrumb %}Delivery Counter{% endblock %}
+
+{% block delivery_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top Status Pills -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Delivery Exceptions</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Resolve held orders before releasing products</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-semibold">
+      <span class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700">Delivery D01</span>
+      <span class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">Connected</span>
+    </div>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Open issues</p>
+        <p id="exc-kpi-open" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Requires staff action</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Orders on hold</p>
+        <p id="exc-kpi-hold" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Handover is blocked</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-cubes"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Resolved today</p>
+        <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">2</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">History retained</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-circle-check"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Blocked handovers</p>
+        <p id="exc-kpi-blocked" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Until the issue is resolved</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-expand"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Search & Filter Bar -->
+  <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center gap-3">
+    <div class="flex-1 min-w-[240px]">
+      <input
+        id="exc-search-input"
+        type="text"
+        oninput="renderExceptionOrders()"
+        placeholder="Scan receipt / Search order, bill, customer or visit..."
+        class="w-full px-3.5 py-2 bg-slate-50/60 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+      >
+    </div>
+
+    <span class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-2">
+      <i class="fa-regular fa-calendar text-slate-400"></i>
+      <span>21 Oct 2026</span>
+    </span>
+
+    <select
+      id="exc-status-filter"
+      onchange="renderExceptionOrders()"
+      class="px-3.5 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+    >
+      <option value="On hold" selected>Open issues</option>
+      <option value="ALL">All issues</option>
+    </select>
+
+    <select
+      id="exc-visit-filter"
+      onchange="renderExceptionOrders()"
+      class="px-3.5 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+    >
+      <option value="ALL" selected>All visits</option>
+      <option value="V14">Visit V14</option>
+    </select>
+
+    <button
+      type="button"
+      onclick="showToast('Exported Delivery Exceptions log')"
+      class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition cursor-pointer flex items-center gap-1.5"
+    >
+      <i class="fa-solid fa-download text-[11px]"></i>
+      <span>Export</span>
+    </button>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Orders on Hold -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Orders on hold</h3>
+        <span id="exc-records-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">1 records</span>
+      </div>
+
+      <div class="grid grid-cols-[1.15fr_1.2fr_1.15fr_1fr_1.35fr] px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div>Order / Bill</div>
+        <div>Customer / Visit</div>
+        <div>Issue</div>
+        <div>Reported</div>
+        <div class="text-right">Status</div>
+      </div>
+
+      <div id="exc-orders-list" class="space-y-3"></div>
+
+      <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+        <span>Showing 1-1 of 1</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-slate-500 font-semibold">Previous</button>
+          <button type="button" class="px-3 py-1 rounded-lg bg-[#13382c] text-white font-bold">1</button>
+          <button type="button" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 font-semibold">Next</button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/75 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Paid status does not bypass delivery checks</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          A shortage, wrong receipt, cancelled order or active refund review can block release until the issue is resolved.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Selected Exception Order -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="exc-detail-order" class="text-base font-black text-slate-900 font-mono">DO-004123</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold">On hold</span>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
+        <p id="exc-detail-customer" class="text-xs font-bold text-slate-900">Nikhil Das · Customer 02</p>
+        <p id="exc-detail-visit" class="text-[11px] text-slate-500">Visit V14 · Niyas Ali (DR-00183)</p>
+        <p id="exc-detail-refs" class="text-[11px] text-slate-400 font-mono">KL 08 GH 9087 · Paid BILL-008123</p>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Payment status</span>
+          <span id="exc-detail-paid" class="font-bold text-slate-900 font-mono">PAID · ₹900</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Issue</span>
+          <span id="exc-detail-issue" class="font-bold text-slate-900">Item availability</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Affected product</span>
+          <span id="exc-detail-product" class="font-bold text-slate-900">Green Tea (100g)</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Ordered / Verified</span>
+          <span class="font-bold text-slate-900 font-mono">1 / 0</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-rose-50/70 border border-rose-200/80 space-y-1">
+        <p class="text-xs font-bold text-rose-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Handover is blocked</span>
+        </p>
+        <p class="text-[11px] text-rose-800/90 leading-relaxed">
+          An ordered item is unavailable. Keep the order on hold while Inventory reviews the shortage.
+        </p>
+      </div>
+
+      <div>
+        <label for="exc-note-input" class="block text-[11px] font-semibold text-slate-500 mb-1.5">Resolution note</label>
+        <input
+          id="exc-note-input"
+          type="text"
+          value="Awaiting replenishment from store"
+          class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+        >
+      </div>
+
+      <div class="space-y-2.5">
+        <button
+          type="button"
+          onclick="requestInventoryReview()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-cubes"></i>
+          <span>Request Inventory Review</span>
+        </button>
+
+        <button
+          type="button"
+          id="exc-release-btn"
+          disabled
+          onclick="releaseHoldAndResume()"
+          class="w-full py-2.5 px-4 bg-white border border-slate-200 text-slate-400 text-xs font-bold rounded-xl cursor-not-allowed flex items-center justify-center gap-2 transition"
+        >
+          <i class="fa-regular fa-circle-check"></i>
+          <span>Release Hold &amp; Resume Preparation</span>
+        </button>
+
+        <a
+          href="/refund-requests"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          <i class="fa-solid fa-arrow-rotate-left mr-1.5"></i>Open Refund Requests
+        </a>
+      </div>
+
+      <p class="text-[11px] text-slate-400 leading-relaxed">
+        Record a resolution before releasing the hold. Product changes or refunds need the relevant approval.
+      </p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block delivery_scripts %}
+<script>
+  let selectedExceptionOrderId = 'DO-004123';
+  let inventoryReviewRequested = false;
+
+  function renderExceptionOrders() {
+    const orders = getDeliveryOrders().filter(o => o.status === 'On hold');
+    const q = (document.getElementById('exc-search-input')?.value || '').trim().toLowerCase();
+    const visitFilter = document.getElementById('exc-visit-filter')?.value || 'ALL';
+
+    const filtered = orders.filter(o => {
+      const matchesVisit = visitFilter === 'ALL' || o.visitCode === visitFilter;
+      const matchesQ = !q || [o.orderId, o.billNo, o.customer, o.visitCode, o.issueProduct].some(v => (v || '').toLowerCase().includes(q));
+      return matchesVisit && matchesQ;
+    });
+
+    document.getElementById('exc-kpi-open').textContent = String(orders.length);
+    document.getElementById('exc-kpi-hold').textContent = String(orders.length);
+    document.getElementById('exc-kpi-blocked').textContent = String(orders.length);
+    document.getElementById('exc-records-badge').textContent = `${filtered.length} records`;
+
+    const container = document.getElementById('exc-orders-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No held delivery orders. All orders cleared!</div>`;
+      return;
+    }
+
+    if (!filtered.some(o => o.orderId === selectedExceptionOrderId)) {
+      selectedExceptionOrderId = filtered[0].orderId;
+    }
+
+    container.innerHTML = filtered.map(o => {
+      const isSelected = o.orderId === selectedExceptionOrderId;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+
+      return `
+        <div onclick="selectExceptionOrder('${o.orderId}')" class="grid grid-cols-[1.15fr_1.2fr_1.15fr_1fr_1.35fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900 font-mono">${o.orderId}</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">${o.billNo}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${o.customer}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${o.visitCode} · ${o.customerLabel}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${o.issue || 'Item short'}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${o.issueProduct || 'Green Tea (100g)'}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">3:16 PM</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">Reported · D01</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border bg-rose-50 text-rose-700 border-rose-200/80 text-[10px] font-bold">On hold</span>
+            <p class="text-[11px] text-slate-500 font-medium">Inventory review pending</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function selectExceptionOrder(orderId) {
+    selectedExceptionOrderId = orderId;
+    renderExceptionOrders();
+  }
+
+  function requestInventoryReview() {
+    inventoryReviewRequested = true;
+    const btn = document.getElementById('exc-release-btn');
+    btn.disabled = false;
+    btn.className = 'w-full py-2.5 px-4 bg-white hover:bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer flex items-center justify-center gap-2';
+    showToast(`Inventory review requested for ${selectedExceptionOrderId} — hold can now be released`);
+  }
+
+  function releaseHoldAndResume() {
+    if (!inventoryReviewRequested) return;
+    const orders = getDeliveryOrders();
+    const o = orders.find(x => x.orderId === selectedExceptionOrderId);
+    if (o) {
+      o.status = 'Packing';
+      o.statusNote = 'Hold released · Resume packing';
+      saveDeliveryOrders(orders);
+    }
+    window.location.href = `/delivery/preparation?order=${encodeURIComponent(selectedExceptionOrderId)}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', renderExceptionOrders);
+</script>
+{% endblock %}

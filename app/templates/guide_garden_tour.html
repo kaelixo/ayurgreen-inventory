@@ -1,0 +1,150 @@
+{% extends "guide_base.html" %}
+
+{% block guide_content %}
+<div class="space-y-5">
+  <!-- Header -->
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Garden tour</h2>
+    <p id="gt-subtitle" class="text-sm font-medium text-slate-500 mt-1">B30 · Rajan George · Garden Tour + Purchase Assistance</p>
+  </div>
+
+  <!-- 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left 8 Cols: Tour in Progress + Tour Checklist -->
+    <div class="lg:col-span-8 space-y-5">
+      <!-- Tour in progress Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <i class="fa-solid fa-leaf text-emerald-700"></i>
+            <span>Tour in progress</span>
+          </div>
+          <span id="gt-pax-pill" class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">18 passengers</span>
+        </div>
+
+        <p class="text-[11px] text-slate-400">Started at 2:43 PM · 17 min elapsed</p>
+        <p class="text-sm font-bold text-slate-900">Botanical garden orientation</p>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Guide the whole group through the garden. When the tour is complete, continue as their purchase-assistance staff.
+        </p>
+      </div>
+
+      <!-- Tour checklist Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">Tour checklist</h3>
+
+        <div class="space-y-3 text-xs">
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" checked class="accent-[#13382c] w-4 h-4 rounded">
+            <span class="font-medium text-slate-800">Passenger count confirmed: <span id="gt-check-pax">18</span></span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input type="checkbox" checked class="accent-[#13382c] w-4 h-4 rounded">
+            <span class="font-medium text-slate-800">Garden introduction completed</span>
+          </label>
+          <label class="flex items-center gap-2.5 cursor-pointer select-none">
+            <input id="gt-check-route" type="checkbox" checked class="accent-[#13382c] w-4 h-4 rounded">
+            <span class="font-medium text-slate-800">Medicinal plants route in progress</span>
+          </label>
+        </div>
+
+        <div>
+          <label for="gt-staff-note" class="block text-xs font-medium text-slate-500 mb-1.5">Staff note</label>
+          <input
+            id="gt-staff-note"
+            type="text"
+            value="Group prefers a short garden introduction."
+            class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 focus:outline-none"
+          >
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Visit Summary, Next Purchase Assistance & Keep Group Together -->
+    <div class="lg:col-span-4 space-y-4">
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-2.5">
+        <div class="flex items-center gap-2.5">
+          <span id="gt-side-code" class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-800 font-mono font-bold text-xs">B30</span>
+          <span id="gt-side-pax" class="px-2.5 py-0.5 rounded-full bg-sky-50 text-sky-700 text-[11px] font-bold">18 passengers</span>
+        </div>
+        <p id="gt-side-driver" class="text-sm font-black text-slate-900">Rajan George · DR-00197</p>
+        <p id="gt-side-vehicle" class="text-xs text-slate-500 font-mono">KL 10 LM 6630 · Mini bus</p>
+        <p class="text-[11px] text-slate-400">Arrival: 21 Oct 2026 · 2:35 PM</p>
+        <p class="text-xs font-bold text-emerald-800 pt-1">Garden Tour + Purchase Assistance</p>
+        <p class="text-[11px] text-slate-400">Assigned staff: {{ current_user.full_name if current_user is defined and current_user else 'Latha Jose' }} · STAFF-006</p>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-1.5">
+        <h3 class="text-xs font-bold text-slate-900">Next: Purchase assistance</h3>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          The same assigned staff continues with this visit after the garden tour.
+        </p>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-amber-50/80 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Keep the group together</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Complete the tour only when your group is ready to proceed to shopping.
+        </p>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Action Bar -->
+  <div class="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
+    <a href="/assigned-staff" class="px-5 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition">
+      My visits
+    </a>
+    <button
+      type="button"
+      onclick="completeGardenTour()"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center gap-2"
+    >
+      <i class="fa-regular fa-circle-check"></i>
+      <span>Complete garden tour</span>
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block guide_scripts %}
+<script>
+  let activeTourVisitCode = 'B30';
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    activeTourVisitCode = params.get('visit') || 'B30';
+    const visits = getGuideVisits();
+    const v = visits.find(x => x.code === activeTourVisitCode) || visits[0];
+    if (!v) return;
+    document.getElementById('gt-subtitle').textContent = `${v.code} · ${v.driver} · ${v.service}`;
+    document.getElementById('gt-pax-pill').textContent = `${v.passengers} passengers`;
+    document.getElementById('gt-check-pax').textContent = String(v.passengers);
+    document.getElementById('gt-side-code').textContent = v.code;
+    document.getElementById('gt-side-pax').textContent = `${v.passengers} passengers`;
+    document.getElementById('gt-side-driver').textContent = `${v.driver} · ${v.driverId}`;
+    document.getElementById('gt-side-vehicle').textContent = v.vehicle;
+    document.getElementById('gt-staff-note').value = v.note || 'Group prefers a short garden introduction.';
+  });
+
+  function completeGardenTour() {
+    const visits = getGuideVisits();
+    const v = visits.find(x => x.code === activeTourVisitCode) || visits[0];
+    if (v) {
+      v.tourStatus = 'Completed';
+      v.purchaseStatus = 'In progress';
+      v.note = document.getElementById('gt-staff-note')?.value || v.note;
+      saveGuideVisits(visits);
+    }
+    showToast(`Garden tour completed for ${activeTourVisitCode}`);
+    setTimeout(() => {
+      window.location.href = `/assigned-staff/purchase-assistance?visit=${encodeURIComponent(activeTourVisitCode)}`;
+    }, 450);
+  }
+</script>
+{% endblock %}

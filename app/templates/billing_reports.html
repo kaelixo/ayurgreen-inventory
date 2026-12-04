@@ -1,0 +1,539 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Reports</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Filter and export billing activity with source bill and visit references.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: Filter Bar -->
+  <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+    <div class="md:col-span-4">
+      <label for="rep-type-select" class="block text-xs font-bold text-slate-700 mb-1.5">Report</label>
+      <select
+        id="rep-type-select"
+        onchange="switchBillingReportView(this.value)"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="register" selected>Billing register</option>
+        <option value="attribution">Visit and driver attribution</option>
+        <option value="held">Held and cancelled bills</option>
+        <option value="returns">Return requests</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-2">
+      <label for="rep-from-date" class="block text-xs font-bold text-slate-700 mb-1.5">From date</label>
+      <input
+        id="rep-from-date"
+        type="text"
+        value="27 Nov 2026"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs"
+      >
+    </div>
+
+    <div class="md:col-span-2">
+      <label for="rep-to-date" class="block text-xs font-bold text-slate-700 mb-1.5">To date</label>
+      <input
+        id="rep-to-date"
+        type="text"
+        value="27 Nov 2026"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs"
+      >
+    </div>
+
+    <div class="md:col-span-2">
+      <label for="rep-counter-select" class="block text-xs font-bold text-slate-700 mb-1.5">Counter / staff</label>
+      <select
+        id="rep-counter-select"
+        onchange="applyBillingReportFilters(false)"
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-800 focus:outline-none shadow-2xs cursor-pointer"
+      >
+        <option value="B01 · Neha" selected>B01 · Neha</option>
+        <option value="ALL">All counters / staff</option>
+      </select>
+    </div>
+
+    <div class="md:col-span-2 flex justify-end">
+      <button
+        type="button"
+        onclick="applyBillingReportFilters(true)"
+        class="w-full px-4 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+      >
+        Apply filters
+      </button>
+    </div>
+  </div>
+
+  <!-- Row 2: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p id="rep-kpi1-label" class="text-xs font-medium text-slate-500">Current valid bills</p>
+        <p id="rep-kpi1-value" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">11</p>
+        <p id="rep-kpi1-sub" class="text-[11px] font-medium text-slate-400 mt-1">8 paid + 3 unpaid</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p id="rep-kpi2-label" class="text-xs font-medium text-slate-500">Valid bill value</p>
+        <p id="rep-kpi2-value" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹13,150</p>
+        <p id="rep-kpi2-sub" class="text-[11px] font-medium text-slate-400 mt-1">Excludes cancelled bills</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p id="rep-kpi3-label" class="text-xs font-medium text-slate-500">Paid bill value</p>
+        <p id="rep-kpi3-value" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹10,000</p>
+        <p id="rep-kpi3-sub" class="text-[11px] font-medium text-slate-400 mt-1">Before refund adjustments</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p id="rep-kpi4-label" class="text-xs font-medium text-slate-500">Outstanding</p>
+        <p id="rep-kpi4-value" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹3,150</p>
+        <p id="rep-kpi4-sub" class="text-[11px] font-medium text-slate-400 mt-1">Unpaid bills only</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Records Table -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Records</h3>
+
+      <div class="grid grid-cols-[1.2fr_1.35fr_0.9fr_0.95fr_1.4fr] px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div>Bill / customer</div>
+        <div>Visit / driver</div>
+        <div>Prepared</div>
+        <div class="text-right pr-2">Total</div>
+        <div class="text-right">State</div>
+      </div>
+
+      <div id="rep-records-list" class="space-y-3"></div>
+
+      <p class="text-[11px] text-slate-400 pt-1">Showing selected records · use filters to find a bill</p>
+    </div>
+
+    <!-- Right 4 Cols: Available Report Views & Export -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-5">
+      <div class="space-y-2.5">
+        <h3 class="text-sm font-bold text-slate-900">Available report views</h3>
+
+        <div id="rep-views-list" class="space-y-2.5">
+          <button
+            type="button"
+            data-report-view="register"
+            onclick="switchBillingReportView('register')"
+            class="rep-view-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer bg-[#13382c] text-white shadow-xs"
+          >
+            Billing register
+          </button>
+          <button
+            type="button"
+            data-report-view="attribution"
+            onclick="switchBillingReportView('attribution')"
+            class="rep-view-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 shadow-2xs"
+          >
+            Visit and driver attribution
+          </button>
+          <button
+            type="button"
+            data-report-view="held"
+            onclick="switchBillingReportView('held')"
+            class="rep-view-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 shadow-2xs"
+          >
+            Held and cancelled bills
+          </button>
+          <button
+            type="button"
+            data-report-view="returns"
+            onclick="switchBillingReportView('returns')"
+            class="rep-view-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 shadow-2xs"
+          >
+            Return requests
+          </button>
+        </div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <h3 class="text-sm font-bold text-slate-900">Export selected report</h3>
+        <p id="rep-export-summary" class="text-xs text-slate-500 leading-relaxed">
+          Current filters: 27 Nov 2026 · B01 · Neha. Export includes the date basis and generated time.
+        </p>
+        <button
+          type="button"
+          onclick="exportSelectedBillingReport()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer mt-1"
+        >
+          Generate PDF / CSV
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  const billingReportViews = {
+    register: {
+      title: 'Billing register',
+      kpis: [
+        { label: 'Current valid bills', value: '11', sub: '8 paid + 3 unpaid' },
+        { label: 'Valid bill value', value: '₹13,150', sub: 'Excludes cancelled bills' },
+        { label: 'Paid bill value', value: '₹10,000', sub: 'Before refund adjustments' },
+        { label: 'Outstanding', value: '₹3,150', sub: 'Unpaid bills only' }
+      ],
+      rows: [
+        {
+          id: 'BILL-008126',
+          customer: 'Asha Menon',
+          visitDriver: 'B30 · Rajan George',
+          guide: 'Latha Jose',
+          time: '15:12',
+          staff: 'Neha · B01',
+          total: 1250,
+          versionText: 'Version 2',
+          state: 'Awaiting payment',
+          stateTone: 'amber',
+          actionNote: 'View latest revision',
+          href: '/billing/sent-to-cash'
+        },
+        {
+          id: 'BILL-008125',
+          customer: 'Customer 02',
+          visitDriver: 'B27 · Rajesh Kumar',
+          guide: 'Anjali Nair',
+          time: '14:58',
+          staff: 'Neha · B01',
+          total: 2100,
+          versionText: 'Version 1',
+          state: 'Paid',
+          stateTone: 'emerald',
+          actionNote: 'View saved bill',
+          href: '/billing/sent-to-cash'
+        },
+        {
+          id: 'BILL-008130',
+          customer: 'Customer 01',
+          visitDriver: 'S08 · Arun Kumar',
+          guide: 'Meera Thomas',
+          time: '15:18',
+          staff: 'Neha · B01',
+          total: 1050,
+          versionText: 'Version 1',
+          state: 'Awaiting payment',
+          stateTone: 'amber',
+          actionNote: 'View current bill',
+          href: '/billing/sent-to-cash'
+        },
+        {
+          id: 'BILL-008131',
+          customer: 'Customer 06',
+          visitDriver: 'B27 · Rajesh Kumar',
+          guide: 'Anjali Nair',
+          time: '15:22',
+          staff: 'Neha · B01',
+          total: 850,
+          versionText: 'Version 1',
+          state: 'Awaiting payment',
+          stateTone: 'amber',
+          actionNote: 'View current bill',
+          href: '/billing/sent-to-cash'
+        }
+      ]
+    },
+    attribution: {
+      title: 'Visit and driver attribution',
+      kpis: [
+        { label: 'Active driver visits', value: '3', sub: 'B27 · B30 · S08' },
+        { label: 'Attributed sales', value: '₹13,150', sub: 'Linked at bill creation' },
+        { label: 'Guide-assisted value', value: '₹11,450', sub: 'Commission-eligible visits' },
+        { label: 'Unlinked overrides', value: '0', sub: '100% visit reference match' }
+      ],
+      rows: [
+        {
+          id: 'B30 · Garden + Shop',
+          customer: '18 passengers · KL 10 LM 6630',
+          visitDriver: 'Rajan George · DR-00197',
+          guide: 'Guide: Latha Jose',
+          time: '14:25',
+          staff: 'Neha · B01',
+          total: 4650,
+          versionText: '4 bills linked',
+          state: 'Verified',
+          stateTone: 'emerald',
+          actionNote: 'Visit match confirmed',
+          href: '/billing/active-groups'
+        },
+        {
+          id: 'B27 · Garden + Shop',
+          customer: '45 passengers · KL 06 AB 1234',
+          visitDriver: 'Rajesh Kumar · DR-00123',
+          guide: 'Guide: Anjali Nair',
+          time: '14:10',
+          staff: 'Neha · B01',
+          total: 6800,
+          versionText: '5 bills linked',
+          state: 'Verified',
+          stateTone: 'emerald',
+          actionNote: 'Visit match confirmed',
+          href: '/billing/active-groups'
+        },
+        {
+          id: 'S08 · Purchase only',
+          customer: '2 passengers · KL 07 CD 5678',
+          visitDriver: 'Arun Kumar · DR-00210',
+          guide: 'Guide: Meera Thomas',
+          time: '14:40',
+          staff: 'Neha · B01',
+          total: 1700,
+          versionText: '2 bills linked',
+          state: 'Verified',
+          stateTone: 'emerald',
+          actionNote: 'Visit match confirmed',
+          href: '/billing/active-groups'
+        }
+      ]
+    },
+    held: {
+      title: 'Held and cancelled bills',
+      kpis: [
+        { label: 'Held drafts', value: '2', sub: 'Not sent to Cash' },
+        { label: 'Draft value', value: '₹1,450', sub: 'Provisional, not sales' },
+        { label: 'Cancelled today', value: '1', sub: 'Superseded by new bill' },
+        { label: 'Avg hold duration', value: '14 min', sub: 'Awaiting customer resume' }
+      ],
+      rows: [
+        {
+          id: 'DRAFT-008140',
+          customer: 'Customer 03',
+          visitDriver: 'B27 · Rajesh Kumar',
+          guide: 'Anjali Nair',
+          time: '14:42',
+          staff: 'Neha · B01',
+          total: 850,
+          versionText: '3 items',
+          state: 'Held',
+          stateTone: 'amber',
+          actionNote: 'Resume and recheck',
+          href: '/billing/held-bills'
+        },
+        {
+          id: 'DRAFT-008141',
+          customer: 'Customer 01',
+          visitDriver: 'S08 · Arun Kumar',
+          guide: 'Meera Thomas',
+          time: '14:50',
+          staff: 'Neha · B01',
+          total: 600,
+          versionText: '2 items',
+          state: 'Held',
+          stateTone: 'amber',
+          actionNote: 'Resume and recheck',
+          href: '/billing/held-bills'
+        },
+        {
+          id: 'BILL-008126-V1',
+          customer: 'Asha Menon',
+          visitDriver: 'B30 · Rajan George',
+          guide: 'Latha Jose',
+          time: '15:02',
+          staff: 'Neha · B01',
+          total: 1000,
+          versionText: 'Superseded',
+          state: 'Cancelled',
+          stateTone: 'slate',
+          actionNote: 'Replaced by V2',
+          href: '/billing/sent-to-cash'
+        }
+      ]
+    },
+    returns: {
+      title: 'Return requests',
+      kpis: [
+        { label: 'Return requests', value: '2', sub: 'Logged at Billing B01' },
+        { label: 'Requested credit value', value: '₹700', sub: 'Pending stock intake' },
+        { label: 'Approved exchanges', value: '1', sub: 'Settled via Cash C01' },
+        { label: 'Damaged write-offs', value: '0', sub: 'Resealable inventory' }
+      ],
+      rows: [
+        {
+          id: 'RET-00412',
+          customer: 'Customer 04 (BILL-008119)',
+          visitDriver: 'B27 · Rajesh Kumar',
+          guide: 'Anjali Nair',
+          time: '13:45',
+          staff: 'Neha · B01',
+          total: 500,
+          versionText: 'Cardamom (80g)',
+          state: 'Pending cash',
+          stateTone: 'amber',
+          actionNote: 'Awaiting Cash refund',
+          href: '/billing/returns'
+        },
+        {
+          id: 'RET-00411',
+          customer: 'Deepa Nair (BILL-008123)',
+          visitDriver: 'S08 · Arun Kumar',
+          guide: 'Meera Thomas',
+          time: '12:55',
+          staff: 'Neha · B01',
+          total: 200,
+          versionText: 'Turmeric (100g)',
+          state: 'Completed',
+          stateTone: 'emerald',
+          actionNote: 'Exchanged for Green Tea',
+          href: '/billing/returns'
+        }
+      ]
+    }
+  };
+
+  let currentReportView = 'register';
+  let selectedReportRowId = 'BILL-008126';
+
+  function renderBillingReport() {
+    const view = billingReportViews[currentReportView] || billingReportViews.register;
+
+    // Update KPI cards
+    view.kpis.forEach((k, idx) => {
+      const n = idx + 1;
+      document.getElementById(`rep-kpi${n}-label`).textContent = k.label;
+      document.getElementById(`rep-kpi${n}-value`).textContent = k.value;
+      document.getElementById(`rep-kpi${n}-sub`).textContent = k.sub;
+    });
+
+    // Update right-hand view buttons
+    document.querySelectorAll('.rep-view-btn').forEach(btn => {
+      const key = btn.getAttribute('data-report-view');
+      if (key === currentReportView) {
+        btn.className = 'rep-view-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer bg-[#13382c] text-white shadow-xs';
+      } else {
+        btn.className = 'rep-view-btn w-full py-2.5 px-4 rounded-xl text-xs font-bold transition cursor-pointer bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 shadow-2xs';
+      }
+    });
+
+    // Update rows
+    const rows = view.rows;
+    if (!rows.some(r => r.id === selectedReportRowId)) {
+      selectedReportRowId = rows[0]?.id || '';
+    }
+
+    const container = document.getElementById('rep-records-list');
+    container.innerHTML = rows.map(r => {
+      const isSelected = r.id === selectedReportRowId;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+
+      let badgeStyle = 'bg-amber-50 text-amber-800 border-amber-200/80';
+      if (r.stateTone === 'emerald') {
+        badgeStyle = 'bg-emerald-50 text-emerald-800 border-emerald-200/80';
+      } else if (r.stateTone === 'slate') {
+        badgeStyle = 'bg-slate-100 text-slate-600 border-slate-200';
+      }
+
+      return `
+        <div onclick="selectBillingReportRow('${r.id}')" class="grid grid-cols-[1.2fr_1.35fr_0.9fr_0.95fr_1.4fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900 font-mono">${r.id}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.customer}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${r.visitDriver}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.guide}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${r.time}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.staff}</p>
+          </div>
+          <div class="text-right pr-2">
+            <p class="font-bold text-slate-900 font-mono">₹${Number(r.total).toLocaleString('en-IN')}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${r.versionText}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border ${badgeStyle} text-[10px] font-bold">${r.state}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${r.actionNote}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    updateExportFilterText();
+  }
+
+  function switchBillingReportView(viewKey) {
+    currentReportView = viewKey in billingReportViews ? viewKey : 'register';
+    const sel = document.getElementById('rep-type-select');
+    if (sel && sel.value !== currentReportView) {
+      sel.value = currentReportView;
+    }
+    renderBillingReport();
+  }
+
+  function selectBillingReportRow(rowId) {
+    selectedReportRowId = rowId;
+    renderBillingReport();
+  }
+
+  function updateExportFilterText() {
+    const fromVal = (document.getElementById('rep-from-date')?.value || '27 Nov 2026').trim();
+    const toVal = (document.getElementById('rep-to-date')?.value || '27 Nov 2026').trim();
+    const counterVal = document.getElementById('rep-counter-select')?.value || 'B01 · Neha';
+    const dateRange = fromVal === toVal ? fromVal : `${fromVal} – ${toVal}`;
+    document.getElementById('rep-export-summary').textContent =
+      `Current filters: ${dateRange} · ${counterVal}. Export includes the date basis and generated time.`;
+  }
+
+  function applyBillingReportFilters(showNotice) {
+    renderBillingReport();
+    if (showNotice) {
+      showToast('Report filters applied');
+    }
+  }
+
+  function exportSelectedBillingReport() {
+    const fromVal = (document.getElementById('rep-from-date')?.value || '27 Nov 2026').trim();
+    const toVal = (document.getElementById('rep-to-date')?.value || '27 Nov 2026').trim();
+    const counterVal = document.getElementById('rep-counter-select')?.value || 'B01 · Neha';
+    const qs = new URLSearchParams({
+      view: currentReportView,
+      from: fromVal,
+      to: toVal,
+      counter: counterVal
+    });
+    window.location.href = `/billing/reports/export?${qs.toString()}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', renderBillingReport);
+</script>
+{% endblock %}

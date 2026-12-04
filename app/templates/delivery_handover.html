@@ -1,0 +1,266 @@
+{% extends "delivery_base.html" %}
+{% block breadcrumb %}Delivery Counter{% endblock %}
+
+{% block delivery_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top Status Pills -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Verify Handover</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">One customer bill · One visit · One matching package</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-semibold">
+      <span class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700">Delivery D01</span>
+      <span class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">Connected</span>
+    </div>
+  </div>
+
+  <!-- 3-Column Layout -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+    <!-- Left 3 Cols: Ready for Collection Queue -->
+    <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-4 space-y-3.5">
+      <h3 class="text-sm font-bold text-slate-900">Ready for collection</h3>
+
+      <input
+        id="ho-queue-search"
+        type="text"
+        oninput="renderHandoverQueue()"
+        placeholder="Order, receipt or customer..."
+        class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+      >
+
+      <div id="ho-queue-list" class="space-y-2.5"></div>
+
+      <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1">
+        <p class="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-sky-700"></i>
+          <span>Each customer stays separate</span>
+        </p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Match the order, customer and visit. A shared driver does not combine customer purchases.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right 9 Cols: Verify Handover Workspace -->
+    <div class="lg:col-span-9 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <h3 id="ho-order-id" class="text-base font-black text-slate-900 font-mono">DO-004126</h3>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">PAID</span>
+          <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Receipt matched</span>
+        </div>
+        <span id="ho-order-refs" class="text-[11px] font-mono font-semibold text-slate-400">BILL-008126 · V2 · RCPT-006218</span>
+      </div>
+
+      <!-- Customer Banner -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5">
+        <p id="ho-customer-banner" class="text-xs font-bold text-emerald-900">Asha Menon · Customer 01 · Visit B30</p>
+        <p id="ho-driver-banner" class="text-[11px] text-emerald-800/85">Driver: Rajan George (DR-00197) · Vehicle: KL 10 LM 6630 · Assigned staff: Latha Jose</p>
+      </div>
+
+      <!-- Verify Collecting Customer Banner -->
+      <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[12px]"></i>
+          <span>Verify the collecting customer</span>
+        </p>
+        <p id="ho-verify-sub" class="text-[11px] text-emerald-800/90">Receipt, bill and delivery order match. Confirm Asha Menon and Visit B30 at the counter.</p>
+      </div>
+
+      <!-- Inner 8/4 Split -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start pt-1">
+        <!-- Paid Order Items (8 cols) -->
+        <div class="xl:col-span-8 space-y-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-sm font-bold text-slate-900">Paid order items</h4>
+            <span id="ho-checked-pill" class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">4 of 4 checked</span>
+          </div>
+
+          <div class="grid grid-cols-12 px-2 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+            <div class="col-span-6">Product</div>
+            <div class="col-span-2 text-center">Order</div>
+            <div class="col-span-2 text-center">Checked</div>
+            <div class="col-span-2 text-right">Status</div>
+          </div>
+
+          <div id="ho-items-list" class="divide-y divide-slate-100"></div>
+
+          <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-0.5 text-xs">
+            <p class="font-bold text-emerald-900">Receipt matched</p>
+            <p id="ho-receipt-meta" class="text-[11px] text-emerald-800/85 font-mono">BILL-008126 · V2 · RCPT-006218</p>
+            <p id="ho-receipt-paid" class="text-[11px] text-emerald-800/85">Customer 01 · Visit B30 · Paid ₹1,250</p>
+          </div>
+        </div>
+
+        <!-- Confirm Handover Card (4 cols) -->
+        <div class="xl:col-span-4 rounded-2xl border border-slate-200/90 p-4 space-y-3.5 bg-slate-50/30">
+          <h4 class="text-sm font-bold text-slate-900">Confirm handover</h4>
+
+          <div class="p-3 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+            <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-check text-[11px]"></i>
+              <span>Paid receipt matched</span>
+            </p>
+            <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+              The scanned reference belongs to this delivery order. All ordered items are verified.
+            </p>
+          </div>
+
+          <div>
+            <label for="ho-collector-input" class="block text-[11px] font-semibold text-slate-500 mb-1.5">Collected by · Customer name</label>
+            <input
+              id="ho-collector-input"
+              type="text"
+              value="Asha Menon"
+              class="w-full px-3 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-bold text-slate-900 focus:outline-none"
+            >
+          </div>
+
+          <div class="space-y-2 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 font-medium">Visit / Customer</span>
+              <span id="ho-side-visit" class="font-bold text-slate-900">B30 · Customer 01</span>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="text-slate-400 font-medium">Packages to hand over</span>
+              <span id="ho-side-packs" class="font-bold text-slate-900">1 of 1</span>
+            </div>
+          </div>
+
+          <div class="p-3 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+            <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-check text-[11px]"></i>
+              <span>Customer &amp; visit confirmed</span>
+            </p>
+            <p id="ho-confirm-note" class="text-[11px] text-emerald-800/90 leading-relaxed">
+              The collecting customer matches Asha Menon and Visit B30. Confirm physical receipt of the package.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onclick="confirmCustomerHandover()"
+            class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <i class="fa-regular fa-circle-check"></i>
+            <span>Confirm Handover</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block delivery_scripts %}
+<script>
+  let selectedHandoverOrderId = 'DO-004126';
+
+  function renderHandoverQueue() {
+    const allOrders = getDeliveryOrders();
+    let readyOrders = allOrders.filter(o => o.status === 'Ready');
+    if (readyOrders.length === 0) {
+      readyOrders = allOrders.filter(o => o.orderId === 'DO-004126');
+    }
+
+    const q = (document.getElementById('ho-queue-search')?.value || '').trim().toLowerCase();
+    const filtered = readyOrders.filter(o => !q || [o.orderId, o.customer, o.billNo, o.visitCode].some(v => v.toLowerCase().includes(q)));
+
+    const list = document.getElementById('ho-queue-list');
+    if (filtered.length === 0) {
+      list.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">No orders waiting for handover.</p>`;
+      return;
+    }
+
+    if (!filtered.some(o => o.orderId === selectedHandoverOrderId)) {
+      selectedHandoverOrderId = filtered[0].orderId;
+    }
+
+    list.innerHTML = filtered.map(o => {
+      const isSelected = o.orderId === selectedHandoverOrderId;
+      const boxStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/45 ring-1 ring-[#13382c]'
+        : 'border-slate-200 bg-white hover:border-slate-300';
+
+      return `
+        <div onclick="selectHandoverOrder('${o.orderId}')" class="p-3 rounded-xl border ${boxStyle} cursor-pointer transition space-y-1 text-xs">
+          <p class="font-bold text-slate-900 font-mono">${o.orderId}</p>
+          <p class="font-semibold text-slate-700 text-[11px]">${o.customer} · ${o.customerLabel}</p>
+          <p class="text-[11px] text-slate-400">${o.visitCode} · ${o.driverShort}</p>
+          <p class="text-[11px] text-slate-400 font-mono">${o.billNo}</p>
+          <div class="flex items-center justify-between pt-1">
+            <span class="font-bold text-slate-700 text-[11px]">${o.items.length} items</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Ready</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    renderHandoverWorkspace(readyOrders.find(x => x.orderId === selectedHandoverOrderId) || filtered[0]);
+  }
+
+  function renderHandoverWorkspace(o) {
+    if (!o) return;
+    const totalUnits = o.items.reduce((s, it) => s + it.qty, 0);
+    document.getElementById('ho-order-id').textContent = o.orderId;
+    document.getElementById('ho-order-refs').textContent = `${o.billNo} · ${o.receiptNo}`;
+    document.getElementById('ho-customer-banner').textContent = `${o.customer} · ${o.customerLabel} · Visit ${o.visitCode}`;
+    document.getElementById('ho-driver-banner').textContent = `Driver: ${o.driver} · Vehicle: ${o.vehicle} · Assigned staff: ${o.assignedStaff}`;
+    document.getElementById('ho-verify-sub').textContent = `Receipt, bill and delivery order match. Confirm ${o.customer} and Visit ${o.visitCode} at the counter.`;
+    document.getElementById('ho-checked-pill').textContent = `${totalUnits} of ${totalUnits} checked`;
+    document.getElementById('ho-receipt-meta').textContent = `${o.billNo} · ${o.receiptNo}`;
+    document.getElementById('ho-receipt-paid').textContent = `${o.customerLabel} · Visit ${o.visitCode} · Paid ₹${o.paidAmount.toLocaleString('en-IN')}`;
+    document.getElementById('ho-collector-input').value = o.customer;
+    document.getElementById('ho-side-visit').textContent = `${o.visitCode} · ${o.customerLabel}`;
+    document.getElementById('ho-side-packs').textContent = `${o.packages || 1} of ${o.packages || 1}`;
+    document.getElementById('ho-confirm-note').textContent = `The collecting customer matches ${o.customer} and Visit ${o.visitCode}. Confirm physical receipt of the package.`;
+
+    document.getElementById('ho-items-list').innerHTML = o.items.map(it => `
+      <div class="grid grid-cols-12 items-center py-3 px-2 text-xs">
+        <div class="col-span-6">
+          <p class="font-bold text-slate-900">${it.name}</p>
+          <p class="text-[11px] text-slate-400 font-mono mt-0.5">${it.sku}</p>
+        </div>
+        <div class="col-span-2 text-center font-bold text-slate-900 font-mono">${it.qty}</div>
+        <div class="col-span-2 text-center font-bold text-slate-900 font-mono">${it.qty}</div>
+        <div class="col-span-2 text-right">
+          <span class="inline-block px-2 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">Verified</span>
+          <p class="text-[10px] text-slate-400 mt-0.5">Product matched</p>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function selectHandoverOrder(orderId) {
+    selectedHandoverOrderId = orderId;
+    renderHandoverQueue();
+  }
+
+  function confirmCustomerHandover() {
+    const collector = (document.getElementById('ho-collector-input')?.value || '').trim();
+    if (!collector) {
+      showToast('Enter collecting customer name before confirming handover');
+      return;
+    }
+    const orders = getDeliveryOrders();
+    const o = orders.find(x => x.orderId === selectedHandoverOrderId);
+    if (o) {
+      o.status = 'Handed over';
+      o.statusNote = `Received by ${collector}`;
+      o.handedOverAt = '3:22 PM';
+      o.receivedBy = collector;
+      saveDeliveryOrders(orders);
+    }
+    window.location.href = `/delivery/handover/complete?order=${encodeURIComponent(selectedHandoverOrderId)}`;
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const params = new URLSearchParams(window.location.search);
+    const reqOrder = params.get('order');
+    if (reqOrder) selectedHandoverOrderId = reqOrder;
+    renderHandoverQueue();
+  });
+</script>
+{% endblock %}

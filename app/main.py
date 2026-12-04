@@ -157,22 +157,26 @@ async def _render_protected_page(
     login_path: str,
     template_name: str,
     active_tab: str,
-    title: str
+    title: str,
+    extra_context: dict | None = None,
 ):
     """Redirect unauthenticated visitors to login_path or render the requested page."""
     current_user = await cookie_checker(request, db)
     if not current_user:
         next_param = quote(request.url.path, safe="/")
         return RedirectResponse(url=f"{login_path}?next={next_param}", status_code=302)
+    context = {
+        "active_tab": active_tab,
+        "title": title,
+        "current_user": current_user,
+        "extra_session_options": EXTRA_SESSION_MODULES,
+    }
+    if extra_context:
+        context.update(extra_context)
     return templates.TemplateResponse(
         request=request,
         name=template_name,
-        context={
-            "active_tab": active_tab,
-            "title": title,
-            "current_user": current_user,
-            "extra_session_options": EXTRA_SESSION_MODULES,
-        }
+        context=context,
     )
 
 async def _render_manager_page(
@@ -182,12 +186,15 @@ async def _render_manager_page(
     active_tab: str,
     title: str,
     extra_context: dict | None = None,
+    login_path: str = "/login",
 ):
     """Ensure signed-in workspace session and enforce role-based access + per-user overrides."""
     current_user = await get_manager_from_cookie(request, db)
+    if not current_user and login_path == "/login":
+        current_user = await get_super_admin_from_cookie(request, db)
     if not current_user:
         next_param = quote(request.url.path, safe="/")
-        return RedirectResponse(url=f"/login?next={next_param}", status_code=302)
+        return RedirectResponse(url=f"{login_path}?next={next_param}", status_code=302)
 
     role_code = get_primary_role_code(current_user)
     role_label = get_role_display_name(role_code)
@@ -241,10 +248,11 @@ async def _render_super_admin_page(
     db: AsyncSession,
     template_name: str,
     active_tab: str,
-    title: str
+    title: str,
+    extra_context: dict | None = None,
 ):
     return await _render_protected_page(
-        request, db, get_super_admin_from_cookie, "/super-admin/login", template_name, active_tab, title
+        request, db, get_super_admin_from_cookie, "/super-admin/login", template_name, active_tab, title, extra_context
     )
 
 PORTAL_CONFIGS = {
@@ -292,6 +300,28 @@ PORTAL_CONFIGS = {
         "alt_portal_href": "/login",
         "alt_portal_label": "User & Manager Login",
     },
+    "assigned_staff": {
+        "title": "Staff Workspace Login - Ayurgreen Spices & Herbals",
+        "eyebrow": "Ayurgreen One Core · Staff Sign In",
+        "badge_label": "Assigned Staff & Guides",
+        "badge_icon": "fa-person-chalkboard",
+        "panel_title": "Garden Tours & Purchase Assistance",
+        "panel_subtitle": "Sign in with your assigned staff or guide credentials to view group assignments, run garden tours, and assist customers.",
+        "feature_1_icon": "fa-leaf",
+        "feature_1_title": "Live Group Assignments",
+        "feature_1_desc": "Receive Entry Desk visit alerts and passenger counts",
+        "feature_2_icon": "fa-cart-shopping",
+        "feature_2_title": "Linked Purchase Assistance",
+        "feature_2_desc": "Keep every customer basket linked to its driver and visit",
+        "form_heading": "Sign in to Staff Workspace",
+        "form_subheading": "Enter your staff username or email and password to open My Visits.",
+        "username_placeholder": "username or email (e.g. anjali, latha)",
+        "submit_label": "Sign in to Staff Workspace",
+        "login_endpoint": "/api/v1/auth/portal/login",
+        "default_next": "/assigned-staff",
+        "alt_portal_href": "/login",
+        "alt_portal_label": "Main Workspace Login",
+    },
 }
 
 @app.get("/login", include_in_schema=False)
@@ -312,6 +342,29 @@ async def serve_manager_login(
         name="portal_login.html",
         context={"title": portal["title"], "portal": portal, "next_url": safe_next}
     )
+
+@app.get("/assigned-staff/login", include_in_schema=False)
+@app.get("/guides/login", include_in_schema=False)
+async def serve_assigned_staff_login(
+    request: Request,
+    next: str | None = None,
+    db: AsyncSession = Depends(get_db)
+):
+    safe_next = _sanitize_next_url(next, "/assigned-staff")
+    if await get_manager_from_cookie(request, db):
+        return RedirectResponse(url=safe_next, status_code=302)
+    portal = PORTAL_CONFIGS["assigned_staff"]
+    return templates.TemplateResponse(
+        request=request,
+        name="portal_login.html",
+        context={"title": portal["title"], "portal": portal, "next_url": safe_next}
+    )
+
+@app.get("/assigned-staff/logout", include_in_schema=False)
+async def serve_assigned_staff_logout():
+    response = RedirectResponse(url="/assigned-staff/login", status_code=302)
+    response.delete_cookie(key=MANAGER_COOKIE_NAME, path="/")
+    return response
 
 @app.get("/logout", include_in_schema=False)
 @app.get("/manager/logout", include_in_schema=False)
@@ -337,10 +390,9 @@ async def serve_billing_dashboard(request: Request, db: AsyncSession = Depends(g
     return await _render_manager_page(
         request,
         db,
-        "billing_counter.html",
+        "billing_dashboard.html",
         "billing-dashboard",
         "Billing Dashboard - Ayurgreen Spices & Herbals",
-        extra_context={"initial_billing_tab": "dashboard"},
     )
 
 @app.get("/billing", include_in_schema=False)
@@ -352,7 +404,116 @@ async def serve_billing_counter(request: Request, db: AsyncSession = Depends(get
         "billing_counter.html",
         "billing",
         "Billing Counter - Ayurgreen Spices & Herbals",
-        extra_context={"initial_billing_tab": "billing"},
+    )
+
+@app.get("/billing/active-groups", include_in_schema=False)
+async def serve_billing_active_groups(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_active_groups.html",
+        "billing-active-groups",
+        "Active Groups - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/held-bills", include_in_schema=False)
+async def serve_billing_held_bills(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_held_bills.html",
+        "billing-held-bills",
+        "Held Bills - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/sent-to-cash", include_in_schema=False)
+async def serve_billing_sent_to_cash(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_sent_to_cash.html",
+        "billing-sent-to-cash",
+        "Sent to Cash - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/returns", include_in_schema=False)
+async def serve_billing_returns(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_returns.html",
+        "billing-returns",
+        "Returns - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/returns/new", include_in_schema=False)
+async def serve_billing_return_new(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_return_new.html",
+        "billing-returns",
+        "New Return Request - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/returns/submitted", include_in_schema=False)
+async def serve_billing_return_submitted(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_return_submitted.html",
+        "billing-returns",
+        "Return Request Submitted - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/daily-summary", include_in_schema=False)
+async def serve_billing_daily_summary(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_daily_summary.html",
+        "billing-daily-summary",
+        "Daily Summary - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/reports", include_in_schema=False)
+async def serve_billing_reports(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_reports.html",
+        "billing-reports",
+        "Reports - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/reports/export", include_in_schema=False)
+async def serve_billing_report_export(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_report_export.html",
+        "billing-reports",
+        "Report Export Ready - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/bill-history", include_in_schema=False)
+async def serve_billing_bill_history(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_bill_history.html",
+        "billing-bill-history",
+        "Bill History - Billing Counter - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/billing/bill-details", include_in_schema=False)
+async def serve_billing_bill_details(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "billing_bill_details.html",
+        "billing-bill-history",
+        "Bill Details & Revision History - Billing Counter - Ayurgreen Spices & Herbals",
     )
 
 @app.get("/cash", include_in_schema=False)
@@ -375,6 +536,191 @@ async def serve_receipts(request: Request, db: AsyncSession = Depends(get_db)):
 @app.get("/refund-requests", include_in_schema=False)
 async def serve_refund_requests(request: Request, db: AsyncSession = Depends(get_db)):
     return await _render_manager_page(request, db, "refund_requests.html", "refund-requests", "Refund Requests - Ayurgreen Spices & Herbals")
+
+@app.get("/daily-closing", include_in_schema=False)
+async def serve_daily_closing(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "daily_closing.html", "daily-closing", "Daily Closing - Ayurgreen Spices & Herbals")
+
+@app.get("/entry-visits", include_in_schema=False)
+async def serve_entry_visits(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "entry_visits.html",
+        "entry-visits",
+        "Entry & Visits - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/entry-visits/new", include_in_schema=False)
+async def serve_entry_visit_new(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "entry_visit_new.html",
+        "entry-visits-new",
+        "Record New Arrival - Entry & Visits - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/entry-visits/staff", include_in_schema=False)
+async def serve_entry_staff(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "entry_staff.html",
+        "entry-visits-staff",
+        "Entry & Visit Staff - Entry Desk E01 - Ayurgreen Spices & Herbals",
+        extra_context={"initial_view": "overview"},
+    )
+
+@app.get("/entry-visits/my-visits", include_in_schema=False)
+async def serve_entry_my_visits(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "entry_staff.html",
+        "entry-visits-my-visits",
+        "My Visits - Assigned Staff Workspace - Ayurgreen Spices & Herbals",
+        extra_context={"initial_view": "workspace"},
+    )
+
+@app.get("/assigned-staff", include_in_schema=False)
+async def serve_guide_my_visits(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "guide_my_visits.html",
+        "guide-my-visits",
+        "My Visits - Staff Workspace - Ayurgreen Spices & Herbals",
+        login_path="/assigned-staff/login",
+    )
+
+@app.get("/assigned-staff/garden-tours", include_in_schema=False)
+async def serve_guide_garden_tour(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "guide_garden_tour.html",
+        "guide-garden-tours",
+        "Garden Tour - Staff Workspace - Ayurgreen Spices & Herbals",
+        login_path="/assigned-staff/login",
+    )
+
+@app.get("/assigned-staff/purchase-assistance", include_in_schema=False)
+async def serve_guide_purchase_assistance(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "guide_purchase_assistance.html",
+        "guide-purchase-assistance",
+        "Purchase Assistance - Staff Workspace - Ayurgreen Spices & Herbals",
+        login_path="/assigned-staff/login",
+    )
+
+@app.get("/assigned-staff/order-sent", include_in_schema=False)
+async def serve_guide_order_sent(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "guide_order_sent.html",
+        "guide-my-orders",
+        "Order Sent to Billing - Staff Workspace - Ayurgreen Spices & Herbals",
+        login_path="/assigned-staff/login",
+    )
+
+@app.get("/assigned-staff/my-orders", include_in_schema=False)
+async def serve_guide_my_orders(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "guide_sections.html",
+        "guide-my-orders",
+        "My Orders - Staff Workspace - Ayurgreen Spices & Herbals",
+        extra_context={"section_mode": "orders"},
+        login_path="/assigned-staff/login",
+    )
+
+@app.get("/assigned-staff/notifications", include_in_schema=False)
+async def serve_guide_notifications(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "guide_sections.html",
+        "guide-notifications",
+        "Notifications - Staff Workspace - Ayurgreen Spices & Herbals",
+        extra_context={"section_mode": "notifications"},
+        login_path="/assigned-staff/login",
+    )
+
+@app.get("/delivery", include_in_schema=False)
+@app.get("/delivery/overview", include_in_schema=False)
+async def serve_delivery_overview(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_overview.html",
+        "delivery-overview",
+        "Delivery Overview - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/delivery/preparation", include_in_schema=False)
+async def serve_delivery_preparation(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_preparation.html",
+        "delivery-preparation",
+        "Prepare Order - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/delivery/ready", include_in_schema=False)
+async def serve_delivery_ready(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_ready.html",
+        "delivery-ready",
+        "Ready for Collection - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/delivery/handover", include_in_schema=False)
+async def serve_delivery_handover(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_handover.html",
+        "delivery-handover",
+        "Verify Handover - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/delivery/handover/complete", include_in_schema=False)
+async def serve_delivery_handover_complete(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_handover_complete.html",
+        "delivery-completed",
+        "Handover Complete - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/delivery/completed", include_in_schema=False)
+async def serve_delivery_completed(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_completed.html",
+        "delivery-completed",
+        "Completed Orders - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
+
+@app.get("/delivery/exceptions", include_in_schema=False)
+async def serve_delivery_exceptions(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "delivery_exceptions.html",
+        "delivery-exceptions",
+        "Delivery Exceptions - Delivery Counter D01 - Ayurgreen Spices & Herbals",
+    )
 
 @app.get("/super-admin/login", include_in_schema=False)
 @app.get("/admin/login", include_in_schema=False)
@@ -434,6 +780,14 @@ async def serve_super_admin_roles(request: Request, db: AsyncSession = Depends(g
         "super-admin-roles",
         "Roles & Permissions - Super Admin - Ayurgreen Spices & Herbals"
     )
+
+@app.get("/super-admin/entry-visits", include_in_schema=False)
+async def serve_super_admin_entry_visits():
+    return RedirectResponse(url="/entry-visits", status_code=302)
+
+@app.get("/super-admin/entry-visits/new", include_in_schema=False)
+async def serve_super_admin_entry_visit_new():
+    return RedirectResponse(url="/entry-visits/new", status_code=302)
 
 @app.get("/products", include_in_schema=False)
 async def serve_products(request: Request, db: AsyncSession = Depends(get_db)):

@@ -1,0 +1,350 @@
+{% extends "billing_base.html" %}
+{% block breadcrumb %}Billing Counter{% endblock %}
+
+{% block billing_content %}
+<div class="space-y-5" aria-label="Daily Billing Summary">
+  <!-- Header Title & Top CTA -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Daily Summary</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Your counter activity today, with prepared bills and paid sales shown separately.</p>
+    </div>
+    <a
+      href="/billing?new=1"
+      class="px-5 py-2.5 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition"
+    >
+      New customer bill
+    </a>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Bills sent</p>
+        <p id="ds-kpi-sent" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">12</p>
+        <p id="ds-kpi-sent-sub" class="text-[11px] font-medium text-slate-400 mt-1">Includes 1 later cancellation</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Paid bills</p>
+        <p id="ds-kpi-paid" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">8</p>
+        <p id="ds-kpi-paid-sub" class="text-[11px] font-medium text-slate-400 mt-1">₹10,000 before refunds</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Awaiting payment</p>
+        <p id="ds-kpi-awaiting" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">3</p>
+        <p id="ds-kpi-awaiting-sub" class="text-[11px] font-medium text-slate-400 mt-1">₹3,150 outstanding</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Cancelled</p>
+        <p id="ds-kpi-cancelled" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">1</p>
+        <p id="ds-kpi-cancelled-sub" class="text-[11px] font-medium text-slate-400 mt-1">₹1,250 excluded from sales</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-file-lines"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Business Date, Billing Counter, Billing Staff & Open Reports -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+    <div>
+      <label for="ds-business-date" class="block text-xs font-bold text-slate-700 mb-1.5">Business date</label>
+      <input
+        id="ds-business-date"
+        type="text"
+        value="27 Nov 2026"
+        readonly
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none shadow-2xs"
+      >
+    </div>
+
+    <div>
+      <label for="ds-counter" class="block text-xs font-bold text-slate-700 mb-1.5">Billing counter</label>
+      <input
+        id="ds-counter"
+        type="text"
+        value="B01"
+        readonly
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none shadow-2xs"
+      >
+    </div>
+
+    <div>
+      <label for="ds-staff" class="block text-xs font-bold text-slate-700 mb-1.5">Billing staff</label>
+      <input
+        id="ds-staff"
+        type="text"
+        value="{{ current_user.full_name.split()[0] if current_user is defined and current_user and current_user.full_name else 'Neha' }}"
+        readonly
+        class="w-full px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-medium text-slate-800 focus:outline-none shadow-2xs"
+      >
+    </div>
+
+    <div class="flex justify-end">
+      <a
+        href="/reports"
+        class="w-full text-center px-4 py-2.5 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition shadow-2xs"
+      >
+        Open reports
+      </a>
+    </div>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Billing Activity Today & Recent Counter Activity -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-6">
+      <!-- Billing activity today -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-bold text-slate-900">Billing activity today</h3>
+
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Sent bill value, including later cancellation</span>
+            <span id="ds-val-sent" class="font-bold text-slate-900 font-mono">₹14,400</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Less cancelled bill value</span>
+            <span id="ds-val-cancelled" class="font-bold text-slate-900 font-mono">₹1,250</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Current valid bill value</span>
+            <span id="ds-val-valid" class="font-bold text-slate-900 font-mono">₹13,150</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Confirmed paid bill value</span>
+            <span id="ds-val-paid" class="font-bold text-slate-900 font-mono">₹10,000</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Current unpaid bill value</span>
+            <span id="ds-val-unpaid" class="font-bold text-slate-900 font-mono">₹3,150</span>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-slate-500 font-medium">Held draft value · separate</span>
+            <span id="ds-val-held" class="font-bold text-slate-900 font-mono">₹1,450</span>
+          </div>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1">
+          <p class="text-xs font-bold text-emerald-900 flex items-center gap-1.5">
+            <i class="fa-regular fa-circle-check text-[11px]"></i>
+            <span id="ds-reconcile-title">12 sent = 8 paid + 3 unpaid + 1 cancelled</span>
+          </p>
+          <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+            Held drafts are not included in sent-bill or paid-sales totals.
+          </p>
+        </div>
+      </div>
+
+      <!-- Recent counter activity -->
+      <div class="space-y-3 pt-1">
+        <h3 class="text-sm font-bold text-slate-900">Recent counter activity</h3>
+
+        <div id="ds-recent-activity" class="space-y-3">
+          <a
+            href="/billing/sent-to-cash"
+            class="grid grid-cols-[1.15fr_1.4fr_0.9fr_0.85fr_1.35fr] items-center px-4 py-3.5 rounded-xl border border-[#13382c]/45 bg-emerald-50/40 hover:border-[#13382c] transition text-xs"
+          >
+            <div>
+              <p class="font-bold text-slate-900 font-mono">BILL-008126</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Asha Menon</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">B30 · Rajan George</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Latha Jose</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">15:12</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Neha · B01</p>
+            </div>
+            <div class="text-right pr-2">
+              <p class="font-bold text-slate-900 font-mono">₹1,250</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Version 2</p>
+            </div>
+            <div class="text-right space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded-md border bg-amber-50 text-amber-800 border-amber-200/80 text-[10px] font-bold">Awaiting payment</span>
+              <p class="text-[11px] text-slate-500 font-medium">View latest revision</p>
+            </div>
+          </a>
+
+          <a
+            href="/billing?resume=DRAFT-008140"
+            class="grid grid-cols-[1.15fr_1.4fr_0.9fr_0.85fr_1.35fr] items-center px-4 py-3.5 rounded-xl border border-[#13382c]/45 bg-emerald-50/40 hover:border-[#13382c] transition text-xs"
+          >
+            <div>
+              <p class="font-bold text-slate-900 font-mono">DRAFT-008140</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Customer 03</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">B27 · Rajesh Kumar</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Anjali Nair</p>
+            </div>
+            <div>
+              <p class="font-bold text-slate-900">14:42</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Neha · B01</p>
+            </div>
+            <div class="text-right pr-2">
+              <p class="font-bold text-slate-900 font-mono">₹850</p>
+              <p class="text-[11px] text-slate-400 mt-0.5">Draft value</p>
+            </div>
+            <div class="text-right space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded-md border bg-amber-50 text-amber-800 border-amber-200/80 text-[10px] font-bold">Held</span>
+              <p class="text-[11px] text-slate-500 font-medium">Resume draft</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Payment and Return Context -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <h3 class="text-sm font-bold text-slate-900">Payment and return context</h3>
+
+      <div class="space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Collections</span>
+          <span class="font-bold text-slate-900">See Cash Counter</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Refunds</span>
+          <span class="font-bold text-slate-900">Report separately</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Incentive credits</span>
+          <span class="font-bold text-slate-900">Accounts workflow</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1">
+        <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+          <span>Billing activity ≠ cash closing</span>
+        </p>
+        <p class="text-[11px] text-amber-800/90 leading-relaxed">
+          Collections follow payment dates and tender records. Drawer cash is reconciled by the cashier.
+        </p>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button
+          type="button"
+          onclick="openDetailedReportModal()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer"
+        >
+          Detailed billing report
+        </button>
+        <a
+          href="/billing/sent-to-cash?view=history"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          View bill history
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Detailed Billing Report Modal -->
+<div id="ds-report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-lg rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div>
+        <h4 class="text-sm font-black text-slate-900">Detailed Billing Report · Counter B01</h4>
+        <p class="text-[11px] text-slate-500 mt-0.5">27 Nov 2026 · Shift operator: {{ current_user.full_name if current_user is defined and current_user else 'Neha' }}</p>
+      </div>
+      <button type="button" onclick="closeDetailedReportModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="p-5 space-y-4 text-xs">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-100">
+          <p class="text-slate-400 font-medium">Total Bills Sent</p>
+          <p class="text-lg font-black text-slate-900 font-mono mt-0.5">12 bills · ₹14,400</p>
+        </div>
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200/70">
+          <p class="text-emerald-700 font-medium">Valid Net Billed</p>
+          <p class="text-lg font-black text-emerald-900 font-mono mt-0.5">11 bills · ₹13,150</p>
+        </div>
+      </div>
+
+      <div class="border border-slate-100 rounded-xl divide-y divide-slate-100">
+        <div class="px-3.5 py-2.5 flex items-center justify-between">
+          <span class="font-medium text-slate-600">Confirmed paid at Cash</span>
+          <span class="font-mono font-bold text-emerald-700">8 bills · ₹10,000</span>
+        </div>
+        <div class="px-3.5 py-2.5 flex items-center justify-between">
+          <span class="font-medium text-slate-600">Awaiting payment at Cash</span>
+          <span class="font-mono font-bold text-amber-700">3 bills · ₹3,150</span>
+        </div>
+        <div class="px-3.5 py-2.5 flex items-center justify-between">
+          <span class="font-medium text-slate-600">Cancelled after send</span>
+          <span class="font-mono font-bold text-rose-600">1 bill · ₹1,250</span>
+        </div>
+        <div class="px-3.5 py-2.5 flex items-center justify-between">
+          <span class="font-medium text-slate-600">Provisional held drafts (excluded)</span>
+          <span id="ds-modal-held" class="font-mono font-bold text-slate-700">2 drafts · ₹1,450</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeDetailedReportModal()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+        Close
+      </button>
+      <button type="button" onclick="printDailyBillingReport()" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white rounded-xl text-xs font-bold cursor-pointer">
+        Print summary
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block billing_scripts %}
+<script>
+  function syncDailySummaryMetrics() {
+    const drafts = getHeldDrafts().filter(d => d.status === 'Held');
+    const heldSum = drafts.reduce((sum, d) => sum + (Number(d.value) || 0), 0);
+    const heldEl = document.getElementById('ds-val-held');
+    const modalHeldEl = document.getElementById('ds-modal-held');
+    if (heldEl) heldEl.textContent = `₹${heldSum.toLocaleString('en-IN')}`;
+    if (modalHeldEl) modalHeldEl.textContent = `${drafts.length} ${drafts.length === 1 ? 'draft' : 'drafts'} · ₹${heldSum.toLocaleString('en-IN')}`;
+  }
+
+  function openDetailedReportModal() {
+    syncDailySummaryMetrics();
+    document.getElementById('ds-report-modal').classList.remove('hidden');
+  }
+
+  function closeDetailedReportModal() {
+    document.getElementById('ds-report-modal').classList.add('hidden');
+  }
+
+  function printDailyBillingReport() {
+    closeDetailedReportModal();
+    showToast('Printing Daily Summary report for Counter B01...', 'success');
+  }
+
+  document.addEventListener('DOMContentLoaded', syncDailySummaryMetrics);
+</script>
+{% endblock %}

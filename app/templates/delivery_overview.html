@@ -1,0 +1,342 @@
+{% extends "delivery_base.html" %}
+{% block breadcrumb %}Delivery Counter{% endblock %}
+
+{% block delivery_content %}
+<div class="space-y-5">
+  <!-- Header Title & Top Status Pills -->
+  <div class="flex items-start justify-between">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Delivery Overview</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Paid orders · Preparation · Customer collection</p>
+    </div>
+    <div class="flex items-center gap-2 text-xs font-semibold">
+      <span class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700">Delivery D01</span>
+      <span class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">Connected</span>
+    </div>
+  </div>
+
+  <!-- Row 1: 4 KPI Summary Cards -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Awaiting preparation</p>
+        <p id="ov-kpi-awaiting" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">8</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Includes 1 order on hold</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-cubes"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Packing</p>
+        <p id="ov-kpi-packing" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">4</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Verification in progress</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-expand"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Ready for collection</p>
+        <p id="ov-kpi-ready" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">4</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Waiting for customers</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-regular fa-circle-check"></i>
+      </div>
+    </div>
+
+    <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium text-slate-500">Handed over today</p>
+        <p id="ov-kpi-handed" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">52</p>
+        <p class="text-[11px] font-medium text-slate-400 mt-1">Completed customer orders</p>
+      </div>
+      <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+        <i class="fa-solid fa-truck-fast"></i>
+      </div>
+    </div>
+  </div>
+
+  <!-- Row 2: Search & Filter Bar -->
+  <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center gap-3">
+    <div class="flex-1 min-w-[240px]">
+      <input
+        id="ov-search-input"
+        type="text"
+        oninput="renderOverviewOrders()"
+        placeholder="Scan receipt / Search order, bill, customer or visit..."
+        class="w-full px-3.5 py-2 bg-slate-50/60 border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none"
+      >
+    </div>
+
+    <span class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-700 flex items-center gap-2">
+      <i class="fa-regular fa-calendar text-slate-400"></i>
+      <span>21 Oct 2026</span>
+    </span>
+
+    <select
+      id="ov-status-filter"
+      onchange="renderOverviewOrders()"
+      class="px-3.5 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+    >
+      <option value="ALL" selected>All statuses</option>
+      <option value="To prepare">To prepare</option>
+      <option value="Packing">Packing</option>
+      <option value="Ready">Ready</option>
+      <option value="On hold">On hold</option>
+    </select>
+
+    <select
+      id="ov-visit-filter"
+      onchange="renderOverviewOrders()"
+      class="px-3.5 py-2 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer"
+    >
+      <option value="ALL" selected>All visits</option>
+      <option value="B30">Visit B30</option>
+      <option value="S08">Visit S08</option>
+      <option value="B27">Visit B27</option>
+      <option value="V14">Visit V14</option>
+    </select>
+
+    <button
+      type="button"
+      onclick="exportDeliveryOverviewCsv()"
+      class="px-4 py-2 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-700 transition cursor-pointer flex items-center gap-1.5"
+    >
+      <i class="fa-solid fa-download text-[11px]"></i>
+      <span>Export</span>
+    </button>
+  </div>
+
+  <!-- Row 3: 8/4 Split Grid -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left 8 Cols: Paid Orders Table -->
+    <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-bold text-slate-900">Paid orders</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px] font-bold">16 records</span>
+      </div>
+
+      <div class="grid grid-cols-[1.2fr_1.2fr_0.95fr_1fr_1.4fr] px-4 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+        <div>Order / Bill</div>
+        <div>Customer / Visit</div>
+        <div>Items / Packs</div>
+        <div>Payment</div>
+        <div class="text-right">Delivery status</div>
+      </div>
+
+      <div id="ov-orders-list" class="space-y-3"></div>
+
+      <div class="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+        <span>Showing 1-4 of 16</span>
+        <div class="flex items-center gap-1.5">
+          <button type="button" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-slate-500 font-semibold">Previous</button>
+          <button type="button" class="px-3 py-1 rounded-lg bg-[#13382c] text-white font-bold">1</button>
+          <button type="button" class="px-3 py-1 rounded-lg border border-slate-200 bg-white text-slate-600 font-semibold">Next</button>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1">
+        <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-sky-700 text-[12px]"></i>
+          <span>Customer collection at the shop</span>
+        </p>
+        <p class="text-[11px] text-slate-500 leading-relaxed">
+          Only confirmed paid bills create delivery orders. Keep each customer order separate within a driver group.
+        </p>
+      </div>
+    </div>
+
+    <!-- Right 4 Cols: Selected Delivery Order -->
+    <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="ov-detail-order" class="text-base font-black text-slate-900 font-mono">DO-004126</h3>
+        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold">PAID</span>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70 space-y-1">
+        <p id="ov-detail-customer" class="text-xs font-bold text-slate-900">Asha Menon · Customer 01</p>
+        <p id="ov-detail-visit" class="text-[11px] text-slate-500">Visit B30 · Rajan George (DR-00197)</p>
+        <p id="ov-detail-vehicle" class="text-[11px] text-slate-400">KL 10 LM 6630 · Staff: Latha Jose</p>
+      </div>
+
+      <div class="space-y-2.5 text-xs">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Bill / Revision</span>
+          <span id="ov-detail-bill" class="font-bold text-slate-900 font-mono">BILL-008126 · V2</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Receipt</span>
+          <span id="ov-detail-receipt" class="font-bold text-slate-900 font-mono">RCPT-006218</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Payment confirmed</span>
+          <span id="ov-detail-paid" class="font-bold text-slate-900 font-mono">₹1,250 · 3:15 PM</span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-400 font-medium">Items / Packages</span>
+          <span id="ov-detail-packs" class="font-bold text-slate-900">4 units / 1 package</span>
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+        <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+          <i class="fa-regular fa-circle-check text-[12px]"></i>
+          <span>Order created automatically</span>
+        </p>
+        <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+          Cash confirmed the payment. This delivery order uses the final paid bill.
+        </p>
+      </div>
+
+      <div class="space-y-2">
+        <h4 class="text-xs font-bold text-slate-900">Items to prepare</h4>
+        <div id="ov-detail-items" class="space-y-1.5 text-xs text-slate-600"></div>
+      </div>
+
+      <div class="space-y-2.5 pt-1">
+        <button
+          type="button"
+          onclick="startPreparingSelectedOrder()"
+          class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+        >
+          <i class="fa-solid fa-cubes"></i>
+          <span>Start Preparing</span>
+        </button>
+        <a
+          href="/paid-bills"
+          class="block text-center w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition"
+        >
+          <i class="fa-regular fa-file-lines mr-1.5"></i>View Paid Bills
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block delivery_scripts %}
+<script>
+  let selectedOverviewOrderId = 'DO-004126';
+
+  function statusBadgeClasses(status) {
+    if (status === 'To prepare') return 'bg-amber-50 text-amber-800 border-amber-200/80';
+    if (status === 'Packing') return 'bg-sky-50 text-sky-700 border-sky-200/80';
+    if (status === 'Ready') return 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
+    if (status === 'On hold') return 'bg-rose-50 text-rose-700 border-rose-200/80';
+    return 'bg-emerald-50 text-emerald-700 border-emerald-200/80';
+  }
+
+  function renderOverviewOrders() {
+    const orders = getDeliveryOrders().filter(o => o.status !== 'Handed over');
+    const query = (document.getElementById('ov-search-input')?.value || '').trim().toLowerCase();
+    const statusFilter = document.getElementById('ov-status-filter')?.value || 'ALL';
+    const visitFilter = document.getElementById('ov-visit-filter')?.value || 'ALL';
+
+    const filtered = orders.filter(o => {
+      const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
+      const matchesVisit = visitFilter === 'ALL' || o.visitCode === visitFilter;
+      const matchesQuery = !query || [o.orderId, o.billNo, o.receiptNo, o.customer, o.visitCode, o.driver]
+        .some(v => (v || '').toLowerCase().includes(query));
+      return matchesStatus && matchesVisit && matchesQuery;
+    });
+
+    const container = document.getElementById('ov-orders-list');
+    if (filtered.length === 0) {
+      container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No paid orders match your filters.</div>`;
+      return;
+    }
+
+    if (!filtered.some(o => o.orderId === selectedOverviewOrderId)) {
+      selectedOverviewOrderId = filtered[0].orderId;
+    }
+
+    container.innerHTML = filtered.slice(0, 4).map(o => {
+      const isSelected = o.orderId === selectedOverviewOrderId;
+      const cardStyle = isSelected
+        ? 'border-[#13382c] bg-emerald-50/40 ring-1 ring-[#13382c]'
+        : 'border-slate-200/90 bg-white hover:border-slate-300';
+      const totalUnits = o.items.reduce((s, it) => s + it.qty, 0);
+      const packLabel = o.packages === 1 ? '1 package' : `${o.packages} packages`;
+
+      return `
+        <div onclick="selectOverviewOrder('${o.orderId}')" class="grid grid-cols-[1.2fr_1.2fr_0.95fr_1fr_1.4fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
+          <div>
+            <p class="font-bold text-slate-900 font-mono">${o.orderId}</p>
+            <p class="text-[11px] text-slate-400 font-mono mt-0.5">${o.billNo}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${o.customer}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${o.visitCode} · ${o.customerLabel}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${totalUnits} items</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${packLabel}</p>
+          </div>
+          <div>
+            <p class="font-bold text-slate-900">${o.paidAt}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${o.paymentMethod}</p>
+          </div>
+          <div class="text-right space-y-1">
+            <span class="inline-block px-2 py-0.5 rounded-md border ${statusBadgeClasses(o.status)} text-[10px] font-bold">${o.status}</span>
+            <p class="text-[11px] text-slate-500 font-medium">${o.statusNote}</p>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const sel = orders.find(x => x.orderId === selectedOverviewOrderId) || filtered[0];
+    if (sel) {
+      const totalUnits = sel.items.reduce((s, it) => s + it.qty, 0);
+      document.getElementById('ov-detail-order').textContent = sel.orderId;
+      document.getElementById('ov-detail-customer').textContent = `${sel.customer} · ${sel.customerLabel}`;
+      document.getElementById('ov-detail-visit').textContent = `Visit ${sel.visitCode} · ${sel.driver}`;
+      document.getElementById('ov-detail-vehicle').textContent = `${sel.vehicle} · Staff: ${sel.assignedStaff}`;
+      document.getElementById('ov-detail-bill').textContent = sel.billNo;
+      document.getElementById('ov-detail-receipt').textContent = sel.receiptNo;
+      document.getElementById('ov-detail-paid').textContent = `₹${sel.paidAmount.toLocaleString('en-IN')} · ${sel.paidAt}`;
+      document.getElementById('ov-detail-packs').textContent = `${totalUnits} units / ${sel.packages} package`;
+      document.getElementById('ov-detail-items').innerHTML = sel.items.map(it => `
+        <div class="flex items-center justify-between">
+          <span>${it.name}</span>
+          <span class="font-bold text-slate-900 font-mono">× ${it.qty}</span>
+        </div>
+      `).join('');
+    }
+  }
+
+  function selectOverviewOrder(orderId) {
+    selectedOverviewOrderId = orderId;
+    renderOverviewOrders();
+  }
+
+  function startPreparingSelectedOrder() {
+    window.location.href = `/delivery/preparation?order=${encodeURIComponent(selectedOverviewOrderId)}`;
+  }
+
+  function exportDeliveryOverviewCsv() {
+    const orders = getDeliveryOrders();
+    const lines = ['"Order","Bill","Receipt","Customer","Visit","Payment","Status"'];
+    orders.forEach(o => {
+      lines.push(`"${o.orderId}","${o.billNo}","${o.receiptNo}","${o.customer}","${o.visitCode}","${o.paymentMethod}","${o.status}"`);
+    });
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'delivery_overview_orders.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Exported Delivery Overview orders (CSV)');
+  }
+
+  document.addEventListener('DOMContentLoaded', renderOverviewOrders);
+</script>
+{% endblock %}

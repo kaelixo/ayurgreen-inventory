@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Delivery Counter D01 — Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ayur: {
+              sidebar: '#13382c',
+              sidebarHover: '#1a4939',
+              sidebarActive: '#1d5341',
+              darkCard: '#0d271f',
+              lightBg: '#f4f7f5',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: DELIVERY COUNTER NAVIGATION                -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between py-5 px-3 select-none shrink-0 min-h-screen sticky top-0 h-screen overflow-y-auto">
+    <div>
+      <!-- Brand Logo Header -->
+      <a href="/delivery" class="block px-3 mb-4 group">
+        <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+          <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
+        </div>
+      </a>
+
+      <!-- Station / Role Badge -->
+      <div class="mx-2 mb-5 p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 shadow-inner">
+        <p class="text-xs font-bold text-white tracking-wide">Delivery Counter D01</p>
+        <p class="text-[11px] text-slate-400 font-medium mt-0.5">
+          {{ current_user.full_name if current_user is defined and current_user else 'Sreejith' }} · {{ user_role_label | default('Delivery staff') }}
+        </p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1 text-xs font-medium px-1">
+        <a href="/delivery" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'delivery-overview' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-table-cells-large w-4 text-center {{ 'text-emerald-400' if active_tab == 'delivery-overview' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Overview</span>
+        </a>
+
+        <a href="/delivery/preparation" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'delivery-preparation' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-cubes w-4 text-center {{ 'text-emerald-400' if active_tab == 'delivery-preparation' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Preparation</span>
+        </a>
+
+        <a href="/delivery/ready" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'delivery-ready' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-regular fa-circle-check w-4 text-center {{ 'text-emerald-400' if active_tab == 'delivery-ready' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Ready for collection</span>
+        </a>
+
+        <a href="/delivery/handover" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'delivery-handover' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-expand w-4 text-center {{ 'text-emerald-400' if active_tab == 'delivery-handover' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Handover</span>
+        </a>
+
+        <a href="/delivery/completed" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'delivery-completed' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-regular fa-file-lines w-4 text-center {{ 'text-emerald-400' if active_tab == 'delivery-completed' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Completed orders</span>
+        </a>
+
+        <a href="/delivery/exceptions" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'delivery-exceptions' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-triangle-exclamation w-4 text-center {{ 'text-emerald-400' if active_tab == 'delivery-exceptions' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Exceptions</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Section -->
+    <div class="px-2 pt-4 space-y-3">
+      <div class="bg-[#0d271f] p-3.5 rounded-xl border border-emerald-950/60 shadow-inner">
+        <p class="text-xs font-bold text-white mb-0.5">Prepare. Check. Hand over.</p>
+        <p class="text-[11px] text-slate-400 font-medium leading-relaxed">
+          Paid orders only. Match the customer and visit.
+        </p>
+      </div>
+
+      <div class="pt-2 border-t border-emerald-950/70 flex items-center justify-between text-[11px] text-slate-400 px-1">
+        <span class="font-mono tracking-wider uppercase text-[10px]">Ayurgreen One Core</span>
+        {% if is_manager_or_admin is not defined or is_manager_or_admin %}
+        <a href="/dashboard" class="hover:text-white transition flex items-center gap-1">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Dashboard
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE CONTENT AREA                              -->
+  <!-- ======================================================== -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+
+    <!-- Top Workspace Header Bar -->
+    <header class="bg-white border-b border-slate-200/90 px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-3 text-xs">
+        <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-300">·</span>
+        <span class="text-slate-600 font-semibold">{% block breadcrumb %}Delivery Counter{% endblock %}</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span class="font-medium text-slate-500">21 Oct 2026 · Counter D01</span>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </span>
+        <button type="button" onclick="showToast('Delivery counter notifications active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-300">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'S' }}
+          </div>
+          <a
+            href="{{ logout_url | default('/logout') }}"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Body -->
+    <main class="flex-1 px-8 py-6 w-full">
+      {% block delivery_content %}{% endblock %}
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="del-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const DELIVERY_STORAGE_KEY = 'ayurgreen_delivery_orders_v1';
+
+    const DEFAULT_DELIVERY_ORDERS = [
+      {
+        orderId: 'DO-004126',
+        billNo: 'BILL-008126 · V2',
+        receiptLookupRef: 'BILL-008126-V2',
+        receiptNo: 'RCPT-006218',
+        customer: 'Asha Menon',
+        customerLabel: 'Customer 01',
+        visitCode: 'B30',
+        driver: 'Rajan George (DR-00197)',
+        driverShort: 'Rajan George',
+        vehicle: 'KL 10 LM 6630',
+        assignedStaff: 'Latha Jose',
+        phone: '+91 9XXXX XX456',
+        paymentMethod: 'Paid · Cash',
+        paidAmount: 1250,
+        paidAt: '3:15 PM',
+        packages: 1,
+        status: 'To prepare',
+        statusNote: 'Auto-created from paid bill',
+        readyAt: '3:20 PM',
+        handedOverAt: '',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 1, checked: 1 },
+          { sku: 'AG-SP-002', name: 'Black Pepper (100g)', qty: 1, checked: 1 },
+          { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', qty: 1, checked: 1 },
+          { sku: 'AG-TE-004', name: 'Green Tea (100g)', qty: 1, checked: 0 }
+        ]
+      },
+      {
+        orderId: 'DO-004125',
+        billNo: 'BILL-008125 · V1',
+        receiptLookupRef: 'BILL-008125-V1',
+        receiptNo: 'RCPT-006217',
+        customer: 'Riya Thomas',
+        customerLabel: 'Customer 01',
+        visitCode: 'S08',
+        driver: 'Arun Kumar (DR-00210)',
+        driverShort: 'Arun Kumar',
+        vehicle: 'KL 07 CD 5678',
+        assignedStaff: 'Meera Thomas',
+        phone: '+91 9XXXX XX247',
+        paymentMethod: 'Paid · UPI',
+        paidAmount: 600,
+        paidAt: '3:10 PM',
+        packages: 1,
+        status: 'Packing',
+        statusNote: 'Assigned to delivery staff',
+        readyAt: '',
+        handedOverAt: '',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-002', name: 'Black Pepper (100g)', qty: 1, checked: 1 },
+          { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', qty: 1, checked: 0 }
+        ]
+      },
+      {
+        orderId: 'DO-004124',
+        billNo: 'BILL-008124 · V1',
+        receiptLookupRef: 'BILL-008124-V1',
+        receiptNo: 'RCPT-006216',
+        customer: 'Mohammed Ali',
+        customerLabel: 'Customer 05',
+        visitCode: 'B27',
+        driver: 'Rajesh Kumar (DR-00123)',
+        driverShort: 'Rajesh Kumar',
+        vehicle: 'KL 06 AB 1234',
+        assignedStaff: 'Anjali Nair',
+        phone: '+91 9XXXX XX118',
+        paymentMethod: 'Paid · Card',
+        paidAmount: 850,
+        paidAt: '3:08 PM',
+        packages: 1,
+        status: 'Ready',
+        statusNote: 'Waiting for collection',
+        readyAt: '3:16 PM',
+        handedOverAt: '',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 1, checked: 1 },
+          { sku: 'AG-SP-002', name: 'Black Pepper (100g)', qty: 1, checked: 1 },
+          { sku: 'AG-TE-004', name: 'Green Tea (100g)', qty: 1, checked: 1 }
+        ]
+      },
+      {
+        orderId: 'DO-004122',
+        billNo: 'BILL-008122 · V1',
+        receiptLookupRef: 'BILL-008122-V1',
+        receiptNo: 'RCPT-006214',
+        customer: 'Anu Ben',
+        customerLabel: 'Customer 04',
+        visitCode: 'B28',
+        driver: 'Suresh Babu (DR-00144)',
+        driverShort: 'Suresh Babu',
+        vehicle: 'KL 09 EF 4412',
+        assignedStaff: 'Anjali Nair',
+        phone: '+91 9XXXX XX901',
+        paymentMethod: 'Paid · UPI',
+        paidAmount: 700,
+        paidAt: '3:04 PM',
+        packages: 1,
+        status: 'Ready',
+        statusNote: 'Waiting for collection',
+        readyAt: '3:14 PM',
+        handedOverAt: '',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 1, checked: 1 },
+          { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', qty: 1, checked: 1 }
+        ]
+      },
+      {
+        orderId: 'DO-004123',
+        billNo: 'BILL-008123 · V1',
+        receiptLookupRef: 'BILL-008123-V1',
+        receiptNo: 'RCPT-006215',
+        customer: 'Nikhil Das',
+        customerLabel: 'Customer 02',
+        visitCode: 'V14',
+        driver: 'Niyas Ali (DR-00183)',
+        driverShort: 'Niyas Ali',
+        vehicle: 'KL 08 GH 9087',
+        assignedStaff: 'Latha Jose',
+        phone: '+91 9XXXX XX712',
+        paymentMethod: 'Paid · Split',
+        paidAmount: 900,
+        paidAt: '3:05 PM',
+        packages: 1,
+        status: 'On hold',
+        statusNote: 'Item availability issue',
+        readyAt: '',
+        handedOverAt: '',
+        handedOverBy: 'Sreejith · D01',
+        issue: 'Item short',
+        issueProduct: 'Green Tea (100g)',
+        issueDetail: 'Item availability',
+        resolutionNote: 'Awaiting replenishment from store',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 1, checked: 1 },
+          { sku: 'AG-TE-004', name: 'Green Tea (100g)', qty: 1, checked: 0 }
+        ]
+      },
+      {
+        orderId: 'DO-004121',
+        billNo: 'BILL-008121 · V1',
+        receiptLookupRef: 'BILL-008121-V1',
+        receiptNo: 'RCPT-006213',
+        customer: 'Leena Joseph',
+        customerLabel: 'Customer 03',
+        visitCode: 'B28',
+        driver: 'Suresh Babu (DR-00144)',
+        driverShort: 'Suresh Babu',
+        vehicle: 'KL 09 EF 4412',
+        assignedStaff: 'Latha Jose',
+        phone: '+91 9XXXX XX311',
+        paymentMethod: 'Paid · Cash',
+        paidAmount: 1000,
+        paidAt: '2:58 PM',
+        packages: 1,
+        status: 'Handed over',
+        statusNote: 'Customer collected',
+        readyAt: '3:08 PM IST',
+        handedOverAt: '3:12 PM',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 1, checked: 1 },
+          { sku: 'AG-SP-002', name: 'Black Pepper (100g)', qty: 1, checked: 1 },
+          { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', qty: 1, checked: 1 }
+        ]
+      },
+      {
+        orderId: 'DO-004120',
+        billNo: 'BILL-008120 · V1',
+        receiptLookupRef: 'BILL-008120-V1',
+        receiptNo: 'RCPT-006212',
+        customer: 'Hari Nair',
+        customerLabel: 'Customer 02',
+        visitCode: 'B27',
+        driver: 'Rajesh Kumar (DR-00123)',
+        driverShort: 'Rajesh Kumar',
+        vehicle: 'KL 06 AB 1234',
+        assignedStaff: 'Anjali Nair',
+        phone: '+91 9XXXX XX405',
+        paymentMethod: 'Paid · UPI',
+        paidAmount: 800,
+        paidAt: '2:52 PM',
+        packages: 1,
+        status: 'Handed over',
+        statusNote: 'Customer collected',
+        readyAt: '3:04 PM IST',
+        handedOverAt: '3:09 PM',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 1, checked: 1 },
+          { sku: 'AG-SP-002', name: 'Black Pepper (100g)', qty: 1, checked: 1 }
+        ]
+      },
+      {
+        orderId: 'DO-004118',
+        billNo: 'BILL-008118 · V1',
+        receiptLookupRef: 'BILL-008118-V1',
+        receiptNo: 'RCPT-006210',
+        customer: 'Safna P',
+        customerLabel: 'Customer 07',
+        visitCode: 'B30',
+        driver: 'Rajan George (DR-00197)',
+        driverShort: 'Rajan George',
+        vehicle: 'KL 10 LM 6630',
+        assignedStaff: 'Latha Jose',
+        phone: '+91 9XXXX XX889',
+        paymentMethod: 'Paid · Cash',
+        paidAmount: 1450,
+        paidAt: '2:45 PM',
+        packages: 2,
+        status: 'Handed over',
+        statusNote: 'Customer collected',
+        readyAt: '2:56 PM IST',
+        handedOverAt: '3:02 PM',
+        handedOverBy: 'Sreejith · D01',
+        issue: '',
+        items: [
+          { sku: 'AG-SP-001', name: 'Cardamom (80g)', qty: 2, checked: 2 },
+          { sku: 'AG-TE-004', name: 'Green Tea (100g)', qty: 3, checked: 3 }
+        ]
+      }
+    ];
+
+    function getDeliveryOrders() {
+      try {
+        const raw = localStorage.getItem(DELIVERY_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch (e) {}
+      return JSON.parse(JSON.stringify(DEFAULT_DELIVERY_ORDERS));
+    }
+
+    function saveDeliveryOrders(list) {
+      try {
+        localStorage.setItem(DELIVERY_STORAGE_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('del-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function printPackingLabel(orderId) {
+      const orders = getDeliveryOrders();
+      const o = orders.find(x => x.orderId === orderId) || orders[0];
+      if (!o) return;
+      showToast(`Packing label queued for ${o.orderId} (${o.customer} · ${o.visitCode})`);
+    }
+  </script>
+  {% block delivery_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Closing - Ayurgreen Spices &amp; Herbals</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#f0fdf4',
+              100: '#dcfce7',
+              500: '#22c55e',
+              700: '#15803d',
+              800: '#166534',
+              900: '#14532d',
+              950: '#052e16',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-[#f4f7f5] text-slate-800 font-sans antialiased min-h-screen flex">
+
+  <!-- ======================================================== -->
+  <!-- LEFT SIDEBAR: CASH COUNTER BRAND & OPERATOR CONSOLE      -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-6 pb-4 border-b border-[#1b4d3b]">
+        <a href="{{ user_home_url | default('/cash') }}" class="block group">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
+          </div>
+        </a>
+
+        <!-- Cashier Operator Console Pill -->
+        <div class="mt-4 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-white tracking-wide">Cash Counter C01</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          </div>
+          <p class="text-[11px] text-slate-300 font-medium mt-0.5">{{ current_user.full_name if current_user is defined and current_user else 'Arun' }} · {{ user_role_label | default('Cashier') }}</p>
+        </div>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="p-4 space-y-1 text-xs font-medium">
+        {% if can_access is not defined or can_access('/cash') %}
+        <a href="/cash" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+          <span>Cash desk</span>
+        </a>
+        {% endif %}
+
+        <a href="/pending-payments" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <div class="flex items-center gap-3">
+            <i class="fa-regular fa-clock w-4 text-center text-slate-400"></i>
+            <span>Pending payments</span>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">4</span>
+        </a>
+
+        <a href="/paid-bills" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-regular fa-circle-check w-4 text-center text-slate-400"></i>
+          <span>Paid bills</span>
+        </a>
+
+        <a href="/receipts" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-receipt w-4 text-center text-slate-400"></i>
+          <span>Receipts</span>
+        </a>
+
+        <a href="/refund-requests" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-arrow-rotate-left w-4 text-center text-slate-400"></i>
+          <span>Refund requests</span>
+        </a>
+
+        <a href="/daily-closing" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition bg-[#1b4d3b] text-white font-semibold shadow-inner">
+          <i class="fa-solid fa-table-cells w-4 text-center text-emerald-400"></i>
+          <span>Daily closing</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Notice & Quick Links -->
+    <div class="p-4 space-y-3 border-t border-[#1b4d3b]">
+      <div class="p-3 rounded-xl bg-[#164332] border border-[#205440] text-xs">
+        <p class="font-bold text-white mb-0.5">Collect. Confirm. Complete.</p>
+        <p class="text-[11px] text-slate-300 leading-relaxed">
+          Record the driver incentive before the next customer.
+        </p>
+      </div>
+      <div class="flex items-center justify-between text-[11px] text-slate-400 px-1">
+        {% if is_manager_or_admin is not defined or is_manager_or_admin %}
+        <a href="/dashboard" class="hover:text-white transition flex items-center gap-1.5">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i> Main Dashboard
+        </a>
+        {% else %}
+        <span class="text-slate-500">Ayurgreen One Core</span>
+        {% endif %}
+        {% if can_access is not defined or can_access('/billing') %}
+        <a href="/billing" class="hover:text-emerald-300 transition flex items-center gap-1 font-semibold">
+          Billing <i class="fa-solid fa-arrow-right text-[10px]"></i>
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </aside>
+
+  <!-- ======================================================== -->
+  <!-- MAIN WORKSPACE                                           -->
+  <!-- ======================================================== -->
+  <main class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5] pb-12">
+
+    <!-- Top Global Header Bar -->
+    <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+      <div class="flex items-center gap-3 text-xs">
+        <span class="font-black text-slate-800 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-300">|</span>
+        <span class="text-slate-500 font-medium">Cash Counter</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span class="text-slate-500 font-medium">21 Oct 2026 · Counter C01</span>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </div>
+        <button type="button" onclick="showToast('Cash counter notifications active')" class="text-slate-400 hover:text-slate-600 transition relative cursor-pointer">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'A' }}
+          </div>
+          <a
+            href="{{ logout_url | default('/cash/logout') }}"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Content Container -->
+    <div class="px-8 pt-6 pb-8 space-y-5 w-full">
+
+      <!-- Page Header -->
+      <div class="flex items-start justify-between">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">Daily Closing</h2>
+          <p class="text-sm text-slate-500 mt-1">Reconcile collections, count the cash drawer and submit the shift.</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs font-semibold">
+          <span id="dc-header-status-pill" class="px-3 py-1 rounded-lg bg-sky-50 border border-sky-200 text-sky-700">Closing draft</span>
+          <span class="px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700">Counter C01</span>
+        </div>
+      </div>
+
+      <!-- Row 1: 4 KPI Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Shift collections</p>
+            <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹44,000</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">68 paid bills · Before refunds</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Expected cash</p>
+            <p class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹14,450</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">After drawer movements</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-regular fa-file-lines"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Counted cash</p>
+            <p id="dc-kpi-counted" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹14,450</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Cashier denomination count</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-regular fa-circle-check"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Cash difference</p>
+            <p id="dc-kpi-diff" class="text-3xl font-black text-slate-900 mt-1.5 font-sans">₹0</p>
+            <p id="dc-kpi-diff-sub" class="text-[11px] font-medium text-slate-400 mt-1">Balanced · Ready for review</p>
+          </div>
+          <div id="dc-kpi-diff-icon" class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-regular fa-circle-check"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: 5 Shift Metadata Pills -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+          <i class="fa-regular fa-file-lines text-slate-400"></i>
+          <span>Closing CL-000621</span>
+        </div>
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+          <i class="fa-regular fa-calendar text-slate-400"></i>
+          <span>21 Oct 2026</span>
+        </div>
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+          <span>Counter C01</span>
+        </div>
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+          <span>09:00 AM - 06:00 PM</span>
+        </div>
+        <div class="bg-white px-4 py-2.5 rounded-xl border border-slate-200/90 shadow-2xs flex items-center justify-center gap-2 text-xs font-bold text-slate-700">
+          <i class="fa-regular fa-file-lines text-slate-400"></i>
+          <span id="dc-meta-state">Draft</span>
+        </div>
+      </div>
+
+      <!-- Row 3: 7/5 Split Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left 7 Cols: Shift Reconciliation -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-5">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Shift reconciliation</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">21 Oct 2026 · 09:00 AM-06:00 PM · {{ current_user.full_name if current_user is defined and current_user else 'Arun' }} / C01</p>
+            </div>
+            <span id="dc-recon-badge" class="px-2.5 py-0.5 rounded-md bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-bold">Draft</span>
+          </div>
+
+          <!-- Payments by method -->
+          <div class="space-y-2.5">
+            <h4 class="text-xs font-bold text-slate-800">Payments by method</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Cash collections</span>
+                <span class="font-bold text-slate-900 font-mono">₹12,450</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>UPI collections</span>
+                <span class="font-bold text-slate-900 font-mono">₹21,350</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Card collections</span>
+                <span class="font-bold text-slate-900 font-mono">₹10,200</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/75 text-xs">
+              <span class="font-bold text-slate-900">Gross collections</span>
+              <span class="font-black text-slate-900 font-mono">₹44,000</span>
+            </div>
+
+            <p class="text-[11px] text-slate-400">Split payments are included in their individual method totals.</p>
+          </div>
+
+          <!-- Cash drawer movements -->
+          <div class="space-y-2.5 pt-1">
+            <h4 class="text-xs font-bold text-slate-800">Cash drawer movements</h4>
+            <div class="space-y-2 text-xs">
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Opening float</span>
+                <span class="font-bold text-slate-900 font-mono">+ ₹5,000</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Cash collections</span>
+                <span class="font-bold text-slate-900 font-mono">+ ₹12,450</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Approved cash additions</span>
+                <span class="font-bold text-slate-900 font-mono">+ ₹500</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Completed cash refunds</span>
+                <span class="font-bold text-slate-900 font-mono">- ₹1,000</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Accounts driver payouts · Cash vouchers</span>
+                <span class="font-bold text-slate-900 font-mono">- ₹500</span>
+              </div>
+              <div class="flex items-center justify-between text-slate-500">
+                <span>Cash deposited / Removed</span>
+                <span class="font-bold text-slate-900 font-mono">- ₹2,000</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/75 text-xs">
+              <span class="font-bold text-slate-900">Expected drawer cash</span>
+              <span class="font-black text-slate-900 font-mono">₹14,450</span>
+            </div>
+          </div>
+
+          <!-- Bottom Status Callouts -->
+          <div class="space-y-2.5 pt-1">
+            <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+              <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+                <i class="fa-regular fa-circle-check text-[12px]"></i>
+                <span>Reconciliation checks complete</span>
+              </p>
+              <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+                Gateway totals match. Driver incentives are recorded. Completed cash payouts are linked to approved Accounts vouchers.
+              </p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-sky-50/70 border border-sky-200/80 space-y-1">
+              <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+                <i class="fa-regular fa-circle-check text-sky-700 text-[12px]"></i>
+                <span>4 unpaid bills remain open · ₹3,300</span>
+              </p>
+              <p class="text-[11px] text-slate-500 leading-relaxed">
+                These bills are excluded from collections and remain available for the next cashier.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right 5 Cols: Cash Denomination Count -->
+        <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4">
+          <div class="flex items-start justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Cash denomination count</h3>
+              <p class="text-[11px] text-slate-400 mt-0.5">Drawer C01 · Enter the number of notes / coins</p>
+            </div>
+            <span id="dc-count-badge" class="px-2.5 py-0.5 rounded-md bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold">Counted</span>
+          </div>
+
+          <!-- Denomination Table -->
+          <div class="grid grid-cols-12 pb-2 border-b border-slate-100 text-[11px] font-semibold text-slate-400">
+            <div class="col-span-4">Denomination</div>
+            <div class="col-span-4">Count</div>
+            <div class="col-span-4 text-right">Amount</div>
+          </div>
+
+          <div id="dc-denom-rows" class="space-y-2.5"></div>
+
+          <!-- Totals -->
+          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/75 text-xs">
+            <span class="font-bold text-slate-900">Total counted cash</span>
+            <span id="dc-total-counted" class="font-black text-slate-900 font-mono">₹14,450</span>
+          </div>
+
+          <div class="flex items-center justify-between px-1 text-xs">
+            <span class="text-slate-500 font-medium">Counted minus expected</span>
+            <span id="dc-diff-row" class="font-bold text-slate-900 font-mono">₹0</span>
+          </div>
+
+          <!-- Dynamic Closing State Area (Balanced / Short-Over / Submitted) -->
+          <div id="dc-state-panel" class="space-y-3"></div>
+
+          <p class="text-[11px] text-slate-400 leading-relaxed">
+            After submission, the count is read only. Corrections require an authorised reopening.
+          </p>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- Closing Report Modal -->
+  <div id="dc-report-modal" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+        <div>
+          <h4 class="text-sm font-black text-slate-900 font-mono">Closing CL-000621 · Shift Summary</h4>
+          <p class="text-[11px] text-slate-500 mt-0.5">21 Oct 2026 · Counter C01 · Submitted for Manager Review</p>
+        </div>
+        <button type="button" onclick="closeClosingReportModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="dc-report-modal-body" class="p-5 space-y-3 text-xs"></div>
+      <div class="px-5 py-3.5 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" onclick="window.print()" class="px-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer">
+          Print Report
+        </button>
+        <button type="button" onclick="closeClosingReportModal()" class="px-4 py-2 bg-[#13382c] text-white rounded-xl text-xs font-bold cursor-pointer">
+          Done
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="dc-toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const EXPECTED_DRAWER_CASH = 14450;
+    const denominations = [
+      { value: 500, count: 20 },
+      { value: 200, count: 15 },
+      { value: 100, count: 10 },
+      { value: 50, count: 8 },
+      { value: 20, count: 2 },
+      { value: 10, count: 1 }
+    ];
+
+    let closingSubmitted = false;
+    let differenceReason = '';
+
+    function showToast(msg) {
+      const t = document.getElementById('dc-toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function formatSignedCurrency(diff) {
+      if (diff === 0) return '₹0';
+      const absStr = Math.abs(diff).toLocaleString('en-IN');
+      return diff < 0 ? `-₹${absStr}` : `+₹${absStr}`;
+    }
+
+    function renderDenominationInputs() {
+      const container = document.getElementById('dc-denom-rows');
+      container.innerHTML = denominations.map((d, idx) => {
+        const lineAmt = d.value * d.count;
+        const lockAttr = closingSubmitted ? 'readonly' : '';
+        const inputBg = closingSubmitted ? 'bg-slate-50 text-slate-500 cursor-not-allowed' : 'bg-white text-slate-900';
+        return `
+          <div class="grid grid-cols-12 items-center gap-2 text-xs">
+            <div class="col-span-4 font-bold text-slate-800 font-mono">₹${d.value}</div>
+            <div class="col-span-4">
+              <input
+                type="number"
+                min="0"
+                value="${d.count}"
+                ${lockAttr}
+                oninput="updateDenomCount(${idx}, this.value)"
+                class="w-full px-3 py-1.5 border border-slate-200 focus:border-emerald-600 rounded-lg text-xs font-semibold font-mono focus:outline-none ${inputBg}"
+              >
+            </div>
+            <div id="dc-denom-amt-${idx}" class="col-span-4 text-right font-bold text-slate-900 font-mono">₹${lineAmt.toLocaleString('en-IN')}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateDenomCount(idx, rawVal) {
+      if (closingSubmitted) return;
+      const parsed = Math.max(0, parseInt(rawVal || '0', 10) || 0);
+      denominations[idx].count = parsed;
+      const lineAmt = denominations[idx].value * parsed;
+      document.getElementById(`dc-denom-amt-${idx}`).textContent = `₹${lineAmt.toLocaleString('en-IN')}`;
+      recalculateClosingState();
+    }
+
+    function recalculateClosingState() {
+      const counted = denominations.reduce((sum, d) => sum + (d.value * d.count), 0);
+      const diff = counted - EXPECTED_DRAWER_CASH;
+      const diffText = formatSignedCurrency(diff);
+
+      document.getElementById('dc-kpi-counted').textContent = `₹${counted.toLocaleString('en-IN')}`;
+      document.getElementById('dc-total-counted').textContent = `₹${counted.toLocaleString('en-IN')}`;
+      document.getElementById('dc-kpi-diff').textContent = diffText;
+      document.getElementById('dc-diff-row').textContent = diffText;
+
+      const kpiSub = document.getElementById('dc-kpi-diff-sub');
+      const kpiIcon = document.getElementById('dc-kpi-diff-icon');
+
+      if (closingSubmitted) {
+        kpiSub.textContent = 'Submitted · Count locked';
+        kpiIcon.className = 'w-9 h-9 rounded-xl bg-sky-50 text-sky-700 border border-sky-100 flex items-center justify-center text-sm shrink-0';
+        kpiIcon.innerHTML = '<i class="fa-solid fa-lock"></i>';
+      } else if (diff === 0) {
+        kpiSub.textContent = 'Balanced · Ready for review';
+        kpiIcon.className = 'w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0';
+        kpiIcon.innerHTML = '<i class="fa-regular fa-circle-check"></i>';
+      } else {
+        kpiSub.textContent = diff < 0 ? 'Cash short · Reason required' : 'Cash over · Reason required';
+        kpiIcon.className = 'w-9 h-9 rounded-xl bg-amber-50 text-amber-700 border border-amber-100 flex items-center justify-center text-sm shrink-0';
+        kpiIcon.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i>';
+      }
+
+      const panel = document.getElementById('dc-state-panel');
+      if (closingSubmitted) {
+        panel.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-sky-50/75 border border-sky-200/80 space-y-1">
+            <p class="text-xs font-bold text-slate-800 flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-check text-sky-700 text-[12px]"></i>
+              <span>Closing submitted · CL-000621</span>
+            </p>
+            <p class="text-[11px] text-slate-500 leading-relaxed">
+              Count locked · Manager review pending. Reopening is restricted to an authorised user.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="openClosingReportModal()"
+            class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 text-xs font-bold rounded-xl shadow-2xs transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <i class="fa-regular fa-file-lines"></i>
+            <span>View Closing Report</span>
+          </button>
+        `;
+      } else if (diff === 0) {
+        panel.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-emerald-50/75 border border-emerald-200/80 space-y-1">
+            <p class="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
+              <i class="fa-regular fa-circle-check text-[12px]"></i>
+              <span>Cash is balanced</span>
+            </p>
+            <p class="text-[11px] text-emerald-800/90 leading-relaxed">
+              No difference found. Ready to submit the closing for manager review.
+            </p>
+          </div>
+          <button
+            type="button"
+            onclick="submitDailyClosing()"
+            class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"
+          >
+            <i class="fa-regular fa-circle-check"></i>
+            <span>Submit Closing for Review</span>
+          </button>
+        `;
+      } else {
+        const label = diff < 0 ? `Cash short · ₹${Math.abs(diff).toLocaleString('en-IN')}` : `Cash over · +₹${diff.toLocaleString('en-IN')}`;
+        const canSubmit = differenceReason.trim().length > 0;
+        const btnStyle = canSubmit
+          ? 'bg-[#13382c] hover:bg-[#1a4939] text-white cursor-pointer'
+          : 'bg-[#8ea39b] text-white cursor-not-allowed';
+        panel.innerHTML = `
+          <div class="p-3.5 rounded-xl bg-amber-50/75 border border-amber-200/80 space-y-1">
+            <p class="text-xs font-bold text-amber-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-triangle-exclamation text-[11px]"></i>
+              <span>${label}</span>
+            </p>
+            <p class="text-[11px] text-amber-800/90 leading-relaxed">
+              Expected ₹${EXPECTED_DRAWER_CASH.toLocaleString('en-IN')} · Counted ₹${counted.toLocaleString('en-IN')}. Review the count and enter a reason.
+            </p>
+          </div>
+          <div>
+            <label for="dc-reason-input" class="block text-xs font-bold text-slate-700 mb-1.5">Difference reason <span class="text-rose-600">*</span></label>
+            <input
+              id="dc-reason-input"
+              type="text"
+              value="${differenceReason.replace(/"/g, '&quot;')}"
+              oninput="handleReasonChange(this.value)"
+              placeholder="Enter reason for the difference"
+              class="w-full px-3.5 py-2.5 bg-white border border-slate-200 focus:border-emerald-600 rounded-xl text-xs font-medium text-slate-800 placeholder:text-slate-400 focus:outline-none shadow-2xs"
+            >
+          </div>
+          <button
+            type="button"
+            ${canSubmit ? '' : 'disabled'}
+            onclick="submitDailyClosing()"
+            class="w-full py-2.5 px-4 ${btnStyle} text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2"
+          >
+            <i class="fa-regular fa-circle-check"></i>
+            <span>Submit Closing for Review</span>
+          </button>
+        `;
+      }
+    }
+
+    function handleReasonChange(val) {
+      differenceReason = val;
+      const btn = document.querySelector('#dc-state-panel button');
+      if (btn) {
+        const ok = val.trim().length > 0;
+        btn.disabled = !ok;
+        btn.className = `w-full py-2.5 px-4 ${ok ? 'bg-[#13382c] hover:bg-[#1a4939] cursor-pointer' : 'bg-[#8ea39b] cursor-not-allowed'} text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center justify-center gap-2`;
+      }
+    }
+
+    function submitDailyClosing() {
+      const counted = denominations.reduce((sum, d) => sum + (d.value * d.count), 0);
+      const diff = counted - EXPECTED_DRAWER_CASH;
+      if (diff !== 0 && !differenceReason.trim()) {
+        showToast('Please enter a difference reason before submitting');
+        return;
+      }
+      closingSubmitted = true;
+      document.getElementById('dc-header-status-pill').textContent = 'Submitted';
+      document.getElementById('dc-header-status-pill').className = 'px-3 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700';
+      document.getElementById('dc-meta-state').textContent = 'Submitted';
+      document.getElementById('dc-recon-badge').textContent = 'Submitted';
+      document.getElementById('dc-count-badge').textContent = 'Locked';
+      renderDenominationInputs();
+      recalculateClosingState();
+      showToast('Daily closing CL-000621 submitted for manager review');
+    }
+
+    function openClosingReportModal() {
+      const counted = denominations.reduce((sum, d) => sum + (d.value * d.count), 0);
+      const diff = counted - EXPECTED_DRAWER_CASH;
+      document.getElementById('dc-report-modal-body').innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">Gross collections</span><span class="font-bold font-mono">₹44,000</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Expected drawer cash</span><span class="font-bold font-mono">₹14,450</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Counted drawer cash</span><span class="font-bold font-mono">₹${counted.toLocaleString('en-IN')}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Difference</span><span class="font-bold font-mono">${formatSignedCurrency(diff)}</span></div>
+        ${differenceReason.trim() ? `<div class="flex justify-between"><span class="text-slate-400">Difference reason</span><span class="font-bold">${differenceReason}</span></div>` : ''}
+        <div class="flex justify-between pt-2 border-t border-slate-100"><span class="text-slate-400">Status</span><span class="font-bold text-emerald-700">Submitted · Manager review pending</span></div>
+      `;
+      document.getElementById('dc-report-modal').classList.remove('hidden');
+    }
+
+    function closeClosingReportModal() {
+      document.getElementById('dc-report-modal').classList.add('hidden');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDenominationInputs();
+      recalculateClosingState();
+    });
+  </script>
+</body>
+</html>
