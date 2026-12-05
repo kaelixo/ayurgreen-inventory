@@ -275,15 +275,15 @@
       </div>
 
       <div class="bg-white p-6 rounded-2xl border-2 border-slate-900 flex flex-col items-center shadow-md">
-        <p id="modal-product-name" class="text-base font-black text-slate-950 mb-0.5">Neelabringathi Tailam - 200 ml</p>
-        <p id="modal-sku-batch" class="text-xs font-mono text-slate-600 mb-3">AG-OL-005 · BT-1026-09</p>
+        <p id="modal-product-name" class="text-base font-black text-slate-950 mb-0.5">-</p>
+        <p id="modal-sku-batch" class="text-xs font-mono text-slate-600 mb-3">-</p>
         
         <!-- Large White Container with Generous Quiet Zone for Screen Scanners -->
         <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-inner flex justify-center w-full">
           <svg id="modal-barcode-svg" class="max-w-full h-28"></svg>
         </div>
         
-        <p id="modal-footer-info" class="text-xs text-slate-500 font-medium mt-3">MRP ₹380 · PKD 15/10/26 · EXP 31/10/28</p>
+        <p id="modal-footer-info" class="text-xs text-slate-500 font-medium mt-3">Ayurgreen One Core · Code 128</p>
       </div>
 
       <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-left text-xs text-emerald-950 space-y-1">
@@ -396,9 +396,17 @@
     const p = blProducts.find(item => item.id === productId);
     if (!p) return;
     currentSelectedToken = p.sku;
+    const skuPack = `${p.sku} · ${Number(p.pack_size)} ${p.net_content_unit?.code || ''}`.trim();
+    const footerText = `Category: ${p.category?.display_name || '-'} · ${p.stock_unit?.code || 'PACK'}`;
+
     document.getElementById('pv-title').innerText = p.name;
-    document.getElementById('pv-sku-batch').innerText = `${p.sku} · ${p.pack_size} ${p.net_content_unit?.code || ''}`;
-    document.getElementById('pv-footer').innerText = `Category: ${p.category?.display_name || '-'} · ${p.stock_unit?.code || 'PACK'}`;
+    document.getElementById('pv-sku-batch').innerText = skuPack;
+    document.getElementById('pv-footer').innerText = footerText;
+
+    if (document.getElementById('modal-product-name')) document.getElementById('modal-product-name').innerText = p.name;
+    if (document.getElementById('modal-sku-batch')) document.getElementById('modal-sku-batch').innerText = skuPack;
+    if (document.getElementById('modal-footer-info')) document.getElementById('modal-footer-info').innerText = footerText;
+
     if (document.getElementById('input-label-token')) document.getElementById('input-label-token').value = currentSelectedToken;
     const sel = document.getElementById('quick-product-select');
     if (sel) sel.value = p.id;
