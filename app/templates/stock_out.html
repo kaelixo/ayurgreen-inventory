@@ -23,8 +23,8 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Stock received</p>
-          <p class="text-3xl font-black text-slate-900 mt-1.5">480</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Posted units today</p>
+          <p id="so-received" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+          <p class="text-[11px] text-slate-400 mt-0.5">Posted units</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
           <i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center"></i>
@@ -34,7 +34,7 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Sales deducted</p>
-          <p class="text-3xl font-black text-slate-900 mt-1.5">224</p>
+          <p id="so-sales" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Confirmed paid-sale units</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -45,7 +45,7 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Write-offs</p>
-          <p class="text-3xl font-black text-amber-600 mt-1.5">6</p>
+          <p id="so-writeoffs" class="text-3xl font-black text-amber-600 mt-1.5">0</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Approved damage units</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
@@ -56,7 +56,7 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Stock on hand</p>
-          <p class="text-2xl font-black text-emerald-800 mt-1">3,754</p>
+          <p id="so-onhand" class="text-2xl font-black text-emerald-800 mt-1">0</p>
           <p class="text-[11px] text-slate-400 mt-0.5">Includes blocked batches</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -114,81 +114,9 @@
                 </tr>
               </thead>
               <tbody id="deductions-tbody" class="divide-y divide-slate-100">
-                <!-- Row 1: Sale V2 (Light Green highlight matching Figma) -->
-                <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-900">BILL-008126 - V2</span>
-                    <span class="block text-[11px] text-slate-400">24 Oct · 11:15 AM</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-800">Asha Menon</span>
-                    <span class="block text-[11px] text-slate-400">Visit 830</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-800">Sale</span>
-                    <span class="block text-[11px] text-slate-400">Paid reference</span>
-                  </td>
-                  <td class="py-3 px-3 text-right">
-                    <span class="font-bold text-slate-900 font-mono text-sm">-4 packs</span>
-                    <span class="block text-[11px] text-slate-400">4 products</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      Posted once
-                    </span>
-                    <span class="block text-[10px] text-slate-400 mt-0.5">Sales source matched</span>
-                  </td>
-                </tr>
-
-                <!-- Row 2: Sale V1 -->
-                <tr class="hover:bg-slate-50 transition">
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-900">BILL-008125 - V1</span>
-                    <span class="block text-[11px] text-slate-400">24 Oct · 11:10 AM</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-800">Riya Thomas</span>
-                    <span class="block text-[11px] text-slate-400">Visit 508</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-800">Sale</span>
-                    <span class="block text-[11px] text-slate-400">Paid reference</span>
-                  </td>
-                  <td class="py-3 px-3 text-right">
-                    <span class="font-bold text-slate-900 font-mono text-sm">-2 packs</span>
-                    <span class="block text-[11px] text-slate-400">2 products</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                      Posted once
-                    </span>
-                    <span class="block text-[10px] text-slate-400 mt-0.5">Source matched</span>
-                  </td>
-                </tr>
-
-                <!-- Row 3: Manual Issue STO-000032 -->
-                <tr class="hover:bg-slate-50 transition">
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-900">STO-000032</span>
-                    <span class="block text-[11px] text-slate-400">24 Oct · 10:20 AM</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-slate-800">Ashwagandha · 100 g</span>
-                    <span class="block text-[11px] text-slate-400 font-mono">BT-0926-05</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="font-bold text-amber-700">Damage</span>
-                    <span class="block text-[11px] text-slate-400">WO-000032</span>
-                  </td>
-                  <td class="py-3 px-3 text-right">
-                    <span class="font-bold text-amber-800 font-mono text-sm">-6 packs</span>
-                    <span class="block text-[11px] text-slate-400">Approved issue</span>
-                  </td>
-                  <td class="py-3 px-3">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                      Posted
-                    </span>
-                    <span class="block text-[10px] text-slate-400 mt-0.5">Manager authorised</span>
+                <tr>
+                  <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                    Loading stock deductions...
                   </td>
                 </tr>
               </tbody>
@@ -283,8 +211,8 @@
       <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
         <div>
           <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Available before</p>
-          <p id="kpi-available-before" class="text-3xl font-black text-slate-900 mt-1.5">22</p>
-          <p class="text-[11px] text-slate-400 mt-0.5">Turmeric 100 g</p>
+          <p id="kpi-available-before" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+          <p id="kpi-available-product" class="text-[11px] text-slate-400 mt-0.5">Select a product</p>
         </div>
         <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
           <i class="fa-solid fa-boxes-stacked"></i>
@@ -354,11 +282,15 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block font-bold text-slate-700 mb-1">Product</label>
-              <input type="text" id="issue-product" value="AG-HB-003 · Turmeric 100 g" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <select id="issue-product" onchange="loadIssueBatches()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">Select product</option>
+              </select>
             </div>
             <div>
               <label class="block font-bold text-slate-700 mb-1">Batch</label>
-              <input type="text" id="issue-batch" value="BT-0926-04" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 font-mono font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <select id="issue-batch" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-slate-50 font-mono font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="">Select batch</option>
+              </select>
             </div>
           </div>
 
@@ -481,6 +413,102 @@
 
 {% block scripts %}
 <script>
+  let soLiveProducts = [];
+  let soAvailableQty = 0;
+
+  async function loadStockOutPage() {
+    try {
+      const [dashRes, recRes, prodRes] = await Promise.all([
+        fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
+        fetch('/api/v1/reports/reconciliation', { credentials: 'same-origin' }),
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' })
+      ]);
+
+      if (dashRes.ok) {
+        const dash = await dashRes.json();
+        const s = dash.summary || {};
+        const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = Number(val || 0).toLocaleString('en-IN'); };
+        setEl('so-received', s.receipt_units_total);
+        setEl('so-sales', s.paid_sale_units_total);
+        setEl('so-writeoffs', s.write_off_units_total);
+        setEl('so-onhand', s.physical_on_hand_units);
+      }
+
+      if (prodRes.ok) {
+        soLiveProducts = await prodRes.json();
+        const prodSel = document.getElementById('issue-product');
+        if (prodSel && prodSel.tagName === 'SELECT') {
+          prodSel.innerHTML = `<option value="">Select product</option>` +
+            soLiveProducts.map(p => `<option value="${p.id}">${p.sku} · ${p.name}</option>`).join('');
+        }
+      }
+
+      const tbody = document.getElementById('deductions-tbody');
+      if (!tbody) return;
+      let items = [];
+      if (recRes.ok) {
+        const rec = await recRes.json();
+        items = (rec.items || []).filter(i =>
+          Number(i.paid_sale_units || 0) > 0 ||
+          Number(i.write_off_units || 0) > 0 ||
+          Number(i.supplier_return_units || 0) > 0
+        );
+      }
+
+      if (items.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+              <i class="fa-solid fa-cart-arrow-down text-2xl text-slate-300 block mb-2"></i>
+              <p class="font-bold text-slate-700">No stock deductions or sales movements yet</p>
+              <p class="text-xs text-slate-400 mt-1">Paid sales, manual issues, and approved write-offs will appear here.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = items.map(i => {
+        const totalOut = Number(i.paid_sale_units || 0) + Number(i.write_off_units || 0) + Number(i.supplier_return_units || 0);
+        return `
+          <tr class="hover:bg-slate-50 transition">
+            <td class="py-3 px-3"><span class="font-bold text-slate-900 font-mono">${i.sku}</span></td>
+            <td class="py-3 px-3"><span class="font-bold text-slate-800">${i.product_name}</span></td>
+            <td class="py-3 px-3 text-xs text-slate-600">Sales: ${Number(i.paid_sale_units || 0)} · Write-off: ${Number(i.write_off_units || 0)}</td>
+            <td class="py-3 px-3 text-right font-mono font-bold text-slate-900">-${totalOut}</td>
+            <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Reconciled</span></td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      console.error('Error loading stock out:', err);
+    }
+  }
+
+  async function loadIssueBatches() {
+    const prodId = document.getElementById('issue-product')?.value;
+    const batchSel = document.getElementById('issue-batch');
+    if (!prodId || !batchSel) return;
+    try {
+      const [bRes, avRes] = await Promise.all([
+        fetch(`/api/v1/batches/product/${prodId}`, { credentials: 'same-origin' }),
+        fetch(`/api/v1/stock-controls/availability/${prodId}`, { credentials: 'same-origin' })
+      ]);
+      const batches = bRes.ok ? await bRes.json() : [];
+      batchSel.innerHTML = `<option value="">Select batch</option>` +
+        batches.map(b => `<option value="${b.id}">${b.batch_number} (Exp: ${b.expiry_date || 'N/A'})</option>`).join('');
+      if (avRes.ok) {
+        const av = await avRes.json();
+        soAvailableQty = Number(av.saleable_available || 0);
+        document.getElementById('kpi-available-before').innerText = soAvailableQty;
+        const prod = soLiveProducts.find(p => p.id === prodId);
+        const labelEl = document.getElementById('kpi-available-product');
+        if (labelEl && prod) labelEl.innerText = prod.name;
+        updateIssueCalculations();
+      }
+    } catch (err) {}
+  }
+
   function openManualIssueForm() {
     document.getElementById('stockout-view-register').classList.add('hidden');
     document.getElementById('stockout-view-new').classList.remove('hidden');
@@ -493,61 +521,65 @@
 
   function updateIssueCalculations() {
     const qty = parseInt(document.getElementById('issue-qty').value) || 0;
-    const available = 22;
-    const remain = Math.max(0, available - qty);
+    const remain = Math.max(0, soAvailableQty - qty);
 
     document.getElementById('kpi-proposed-issue').innerText = qty;
     document.getElementById('kpi-balance-after').innerText = remain;
-    document.getElementById('banner-deduct-qty').innerText = qty;
-    document.getElementById('banner-remain-qty').innerText = remain;
-    document.getElementById('preview-issue-qty').innerText = `-${qty} packs`;
+    if (document.getElementById('banner-deduct-qty')) document.getElementById('banner-deduct-qty').innerText = qty;
+    if (document.getElementById('banner-remain-qty')) document.getElementById('banner-remain-qty').innerText = remain;
+    if (document.getElementById('preview-issue-qty')) document.getElementById('preview-issue-qty').innerText = `-${qty} units`;
   }
 
-  function handleSaveIssueDraft() {
-    showToast('Manual Issue STO-000033 saved as Draft! Stock remains unchanged.', 'info');
-    setTimeout(() => {
+  async function handleSaveIssueDraft() {
+    showToast('Select a product and batch with stock to submit a manual issue.', 'info');
+    closeManualIssueForm();
+  }
+
+  async function handleApproveAndPostIssue() {
+    const prodId = document.getElementById('issue-product')?.value;
+    const batchId = document.getElementById('issue-batch')?.value;
+    const qty = parseFloat(document.getElementById('issue-qty')?.value) || 0;
+    const reason = document.getElementById('issue-reason')?.value || 'DAMAGE';
+    if (!prodId || !batchId || qty <= 0) {
+      showToast('Please select a product, batch, and quantity > 0.', 'warning');
+      return;
+    }
+    try {
+      const res = await fetch('/api/v1/stock-controls/manual-issues', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          product_id: prodId,
+          batch_id: batchId,
+          quantity: qty,
+          reason_code: reason.toUpperCase().replace(/\s+/g, '_'),
+          notes: 'Manual issue from Stock Out UI'
+        })
+      });
+      const issue = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(issue.detail || 'Failed to create manual issue.', 'warning');
+        return;
+      }
+      const postRes = await fetch(`/api/v1/stock-controls/manual-issues/${issue.id}/post`, {
+        method: 'POST',
+        credentials: 'same-origin'
+      });
+      if (!postRes.ok) {
+        const errData = await postRes.json().catch(() => ({}));
+        showToast(errData.detail || 'Draft saved, but posting failed.', 'warning');
+        return;
+      }
+      await loadStockOutPage();
+      showToast('Manual stock issue approved and posted to ledger!', 'success');
       closeManualIssueForm();
-    }, 1000);
+    } catch (err) {
+      showToast('Network error while posting manual issue.', 'warning');
+    }
   }
 
-  function handleApproveAndPostIssue() {
-    const qty = document.getElementById('issue-qty').value;
-    showToast(`Stock Issue STO-000033 approved and posted! -${qty} packs deducted in immutable ledger.`, 'success');
-    
-    // Add row to register table
-    const tbody = document.getElementById('deductions-tbody');
-    const tr = document.createElement('tr');
-    tr.className = 'hover:bg-slate-50 transition bg-amber-50/20';
-    tr.innerHTML = `
-      <td class="py-3 px-3">
-        <span class="font-bold text-slate-900">STO-000033</span>
-        <span class="block text-[11px] text-slate-400">24 Oct · Just now</span>
-      </td>
-      <td class="py-3 px-3">
-        <span class="font-bold text-slate-800">Turmeric · 100 g</span>
-        <span class="block text-[11px] text-slate-400 font-mono">BT-0926-04</span>
-      </td>
-      <td class="py-3 px-3">
-        <span class="font-bold text-amber-700">Damage</span>
-        <span class="block text-[11px] text-slate-400">WO-000033</span>
-      </td>
-      <td class="py-3 px-3 text-right">
-        <span class="font-bold text-amber-800 font-mono text-sm">-${qty} packs</span>
-        <span class="block text-[11px] text-slate-400">Approved issue</span>
-      </td>
-      <td class="py-3 px-3">
-        <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-          Posted
-        </span>
-        <span class="block text-[10px] text-slate-400 mt-0.5">Manager authorised</span>
-      </td>
-    `;
-    tbody.insertBefore(tr, tbody.firstChild);
-
-    setTimeout(() => {
-      closeManualIssueForm();
-    }, 1200);
-  }
+  document.addEventListener('DOMContentLoaded', loadStockOutPage);
 
   function filterDeductionsTable() {
     const q = (document.getElementById('deductions-search')?.value || '').toLowerCase().trim();

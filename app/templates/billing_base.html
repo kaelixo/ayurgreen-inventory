@@ -171,38 +171,7 @@
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <script>
-    const DEFAULT_HELD_DRAFTS = [
-      {
-        draftNo: 'DRAFT-008140',
-        customerName: 'Customer 03',
-        phone: '+91 98450 11223',
-        groupCode: 'B27',
-        visitDriver: 'B27 · Rajesh Kumar',
-        guide: 'Anjali Nair',
-        heldAt: '14:42',
-        staff: 'Neha · B01',
-        value: 850,
-        itemsCount: 3,
-        status: 'Held',
-        actionNote: 'Resume and recheck',
-        reason: 'Customer adding items'
-      },
-      {
-        draftNo: 'DRAFT-008141',
-        customerName: 'Customer 01',
-        phone: '+91 97401 55667',
-        groupCode: 'S08',
-        visitDriver: 'S08 · Arun Kumar',
-        guide: 'Meera Thomas',
-        heldAt: '14:50',
-        staff: 'Neha · B01',
-        value: 600,
-        itemsCount: 2,
-        status: 'Held',
-        actionNote: 'Resume and recheck',
-        reason: 'Waiting for companion at spice garden'
-      }
-    ];
+    const DEFAULT_HELD_DRAFTS = [];
 
     function getHeldDrafts() {
       try {

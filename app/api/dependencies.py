@@ -8,7 +8,7 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.auth import User, Role, Permission
 
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login", auto_error=False)
 SUPER_ADMIN_COOKIE_NAME = "super_admin_token"
 MANAGER_COOKIE_NAME = "manager_token"
 
@@ -82,7 +82,8 @@ async def require_super_admin_session(
     )
 
 async def get_current_user(
-    token: str = Depends(oauth2_scheme),
+    request: Request,
+    token: Optional[str] = Depends(oauth2_scheme),
     db: AsyncSession = Depends(get_db)
 ) -> User:
     credentials_exception = HTTPException(
@@ -90,14 +91,17 @@ async def get_current_user(
         detail="Could not validate credentials",
         headers={"WWW-Authenticate": "Bearer"},
     )
-    payload = decode_access_token(token)
-    if payload is None or "sub" not in payload:
-        raise credentials_exception
-    
-    username: str = payload.get("sub")
-    user = (await db.execute(
-        select(User).where(User.username == username)
-    )).scalar_one_or_none()
+    if token:
+        payload = decode_access_token(token)
+        if payload is None or "sub" not in payload:
+            raise credentials_exception
+
+        username: str = payload.get("sub")
+        user = (await db.execute(
+            select(User).where(User.username == username)
+        )).scalar_one_or_none()
+    else:
+        user = await get_manager_from_cookie(request, db) or await get_super_admin_from_cookie(request, db)
 
     if user is None:
         raise credentials_exception

@@ -23,8 +23,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Products</p>
-        <p id="stat-products-count" class="text-3xl font-black text-slate-900 mt-1.5">128</p>
-        <p class="text-xs font-medium text-slate-400 mt-1">Example master records</p>
+        <p id="stat-products-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Active master records</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-leaf"></i>
@@ -34,8 +34,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Categories</p>
-        <p id="stat-categories-count" class="text-3xl font-black text-slate-900 mt-1.5">4</p>
-        <p class="text-xs font-medium text-slate-400 mt-1">Example total · Auto-updates</p>
+        <p id="stat-categories-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Active categories</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-boxes-stacked"></i>
@@ -45,7 +45,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate groups</p>
-        <p id="stat-duplicate-count" class="text-3xl font-black text-amber-600 mt-1.5">12</p>
+        <p id="stat-duplicate-count" class="text-3xl font-black text-amber-600 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Require manual review</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
@@ -56,7 +56,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode conflicts</p>
-        <p id="stat-barcode-count" class="text-3xl font-black text-rose-600 mt-1.5">6</p>
+        <p id="stat-barcode-count" class="text-3xl font-black text-rose-600 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Blocked until resolved</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shadow-xs">
@@ -201,8 +201,8 @@
           </table>
         </div>
 
-        <p class="text-xs text-slate-500 font-medium">
-          4 example records · Exact pack, batch and selling price stay visible.
+        <p id="pm-footer-summary" class="text-xs text-slate-500 font-medium">
+          0 records · Exact pack, batch and selling price stay visible.
         </p>
 
         <!-- Informational Banner matching Figma -->
@@ -227,23 +227,23 @@
         <div class="space-y-2.5 text-sm text-slate-600">
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Selected product</span>
-            <span id="dt-name" class="font-semibold text-slate-900 text-xs">Cardamom · 80 g</span>
+            <span id="dt-name" class="font-semibold text-slate-900 text-xs">-</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Permanent SKU</span>
-            <span id="dt-sku" class="font-mono font-bold text-slate-900 text-xs">AG-SP-001</span>
+            <span id="dt-sku" class="font-mono font-bold text-slate-900 text-xs">-</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Stock unit</span>
-            <span id="dt-unit" class="font-semibold text-slate-800 text-xs">Retail pack</span>
+            <span id="dt-unit" class="font-semibold text-slate-800 text-xs">-</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Valid batches</span>
-            <span id="dt-batches" class="font-bold text-slate-900 text-xs">2</span>
+            <span id="dt-batches" class="font-bold text-slate-900 text-xs">0</span>
           </div>
           <div class="flex justify-between py-1.5">
             <span class="text-slate-500 text-xs font-medium">Category</span>
-            <span id="dt-cat" class="font-semibold text-slate-800 text-xs">C01 · Draft example</span>
+            <span id="dt-cat" class="font-semibold text-slate-800 text-xs">-</span>
           </div>
         </div>
 
@@ -439,7 +439,7 @@
       <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-bold text-slate-900 tracking-tight">Category list · System records</h3>
-          <span id="cat-list-count-badge" class="text-xs font-semibold text-slate-500">4 active categories</span>
+          <span id="cat-list-count-badge" class="text-xs font-semibold text-slate-500">0 active categories</span>
         </div>
         <div id="category-cards-container" class="grid grid-cols-2 gap-4">
           <!-- Rendered dynamically by renderCategoriesList() -->
@@ -481,8 +481,8 @@
       <div class="bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-5">
         <h4 class="text-xs font-bold uppercase tracking-wider text-slate-900">Category settings</h4>
         <div class="space-y-2.5 pb-4 border-b border-slate-100 text-sm">
-          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Current categories</span><span id="cat-settings-total-count" class="font-semibold text-slate-800 text-xs">4 · Example total</span></div>
-          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Example products</span><span class="font-bold text-slate-900 text-xs">128</span></div>
+          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Current categories</span><span id="cat-settings-total-count" class="font-semibold text-slate-800 text-xs">0 · Total active</span></div>
+          <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Active products</span><span id="cat-settings-products-count" class="font-bold text-slate-900 text-xs">0</span></div>
           <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Name approval</span><span class="font-bold text-amber-700 text-xs">Pending management</span></div>
           <div class="flex justify-between items-center"><span class="text-slate-500 text-xs">Delete with transactions</span><span class="font-bold text-rose-600 text-xs">Not allowed</span></div>
         </div>
@@ -1191,70 +1191,78 @@
   // ========================================================
   // DYNAMIC CATEGORIES CATALOG ENGINE (WITH LOCAL PERSISTENCE)
   // ========================================================
-  const DEFAULT_CATEGORIES = [
-    {
-      id: 'cat_c01',
-      code: 'C01',
-      name: 'Spices (sample)',
-      rawName: 'Spices',
-      value: 'SPICES',
-      badgeText: 'Draft name',
-      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-      count: '42 example products',
-      desc: 'Whole & ground culinary spices'
-    },
-    {
-      id: 'cat_c02',
-      code: 'C02',
-      name: 'Herbal powders (sample)',
-      rawName: 'Herbal powders',
-      value: 'HERBAL_POWDERS',
-      badgeText: 'Draft name',
-      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-      count: '31 example products',
-      desc: 'Single herb & churna preparations'
-    },
-    {
-      id: 'cat_c03',
-      code: 'C03',
-      name: 'Herbal oils (sample)',
-      rawName: 'Herbal oils',
-      value: 'HERBAL_OILS',
-      badgeText: 'Draft name',
-      badgeClass: 'bg-amber-50 text-amber-800 border-amber-200',
-      count: '12 example products',
-      desc: 'Thailams, hair & massage oils'
-    },
-    {
-      id: 'cat_c04',
-      code: 'C04',
-      name: 'Other products (sample)',
-      rawName: 'Other products',
-      value: 'OTHER',
-      badgeText: 'Name pending',
-      badgeClass: 'bg-slate-100 text-slate-600 border-slate-200',
-      count: '43 example products',
-      desc: 'General Ayurvedic retail inventory'
-    }
-  ];
+  // ========================================================
+  // LIVE CATALOG STATE (BACKED BY FASTAPI + SQLITE DB)
+  // ========================================================
+  let liveCategories = [];
+  let liveProducts = [];
+  let liveUnits = [];
+  let liveValuationByProductId = {};
+  let selectedProductSku = null;
 
-  function getCustomCategories() {
+  async function loadCatalogData() {
     try {
-      return JSON.parse(localStorage.getItem('ayurgreen_custom_categories')) || [];
-    } catch (e) {
-      return [];
+      const [catRes, prodRes, unitRes, valRes] = await Promise.all([
+        fetch('/api/v1/categories?active_only=true', { credentials: 'same-origin' }),
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' }),
+        fetch('/api/v1/units', { credentials: 'same-origin' }),
+        fetch('/api/v1/reports/valuation', { credentials: 'same-origin' })
+      ]);
+
+      if (catRes.ok) {
+        const catData = await catRes.json();
+        liveCategories = Array.isArray(catData.items) ? catData.items : (Array.isArray(catData) ? catData : []);
+      }
+      if (prodRes.ok) {
+        const prodData = await prodRes.json();
+        liveProducts = Array.isArray(prodData) ? prodData : (Array.isArray(prodData.items) ? prodData.items : []);
+      }
+      if (unitRes.ok) {
+        const unitData = await unitRes.json();
+        liveUnits = Array.isArray(unitData) ? unitData : [];
+      }
+      if (valRes.ok) {
+        const valData = await valRes.json();
+        liveValuationByProductId = {};
+        (valData.items || []).forEach(item => {
+          liveValuationByProductId[item.product_id] = item;
+        });
+      }
+    } catch (err) {
+      console.error('Failed to load catalog data:', err);
+    }
+
+    populateUnitSelect();
+    renderCategoriesList();
+    renderProductMasterTable(document.getElementById('pm-search-input')?.value || '');
+  }
+
+  function populateUnitSelect() {
+    const unitSelect = document.getElementById('np-unit');
+    if (!unitSelect || liveUnits.length === 0) return;
+    const curVal = unitSelect.value;
+    unitSelect.innerHTML = liveUnits.map(u =>
+      `<option value="${u.id}" data-code="${u.code}">${u.name} (${u.code})</option>`
+    ).join('');
+    if (curVal && liveUnits.some(u => u.id === curVal)) {
+      unitSelect.value = curVal;
+    } else {
+      const packUnit = liveUnits.find(u => u.code === 'PACK') || liveUnits[0];
+      if (packUnit) unitSelect.value = packUnit.id;
     }
   }
 
   function getAllCategories() {
-    const custom = getCustomCategories();
-    const merged = [...DEFAULT_CATEGORIES];
-    custom.forEach(cc => {
-      if (!merged.some(c => c.code === cc.code || c.name.toLowerCase() === cc.name.toLowerCase())) {
-        merged.push(cc);
-      }
-    });
-    return merged;
+    return liveCategories.map(c => ({
+      id: c.id,
+      code: c.code,
+      name: c.display_name,
+      desc: c.description || '',
+      value: c.id,
+      badgeText: c.is_active ? 'Active' : 'Inactive',
+      badgeClass: c.is_active ? 'bg-emerald-50 text-emerald-800 border-emerald-300' : 'bg-slate-100 text-slate-600 border-slate-300',
+      count: `${c.linked_products_count || 0} products`
+    }));
   }
 
   function renderCategoriesList() {
@@ -1262,246 +1270,151 @@
     const allCats = getAllCategories();
 
     if (container) {
-      container.innerHTML = allCats.map(cat => `
-        <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-emerald-300 transition shadow-2xs">
-          <div class="flex items-center justify-between">
-            <h4 class="text-sm font-bold text-slate-900">${cat.code} · ${cat.name}</h4>
-            <span class="text-xs font-semibold ${cat.badgeClass} px-2.5 py-0.5 rounded-full border">${cat.badgeText}</span>
+      if (allCats.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-2 p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50/70 text-center">
+            <i class="fa-solid fa-tags text-2xl text-slate-300 mb-2 block"></i>
+            <p class="text-sm font-bold text-slate-700">No categories yet</p>
+            <p class="text-xs text-slate-500 mt-1">Use the "Add a Category" form below to create your first category.</p>
           </div>
-          <p class="text-xs text-slate-500 font-medium mt-1">${cat.count}</p>
-          ${cat.desc ? `<p class="text-[11px] text-slate-400 mt-0.5">${cat.desc}</p>` : ''}
-        </div>
-      `).join('');
+        `;
+      } else {
+        container.innerHTML = allCats.map(cat => `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white hover:border-emerald-300 transition shadow-2xs">
+            <div class="flex items-center justify-between">
+              <h4 class="text-sm font-bold text-slate-900">${cat.code} · ${cat.name}</h4>
+              <span class="text-xs font-semibold ${cat.badgeClass} px-2.5 py-0.5 rounded-full border">${cat.badgeText}</span>
+            </div>
+            <p class="text-xs text-slate-500 font-medium mt-1">${cat.count}</p>
+            ${cat.desc ? `<p class="text-[11px] text-slate-400 mt-0.5">${cat.desc}</p>` : ''}
+          </div>
+        `).join('');
+      }
     }
 
-    // Update KPI counter at top
     const statCat = document.getElementById('stat-categories-count');
     if (statCat) statCat.innerText = allCats.length;
 
-    // Update Category list count badge
     const countBadge = document.getElementById('cat-list-count-badge');
     if (countBadge) countBadge.innerText = `${allCats.length} active categories`;
 
-    // Update Category Settings panel
     const catSetting = document.getElementById('cat-settings-total-count');
     if (catSetting) catSetting.innerText = `${allCats.length} · Total active`;
 
-    // Update the Category select dropdown in "+ New Product" form
+    const catProdSetting = document.getElementById('cat-settings-products-count');
+    if (catProdSetting) catProdSetting.innerText = liveProducts.length;
+
     const npCatSelect = document.getElementById('np-category');
     if (npCatSelect) {
       const curVal = npCatSelect.value;
       npCatSelect.innerHTML = `<option value="">Select approved category</option>` +
-        allCats.map(cat => `<option value="${cat.value || cat.code}">${cat.name} (${cat.code})</option>`).join('');
-      if (curVal) npCatSelect.value = curVal;
+        allCats.map(cat => `<option value="${cat.id}">${cat.name} (${cat.code})</option>`).join('');
+      if (curVal && allCats.some(c => c.id === curVal)) {
+        npCatSelect.value = curVal;
+      }
     }
   }
 
-  function handleSaveCategory() {
-    const name = document.getElementById('cat-name-input').value.trim();
-    const desc = document.getElementById('cat-desc-input').value.trim();
+  async function handleSaveCategory() {
+    const nameInput = document.getElementById('cat-name-input');
+    const descInput = document.getElementById('cat-desc-input');
+    const name = nameInput.value.trim();
+    const desc = descInput.value.trim();
     if (!name) {
       showToast('Please enter a category name.', 'warning');
       return;
     }
 
-    const allCats = getAllCategories();
-    // Check for duplicate name
-    if (allCats.some(c => c.name.toLowerCase() === name.toLowerCase())) {
+    if (liveCategories.some(c => c.display_name.toLowerCase() === name.toLowerCase())) {
       showToast(`Category "${name}" already exists!`, 'warning');
       return;
     }
 
-    const nextNum = allCats.length + 1;
-    const code = `C${String(nextNum).padStart(2, '0')}`;
-    const valKey = name.toUpperCase().replace(/[^A-Z0-9]/g, '_');
-
-    const newCat = {
-      id: 'cat_' + Date.now(),
-      code: code,
-      name: name,
-      rawName: name,
-      desc: desc || 'Custom category',
-      value: valKey,
-      badgeText: 'Active',
-      badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-300',
-      count: '0 products',
-      isCustom: true
-    };
-
-    const custom = getCustomCategories();
-    custom.push(newCat);
-    localStorage.setItem('ayurgreen_custom_categories', JSON.stringify(custom));
-
-    renderCategoriesList();
-
-    document.getElementById('cat-name-input').value = '';
-    document.getElementById('cat-desc-input').value = '';
-
-    showToast(`Category "${code} · ${name}" created and added to categories!`, 'success');
-  }
-
-  // ========================================================
-  // DYNAMIC PRODUCTS CATALOG ENGINE (WITH NEELABRINGATHI & CUSTOM PRODUCTS)
-  // ========================================================
-  const DEFAULT_PRODUCTS = [
-    {
-      id: 'prod_cardamom',
-      name: 'Cardamom · 80 g',
-      rawName: 'Cardamom',
-      sku: 'AG-SP-001',
-      categoryCode: 'C01',
-      category: 'C01 · Spices (sample)',
-      pack: '80 g',
-      batch: 'BT-1026-01 + 1',
-      batchNote: '2 valid batches',
-      price: '₹480–500',
-      oldPrice: '₹480',
-      priceNote: 'By selected batch',
-      stock: '124 packs',
-      stockColor: 'text-slate-900',
-      reorderNote: 'Reorder 40',
-      status: 'Approved',
-      badgeClass: 'bg-emerald-100 text-emerald-800',
-      statusSub: 'One SKU · 80 g',
-      validBatches: '2'
-    },
-    {
-      id: 'prod_neelabringathi',
-      name: 'Neelabringathi Tailam · 200 ml',
-      rawName: 'Neelabringathi Tailam',
-      sku: 'AG-OL-005',
-      categoryCode: 'C03',
-      category: 'C03 · Herbal oils',
-      pack: '200 ml',
-      batch: 'BT-1026-09',
-      batchNote: 'Expiry 31 Oct 28',
-      price: '₹380',
-      oldPrice: '₹380',
-      priceNote: 'Selling price',
-      stock: '45 packs',
-      stockColor: 'text-slate-900',
-      reorderNote: 'Reorder 15',
-      status: 'Approved',
-      badgeClass: 'bg-emerald-100 text-emerald-800',
-      statusSub: 'One SKU · 200 ml',
-      validBatches: '1'
-    },
-    {
-      id: 'prod_pepper',
-      name: 'Black Pepper · 100 g',
-      rawName: 'Black Pepper',
-      sku: 'AG-SP-002',
-      categoryCode: 'C01',
-      category: 'C01 · Spices (sample)',
-      pack: '100 g',
-      batch: 'BT-1026-02',
-      batchNote: 'Expiry 30 Sep 27',
-      price: '₹300',
-      oldPrice: '₹300',
-      priceNote: 'Selling price',
-      stock: '18 packs',
-      stockColor: 'text-amber-700',
-      reorderNote: 'Reorder 25',
-      status: 'Low stock',
-      badgeClass: 'bg-amber-100 text-amber-800',
-      statusSub: '7 below reorder',
-      validBatches: '1'
-    },
-    {
-      id: 'prod_turmeric',
-      name: 'Turmeric · 100 g',
-      rawName: 'Turmeric',
-      sku: 'AG-HB-003',
-      categoryCode: 'C02',
-      category: 'C02 · Herbal powders',
-      pack: '100 g',
-      batch: 'BT-0926-04',
-      batchNote: 'Expiry 12 Nov 26',
-      price: '₹200',
-      oldPrice: '₹200',
-      priceNote: 'Selling price',
-      stock: '22 packs',
-      stockColor: 'text-slate-900',
-      reorderNote: 'Available 22',
-      status: 'Expiring soon',
-      badgeClass: 'bg-amber-100 text-amber-800',
-      statusSub: '19 days left',
-      validBatches: '1'
-    },
-    {
-      id: 'prod_tea',
-      name: 'Green Tea · 100 g',
-      rawName: 'Green Tea',
-      sku: 'AG-TE-004',
-      categoryCode: 'C02',
-      category: 'C02 · Herbal powders',
-      pack: '100 g',
-      batch: 'BT-1026-08',
-      batchNote: 'Expiry 30 Sep 27',
-      price: '₹250',
-      oldPrice: '₹250',
-      priceNote: 'Selling price',
-      stock: '0 packs',
-      stockColor: 'text-rose-700',
-      reorderNote: 'Reorder 20',
-      status: 'Out of stock',
-      badgeClass: 'bg-rose-100 text-rose-800',
-      statusSub: 'Reorder needed',
-      validBatches: '0'
+    let idx = liveCategories.length + 1;
+    let code = `C${String(idx).padStart(2, '0')}`;
+    while (liveCategories.some(c => c.code === code)) {
+      idx += 1;
+      code = `C${String(idx).padStart(2, '0')}`;
     }
-  ];
 
-  function getCustomProducts() {
     try {
-      return JSON.parse(localStorage.getItem('ayurgreen_custom_products')) || [];
-    } catch (e) {
-      return [];
+      const res = await fetch('/api/v1/categories', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          code: code,
+          display_name: name,
+          description: desc || null
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || 'Failed to save category.', 'warning');
+        return;
+      }
+
+      nameInput.value = '';
+      descInput.value = '';
+      await loadCatalogData();
+      showToast(`Category "${data.code} · ${data.display_name}" created in database!`, 'success');
+    } catch (err) {
+      showToast('Network error while saving category.', 'warning');
     }
   }
 
   function getAllProducts() {
-    const custom = getCustomProducts();
-    let stockBalances = {};
-    try {
-      stockBalances = JSON.parse(localStorage.getItem('ayurgreen_stock_balances')) || {};
-    } catch(e) {}
+    return liveProducts.map(p => {
+      const val = liveValuationByProductId[p.id];
+      const onHand = val ? Number(val.physical_on_hand || 0) : 0;
+      const unitCode = p.stock_unit?.code || 'PACK';
+      const netCode = p.net_content_unit?.code || '';
+      const packLabel = `${Number(p.pack_size)}${netCode ? ' ' + netCode : ''}`;
+      const catCode = p.category?.code || '-';
+      const catName = p.category ? `${p.category.code} · ${p.category.display_name}` : '-';
+      const unitCost = val && Number(val.weighted_unit_cost || 0) > 0 ? `₹${Number(val.weighted_unit_cost).toLocaleString('en-IN')}` : '₹0';
 
-    const merged = [];
-    custom.forEach(c => merged.push(Object.assign({}, c)));
-    DEFAULT_PRODUCTS.forEach(dp => {
-      if (!merged.some(p => p.sku === dp.sku || p.name.toLowerCase() === dp.name.toLowerCase())) {
-        merged.push(Object.assign({}, dp));
+      let status = 'Active';
+      let badgeClass = 'bg-emerald-100 text-emerald-800';
+      let stockColor = 'text-slate-900';
+      let reorderNote = onHand === 0 ? 'Opening stock pending' : 'In stock';
+
+      if (onHand === 0) {
+        status = 'No stock';
+        badgeClass = 'bg-slate-100 text-slate-700';
+        stockColor = 'text-slate-600';
+      } else if (Number(p.reorder_level || 0) > 0 && onHand < Number(p.reorder_level)) {
+        status = 'Low stock';
+        badgeClass = 'bg-amber-100 text-amber-800';
+        stockColor = 'text-amber-700';
+        reorderNote = 'Below reorder';
       }
-    });
 
-    // Apply live dynamic stock balances from sales
-    merged.forEach(p => {
-      if (stockBalances[p.sku] !== undefined) {
-        const bal = stockBalances[p.sku];
-        p.stock = `${bal} packs`;
-        if (bal === 0) {
-          p.status = 'Out of stock';
-          p.badgeClass = 'bg-rose-100 text-rose-800';
-          p.stockColor = 'text-rose-700';
-          p.statusSub = 'Reorder needed';
-        } else if (bal < 20) {
-          p.status = 'Low stock';
-          p.badgeClass = 'bg-amber-100 text-amber-800';
-          p.stockColor = 'text-amber-700';
-          p.statusSub = 'Below reorder';
-        } else {
-          p.status = 'Approved';
-          p.badgeClass = 'bg-emerald-100 text-emerald-800';
-          p.stockColor = 'text-slate-900';
-          p.statusSub = `One SKU · ${p.pack}`;
-        }
-      }
+      return {
+        id: p.id,
+        name: `${p.name} · ${packLabel}`,
+        rawName: p.name,
+        sku: p.sku,
+        categoryId: p.category_id,
+        categoryCode: catCode,
+        category: catName,
+        pack: packLabel,
+        stockUnitName: p.stock_unit?.name || unitCode,
+        batch: p.is_batch_tracked ? 'Batch tracked' : 'Non-batch',
+        batchNote: p.is_expiry_tracked ? 'Expiry tracked' : 'No expiry',
+        price: unitCost,
+        oldPrice: unitCost,
+        priceNote: 'Weighted unit cost',
+        stock: `${onHand} ${unitCode.toLowerCase()}`,
+        stockColor,
+        reorderNote,
+        status,
+        badgeClass,
+        statusSub: `One SKU · ${packLabel}`,
+        validBatches: onHand > 0 ? 'Active' : '0'
+      };
     });
-
-    return merged;
   }
-
-  let selectedProductSku = 'AG-SP-001';
 
   function renderProductMasterTable(filterQuery = '') {
     const tbody = document.getElementById('product-master-tbody');
@@ -1517,27 +1430,39 @@
       (p.category && p.category.toLowerCase().includes(query))
     );
 
-    // Update count badge & KPI
     const countBadge = document.getElementById('pm-records-count-badge');
     if (countBadge) countBadge.innerText = `${filtered.length} records`;
 
+    const footerSummary = document.getElementById('pm-footer-summary');
+    if (footerSummary) footerSummary.innerText = `${filtered.length} records · Exact pack, batch and selling price stay visible.`;
+
     const kpiCount = document.getElementById('stat-products-count');
-    if (kpiCount) kpiCount.innerText = 128 + getCustomProducts().length;
+    if (kpiCount) kpiCount.innerText = allProducts.length;
 
     if (filtered.length === 0) {
+      const emptyTitle = query ? `No products match "${filterQuery}"` : 'No products in catalog yet';
+      const emptySub = query
+        ? 'Try another search term or click "+ New Product" to add it.'
+        : 'Create a category first, then click "+ New Product" to add your first product.';
       tbody.innerHTML = `
         <tr>
           <td colspan="5" class="py-10 text-center text-slate-400">
             <i class="fa-solid fa-box-open text-3xl text-slate-300 block mb-2"></i>
-            <p class="font-bold text-slate-700">No products match "${filterQuery}"</p>
-            <p class="text-xs text-slate-400 mt-1">Try another search term or click "+ New Product" to add it.</p>
+            <p class="font-bold text-slate-700">${emptyTitle}</p>
+            <p class="text-xs text-slate-400 mt-1">${emptySub}</p>
           </td>
         </tr>
       `;
       return;
     }
 
-    tbody.innerHTML = filtered.map((p, idx) => {
+    if (!selectedProductSku || !filtered.some(p => p.sku === selectedProductSku)) {
+      const first = filtered[0];
+      selectedProductSku = first.sku;
+      selectProductDetail(first.name, first.sku, first.pack, first.stock, first.price, first.oldPrice, first.category, first.validBatches);
+    }
+
+    tbody.innerHTML = filtered.map(p => {
       const isSelected = (p.sku === selectedProductSku);
       const rowHighlight = isSelected
         ? 'bg-emerald-50/70 hover:bg-emerald-50 border-l-4 border-l-emerald-600'
@@ -1547,7 +1472,7 @@
         <tr class="${rowHighlight} cursor-pointer transition" onclick="handleProductRowClick('${p.sku}')">
           <td class="py-3.5 px-4">
             <span class="font-extrabold text-slate-900">${p.name}</span>
-            <span class="block text-xs text-slate-500 font-mono">${p.sku} · ${p.categoryCode || 'C01'}</span>
+            <span class="block text-xs text-slate-500 font-mono">${p.sku} · ${p.categoryCode || '-'}</span>
           </td>
           <td class="py-3.5 px-4">
             <span class="font-bold text-slate-900">${p.batch}</span>
@@ -1577,7 +1502,7 @@
     const all = getAllProducts();
     const p = all.find(item => item.sku === sku);
     if (p) {
-      selectProductDetail(p.name, p.sku, p.pack, p.stock, p.price, p.oldPrice || p.price, p.category, p.validBatches || '1');
+      selectProductDetail(p.name, p.sku, p.pack, p.stock, p.price, p.oldPrice || p.price, p.category, p.validBatches || '0');
       renderProductMasterTable(document.getElementById('pm-search-input')?.value || '');
     }
   }
@@ -1586,129 +1511,124 @@
     renderProductMasterTable(e.target.value);
   }
 
-  function handleSaveNewProduct() {
-    const name = document.getElementById('np-name').value.trim();
-    const cat = document.getElementById('np-category').value;
-    const pack = document.getElementById('np-pack-size').value.trim();
-    const cost = document.getElementById('np-cost').value.trim();
-    const price = document.getElementById('np-price').value.trim();
-    const barcode = document.getElementById('np-barcode').value.trim();
+  function resolveNetUnitId(packText, fallbackUnitId) {
+    const lower = (packText || '').toLowerCase();
+    const findByCode = (code) => liveUnits.find(u => u.code.toUpperCase() === code)?.id;
+    if (lower.includes('kg')) return findByCode('KG') || fallbackUnitId;
+    if (/\bg\b|gram/.test(lower) || /\d+\s*g\b/.test(lower)) return findByCode('G') || fallbackUnitId;
+    if (lower.includes('pcs') || lower.includes('piece')) return findByCode('PCS') || fallbackUnitId;
+    if (lower.includes('carton')) return findByCode('CARTON') || fallbackUnitId;
+    return fallbackUnitId;
+  }
 
-    if (!name || !cat || !pack) {
+  async function handleSaveNewProduct() {
+    const name = document.getElementById('np-name').value.trim();
+    const categoryId = document.getElementById('np-category').value;
+    const packRaw = document.getElementById('np-pack-size').value.trim();
+    const stockUnitId = document.getElementById('np-unit').value;
+
+    if (!name || !categoryId || !packRaw) {
       showToast('Please fill all required fields (Product name, Category and Pack size).', 'warning');
       return;
     }
 
-    // Determine category details & SKU prefix dynamically
-    const allCats = getAllCategories();
-    const chosenCat = allCats.find(c => c.value === cat || c.code === cat);
-
-    let catCode = chosenCat ? chosenCat.code : 'C01';
-    let catName = chosenCat ? `${chosenCat.code} · ${chosenCat.name}` : 'C01 · Spices';
-    let catPrefix = 'AG-SP';
-
-    if (catCode === 'C03' || (chosenCat && chosenCat.name.toLowerCase().includes('oil'))) {
-      catPrefix = 'AG-OL';
-    } else if (catCode === 'C02' || (chosenCat && chosenCat.name.toLowerCase().includes('powder'))) {
-      catPrefix = 'AG-HB';
-    } else if (chosenCat && chosenCat.name.toLowerCase().includes('tea')) {
-      catPrefix = 'AG-TE';
-    } else if (catCode !== 'C01') {
-      catPrefix = 'AG-PRD';
+    const numMatch = packRaw.match(/(\d+(?:\.\d+)?)/);
+    const packSize = numMatch ? parseFloat(numMatch[1]) : 1;
+    if (!Number.isFinite(packSize) || packSize <= 0) {
+      showToast('Pack size must include a positive number (e.g. 100 g or 1).', 'warning');
+      return;
     }
 
-    const custom = getCustomProducts();
-    const skuSeq = String(5 + custom.length).padStart(3, '0');
-    const generatedSku = `${catPrefix}-${skuSeq}`;
-    const formattedPrice = price ? (price.startsWith('₹') ? price : `₹${price}`) : '₹380';
+    const chosenCat = liveCategories.find(c => c.id === categoryId);
+    const catCode = (chosenCat?.code || 'PRD').replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 4);
+    let seq = liveProducts.length + 1;
+    let generatedSku = `AG-${catCode}-${String(seq).padStart(3, '0')}`;
+    while (liveProducts.some(p => p.sku === generatedSku)) {
+      seq += 1;
+      generatedSku = `AG-${catCode}-${String(seq).padStart(3, '0')}`;
+    }
 
-    const newProd = {
-      id: 'prod_' + Date.now(),
-      name: `${name} · ${pack}`,
-      rawName: name,
-      sku: generatedSku,
-      categoryCode: catCode,
-      category: catName,
-      pack: pack,
-      batch: `BT-1026-${skuSeq}`,
-      batchNote: 'Opening batch pending',
-      price: formattedPrice,
-      oldPrice: formattedPrice,
-      priceNote: 'Selling price',
-      stock: '0 packs',
-      stockColor: 'text-slate-900',
-      reorderNote: 'Opening stock pending',
-      status: 'Approved',
-      badgeClass: 'bg-emerald-100 text-emerald-800',
-      statusSub: `One SKU · ${pack}`,
-      validBatches: '1',
-      isCustom: true
-    };
+    const netUnitId = resolveNetUnitId(packRaw, stockUnitId);
 
-    custom.unshift(newProd);
-    localStorage.setItem('ayurgreen_custom_products', JSON.stringify(custom));
+    try {
+      const res = await fetch('/api/v1/products', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sku: generatedSku,
+          name: name,
+          category_id: categoryId,
+          pack_size: packSize,
+          net_content_unit_id: netUnitId,
+          stock_unit_id: stockUnitId,
+          is_batch_tracked: true,
+          is_expiry_tracked: true,
+          reorder_level: 0
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || 'Failed to save product.', 'warning');
+        return;
+      }
 
-    selectedProductSku = generatedSku;
+      const createdSku = data.product?.sku || generatedSku;
+      selectedProductSku = createdSku;
 
-    showToast(`Product "${name} · ${pack}" saved and added to Product Master with SKU ${generatedSku}!`, 'success');
+      document.getElementById('np-name').value = '';
+      document.getElementById('np-pack-size').value = '';
+      if (document.getElementById('np-cost')) document.getElementById('np-cost').value = '';
+      if (document.getElementById('np-price')) document.getElementById('np-price').value = '';
+      if (document.getElementById('np-barcode')) document.getElementById('np-barcode').value = '';
 
-    // Reset input fields
-    document.getElementById('np-name').value = '';
-    document.getElementById('np-pack-size').value = '';
-    if (document.getElementById('np-cost')) document.getElementById('np-cost').value = '';
-    if (document.getElementById('np-price')) document.getElementById('np-price').value = '';
-    if (document.getElementById('np-barcode')) document.getElementById('np-barcode').value = '';
+      await loadCatalogData();
+      showToast(`Product "${name}" saved to database with SKU ${createdSku}!`, 'success');
 
-    // Switch to Product Master view and render table
-    setTimeout(() => {
       switchProductSubTab('product-master');
-      renderProductMasterTable();
-      handleProductRowClick(generatedSku);
-    }, 700);
+      handleProductRowClick(createdSku);
+    } catch (err) {
+      showToast('Network error while saving product.', 'warning');
+    }
   }
 
   // ========================================================
   // DYNAMIC ACTION HANDLERS FOR REMAINING PRODUCT SUBTABS
   // ========================================================
 
-  // 1. Save Pack Size and Price Changes
-  function handleSavePackSizeAndPrices() {
-    const sku = (document.getElementById('psp-sku')?.value || selectedProductSku || 'AG-SP-001').trim();
-    const name = (document.getElementById('psp-name')?.value || 'Cardamom').trim();
-    const pack = (document.getElementById('psp-pack')?.value || '80 g').trim();
-    const cat = (document.getElementById('psp-cat')?.value || 'C01 · Spices (sample)').trim();
+  async function handleSavePackSizeAndPrices() {
+    const sku = (document.getElementById('psp-sku')?.value || selectedProductSku || '').trim();
+    const name = (document.getElementById('psp-name')?.value || '').trim();
 
-    if (!name || !pack) {
-      showToast('Product name and pack size cannot be blank.', 'warning');
+    if (!sku || !name) {
+      showToast('Select a product and enter a product name.', 'warning');
       return;
     }
 
-    const all = getAllProducts();
-    const item = all.find(p => p.sku === sku);
-    if (item) {
-      item.rawName = name;
-      item.pack = pack;
-      item.name = `${name} · ${pack}`;
-      item.category = cat;
-
-      // Update in custom products if present
-      let custom = getCustomProducts();
-      const customIdx = custom.findIndex(p => p.sku === sku);
-      if (customIdx >= 0) {
-        custom[customIdx] = item;
-        localStorage.setItem('ayurgreen_custom_products', JSON.stringify(custom));
-      } else {
-        // Save as override in custom products
-        custom.unshift(item);
-        localStorage.setItem('ayurgreen_custom_products', JSON.stringify(custom));
-      }
+    const prod = liveProducts.find(p => p.sku === sku);
+    if (!prod) {
+      showToast('Product not found in database.', 'warning');
+      return;
     }
 
-    // Update detail pane
-    selectProductDetail(`${name} · ${pack}`, sku, pack, '124 packs', '₹500', '₹480', cat, '2');
-    renderProductMasterTable(document.getElementById('pm-search-input')?.value || '');
-
-    showToast(`Saved identity & pack size: ${name} · ${pack} (${sku}) updated!`, 'success');
+    try {
+      const res = await fetch(`/api/v1/products/${prod.id}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || 'Failed to update product.', 'warning');
+        return;
+      }
+      await loadCatalogData();
+      handleProductRowClick(sku);
+      showToast(`Updated product "${name}" (${sku}) in database!`, 'success');
+    } catch (err) {
+      showToast('Network error while updating product.', 'warning');
+    }
   }
 
   // 2. Duplicate Review: Merge & Apply Balances
@@ -1831,11 +1751,11 @@
     showToast('Barcode 8901234500012 resolved and mapped exclusively to AG-SP-001! Remaining conflicts: 5', 'success');
   }
 
-  // Set default view on load to Product Master, render products & categories
-  document.addEventListener('DOMContentLoaded', () => {
-    switchProductSubTab('product-master');
-    renderProductMasterTable();
-    renderCategoriesList();
+  document.addEventListener('DOMContentLoaded', async () => {
+    const params = new URLSearchParams(window.location.search);
+    const initialTab = params.get('tab') || 'product-master';
+    switchProductSubTab(initialTab);
+    await loadCatalogData();
   });
 </script>
 {% endblock %}

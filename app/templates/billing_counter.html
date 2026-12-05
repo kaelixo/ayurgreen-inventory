@@ -11,11 +11,11 @@
     </div>
     <div class="flex items-center gap-4 text-xs font-bold">
       <a href="/billing/active-groups" class="text-slate-600 hover:text-emerald-800 transition">
-        Active groups <span class="text-slate-900">11</span>
+        Active groups <span id="top-active-groups-count" class="text-slate-900">0</span>
       </a>
       <span class="text-slate-300">•</span>
       <a href="/billing/held-bills" class="text-amber-700 hover:text-amber-800 transition">
-        Held bills <span id="top-held-count" class="text-amber-800">2</span>
+        Held bills <span id="top-held-count" class="text-amber-800">0</span>
       </a>
     </div>
   </div>
@@ -34,68 +34,12 @@
         </div>
 
         <div class="flex items-center justify-between">
-          <span class="text-[11px] font-bold text-slate-500">Today · 11 visits</span>
+          <span id="active-groups-visit-label" class="text-[11px] font-bold text-slate-500">Today · 0 visits</span>
         </div>
 
-        <div class="space-y-2.5">
-          <!-- Group 1: B30 -->
-          <div onclick="selectGroup('B30')" id="group-card-B30" class="p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/30 cursor-pointer transition shadow-2xs space-y-1.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-800">B30</span>
-                <span class="text-xs font-bold text-slate-900">Mini bus</span>
-              </div>
-              <span class="text-[11px] text-slate-400 font-medium">18 pax</span>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-slate-900">Rajan George</p>
-              <p class="text-[11px] font-mono text-slate-400">DR-00197</p>
-            </div>
-            <p class="text-xs font-mono font-semibold text-slate-700">KL 10 LM 6630</p>
-            <div class="pt-1 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
-              <span>Staff: Latha Jose</span>
-              <span class="text-emerald-700 font-semibold">Garden + purchase</span>
-            </div>
-          </div>
-
-          <!-- Group 2: B27 -->
-          <div onclick="selectGroup('B27')" id="group-card-B27" class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition shadow-2xs space-y-1.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-800">B27</span>
-                <span class="text-xs font-bold text-slate-900">Bus</span>
-              </div>
-              <span class="text-[11px] text-slate-400 font-medium">45 pax</span>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-slate-900">Rajesh Kumar</p>
-              <p class="text-[11px] font-mono text-slate-400">DR-00125</p>
-            </div>
-            <p class="text-xs font-mono font-semibold text-slate-700">KL 06 AB 1234</p>
-            <div class="pt-1 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
-              <span>Staff: Anjali Nair</span>
-              <span class="text-emerald-700 font-semibold">Garden + purchase</span>
-            </div>
-          </div>
-
-          <!-- Group 3: S08 -->
-          <div onclick="selectGroup('S08')" id="group-card-S08" class="p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition shadow-2xs space-y-1.5">
-            <div class="flex items-center justify-between">
-              <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded font-mono font-bold text-xs bg-slate-100 text-slate-800">S08</span>
-                <span class="text-xs font-bold text-slate-900">Sedan</span>
-              </div>
-              <span class="text-[11px] text-slate-400 font-medium">2 pax</span>
-            </div>
-            <div>
-              <p class="text-xs font-bold text-slate-900">Arun Kumar</p>
-              <p class="text-[11px] font-mono text-slate-400">DR-00210</p>
-            </div>
-            <p class="text-xs font-mono font-semibold text-slate-700">KL 07 CD 5678</p>
-            <div class="pt-1 text-[11px] text-slate-500 border-t border-slate-100 flex items-center justify-between">
-              <span>Staff: Meera Thomas</span>
-              <span class="text-slate-600 font-medium">Purchase only</span>
-            </div>
+        <div id="active-groups-container" class="space-y-2.5">
+          <div class="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-center text-xs text-slate-400">
+            No active customer groups yet.
           </div>
         </div>
 
@@ -120,57 +64,11 @@
           <input type="text" id="order-search" oninput="handleOrderSearch(this.value)" placeholder="Order or customer reference" class="w-full pl-8 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-slate-50/50">
         </div>
 
-        <div class="flex items-center gap-2">
-          <button onclick="filterReadyOrders('ALL')" id="filter-btn-all" class="px-3 py-1 rounded-lg text-xs font-bold bg-[#184737] text-white shadow-2xs">All</button>
-          <button onclick="filterReadyOrders('B30')" id="filter-btn-b30" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">B30</button>
-          <button onclick="filterReadyOrders('S08')" id="filter-btn-s08" class="px-3 py-1 rounded-lg text-xs font-medium bg-slate-100 text-slate-600 hover:bg-slate-200">S08</button>
-        </div>
-
-        <p id="ready-orders-count-label" class="text-[11px] font-bold text-slate-500">4 ready orders</p>
+        <p id="ready-orders-count-label" class="text-[11px] font-bold text-slate-500">0 ready orders</p>
 
         <div class="space-y-2.5" id="ready-orders-container">
-          <div onclick="selectOrder('ORD-008126')" id="order-card-ORD-008126" class="order-item p-3.5 rounded-xl border-2 border-emerald-600 bg-emerald-50/30 cursor-pointer transition shadow-2xs space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-mono font-bold text-xs text-slate-900">ORD-008126</span>
-              <span class="order-status-badge px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Selected</span>
-            </div>
-            <p class="text-xs font-semibold text-slate-800">Customer 01</p>
-            <p class="text-[11px] text-slate-500">B30 · Rajan George</p>
-            <p class="text-[11px] text-slate-500">Latha Jose · 3 items</p>
-            <p class="text-sm font-bold font-mono text-slate-900 pt-1">₹1,000</p>
-          </div>
-
-          <div onclick="selectOrder('ORD-008127')" id="order-card-ORD-008127" class="order-item p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition shadow-2xs space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-mono font-bold text-xs text-slate-900">ORD-008127</span>
-              <span class="order-status-badge px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">Ready</span>
-            </div>
-            <p class="text-xs font-semibold text-slate-800">Customer 02</p>
-            <p class="text-[11px] text-slate-500">B30 · Rajan George</p>
-            <p class="text-[11px] text-slate-500">Latha Jose · 2 items</p>
-            <p class="text-sm font-bold font-mono text-slate-900 pt-1">₹600</p>
-          </div>
-
-          <div onclick="selectOrder('ORD-008130')" id="order-card-ORD-008130" class="order-item p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition shadow-2xs space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-mono font-bold text-xs text-slate-900">ORD-008130</span>
-              <span class="order-status-badge px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">Ready</span>
-            </div>
-            <p class="text-xs font-semibold text-slate-800">Customer 01</p>
-            <p class="text-[11px] text-slate-500">S08 · Arun Kumar</p>
-            <p class="text-[11px] text-slate-500">Meera Thomas · 1 item</p>
-            <p class="text-sm font-bold font-mono text-slate-900 pt-1">₹600</p>
-          </div>
-
-          <div onclick="selectOrder('ORD-008131')" id="order-card-ORD-008131" class="order-item p-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white cursor-pointer transition shadow-2xs space-y-1">
-            <div class="flex items-center justify-between">
-              <span class="font-mono font-bold text-xs text-slate-900">ORD-008131</span>
-              <span class="order-status-badge px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700">Ready</span>
-            </div>
-            <p class="text-xs font-semibold text-slate-800">Customer 06</p>
-            <p class="text-[11px] text-slate-500">B27 · Rajesh Kumar</p>
-            <p class="text-[11px] text-slate-500">Anjali Nair · 2 items</p>
-            <p class="text-sm font-bold font-mono text-slate-900 pt-1">₹850</p>
+          <div class="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-center text-xs text-slate-400">
+            No pending group orders. Scan or search products on the right to prepare a direct counter bill.
           </div>
         </div>
 
@@ -191,9 +89,9 @@
         </div>
 
         <div class="p-3.5 rounded-xl bg-emerald-50/50 border border-emerald-200/80 space-y-1 text-xs">
-          <p id="cb-header-title" class="font-bold text-slate-900">ORD-008126 · Customer 01 · Visit B30</p>
-          <p id="cb-header-driver" class="text-slate-600">Driver: Rajan George (DR-00197) · Vehicle: KL 10 LM 6630</p>
-          <p id="cb-header-staff" class="text-slate-500">Assigned staff: Latha Jose · 18 passengers · Garden + purchase</p>
+          <p id="cb-header-title" class="font-bold text-slate-900">Direct Counter Bill</p>
+          <p id="cb-header-driver" class="text-slate-600">Counter B01 · Walk-in / Direct sale</p>
+          <p id="cb-header-staff" class="text-slate-500">Live inventory catalog connected</p>
         </div>
 
         <div class="space-y-3">
@@ -201,11 +99,11 @@
           <div class="grid grid-cols-2 gap-4">
             <div>
               <label class="block text-slate-600 font-medium text-xs mb-1">Customer name *</label>
-              <input type="text" id="cust-name" value="Asha Menon" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white">
+              <input type="text" id="cust-name" value="" placeholder="Enter customer name (optional for walk-in)" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl font-medium focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white">
             </div>
             <div>
               <label class="block text-slate-600 font-medium text-xs mb-1">Phone number</label>
-              <input type="text" id="cust-phone" value="+91 98765 00456" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white">
+              <input type="text" id="cust-phone" value="" placeholder="+91 ..." class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-white">
             </div>
           </div>
 
@@ -242,14 +140,8 @@
             </span>
             <span class="text-[10px] text-slate-400">or scan with USB BOXP BPS120 scanner</span>
           </div>
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button type="button" onclick="executeProductScan('26010001')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ 26010001 · Cardamom 80g (₹500)</button>
-            <button type="button" onclick="executeProductScan('26010002')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ 26010002 · Pepper 100g (₹300)</button>
-            <button type="button" onclick="executeProductScan('AG-HB-003')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ AG-HB-003 · Turmeric 100g (₹200)</button>
-            <button type="button" onclick="executeProductScan('AG-TE-004')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ AG-TE-004 · Green Tea 100g (₹250)</button>
-            <button type="button" onclick="executeProductScan('AG-HB-005')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ AG-HB-005 · Ashwagandha 100g (₹350)</button>
-            <button type="button" onclick="executeProductScan('26100009')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ 26100009 · Neelabringathi 200ml (₹380)</button>
-            <button type="button" onclick="executeProductScan('8901234500012')" class="px-2 py-1 rounded-md bg-rose-50 hover:bg-rose-100 text-rose-700 font-mono text-[10px] font-semibold border border-rose-200 transition shadow-2xs" title="Test barcode conflict detection">⚠️ 8901234500012 (Conflict test)</button>
+          <div id="billing-quick-scan-list" class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] text-slate-400">Loading catalog products...</span>
           </div>
         </div>
 
@@ -435,73 +327,56 @@
 
 {% block billing_scripts %}
 <script>
-  const BILLING_ORDERS = {
-    'ORD-008126': {
-      id: 'ORD-008126',
-      title: 'ORD-008126 · Customer 01 · Visit B30',
-      driver: 'Driver: Rajan George (DR-00197) · Vehicle: KL 10 LM 6630',
-      staff: 'Assigned staff: Latha Jose · 18 passengers · Garden + purchase',
-      customerName: 'Asha Menon',
-      customerPhone: '+91 98765 00456',
-      group: 'B30',
-      items: [
-        { sku: 'AG-SP-001', barcode: '26010001', name: 'Cardamom (80g)', stock: 105, qty: 1, unitPrice: 500 },
-        { sku: 'AG-SP-002', barcode: '26010002', name: 'Black Pepper (100g)', stock: 78, qty: 1, unitPrice: 300 },
-        { sku: 'AG-HB-003', barcode: 'AG-HB-003', name: 'Turmeric Powder (100g)', stock: 65, qty: 1, unitPrice: 200 }
-      ]
-    },
-    'ORD-008127': {
-      id: 'ORD-008127',
-      title: 'ORD-008127 · Customer 02 · Visit B30',
-      driver: 'Driver: Rajan George (DR-00197) · Vehicle: KL 10 LM 6630',
-      staff: 'Assigned staff: Latha Jose · 18 passengers · Garden + purchase',
-      customerName: 'Kavita Nair',
-      customerPhone: '+91 98451 22334',
-      group: 'B30',
-      items: [
-        { sku: 'AG-SP-001', barcode: '26010001', name: 'Cardamom (80g)', stock: 105, qty: 1, unitPrice: 500 },
-        { sku: 'AG-HB-003', barcode: 'AG-HB-003', name: 'Turmeric Powder (100g)', stock: 65, qty: 1, unitPrice: 100 }
-      ]
-    },
-    'ORD-008130': {
-      id: 'ORD-008130',
-      title: 'ORD-008130 · Customer 01 · Visit S08',
-      driver: 'Driver: Arun Kumar (DR-00210) · Vehicle: KL 07 CD 5678',
-      staff: 'Assigned staff: Meera Thomas · 2 passengers · Purchase only',
-      customerName: 'Sandeep Pillai',
-      customerPhone: '+91 97402 88990',
-      group: 'S08',
-      items: [
-        { sku: 'AG-SP-002', barcode: '26010002', name: 'Black Pepper (100g)', stock: 78, qty: 2, unitPrice: 300 }
-      ]
-    },
-    'ORD-008131': {
-      id: 'ORD-008131',
-      title: 'ORD-008131 · Customer 06 · Visit B27',
-      driver: 'Driver: Rajesh Kumar (DR-00125) · Vehicle: KL 06 AB 1234',
-      staff: 'Assigned staff: Anjali Nair · 45 passengers · Garden + purchase',
-      customerName: 'Sunita Patel',
-      customerPhone: '+91 98450 11223',
-      group: 'B27',
-      items: [
-        { sku: 'AG-HB-005', barcode: 'AG-HB-005', name: 'Ashwagandha (100g)', stock: 30, qty: 1, unitPrice: 350 },
-        { sku: 'AG-SP-001', barcode: '26010001', name: 'Cardamom (80g)', stock: 105, qty: 1, unitPrice: 500 }
-      ]
+  const BILLING_ORDERS = {};
+  let currentSelectedOrderId = 'COUNTER-BILL';
+  let currentBillItems = [];
+  let PRODUCT_CATALOG = [];
+
+  async function loadBillingCatalog() {
+    try {
+      const [prodRes, valRes] = await Promise.all([
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' }),
+        fetch('/api/v1/reports/valuation', { credentials: 'same-origin' })
+      ]);
+      const products = prodRes.ok ? await prodRes.json() : [];
+      const valData = valRes.ok ? await valRes.json() : {};
+      const valByProd = {};
+      (valData.items || []).forEach(v => { valByProd[v.product_id] = v; });
+
+      PRODUCT_CATALOG = (products || []).map(p => {
+        const val = valByProd[p.id];
+        const stock = val ? Number(val.physical_on_hand || 0) : 0;
+        const unitPrice = val ? Number(val.weighted_unit_cost || 0) : 0;
+        const netCode = p.net_content_unit?.code || '';
+        const packLabel = `${Number(p.pack_size)}${netCode ? ' ' + netCode : ''}`;
+        return {
+          id: p.id,
+          barcode: p.sku,
+          sku: p.sku,
+          name: `${p.name} (${packLabel})`,
+          price: unitPrice,
+          stock: stock
+        };
+      });
+
+      const quickList = document.getElementById('billing-quick-scan-list');
+      if (quickList) {
+        if (PRODUCT_CATALOG.length === 0) {
+          quickList.innerHTML = `<span class="text-[11px] text-slate-400">No products in catalog yet. Add products in Inventory → Products.</span>`;
+        } else {
+          quickList.innerHTML = PRODUCT_CATALOG.slice(0, 8).map(p =>
+            `<button type="button" onclick="executeProductScan('${p.sku}')" class="px-2 py-1 rounded-md bg-white hover:bg-emerald-50 hover:text-emerald-800 text-slate-700 font-mono text-[10px] font-semibold border border-slate-200 hover:border-emerald-300 transition shadow-2xs">⚡ ${p.sku} · ${p.name} (₹${p.price})</button>`
+          ).join('');
+        }
+      }
+
+      const drafts = typeof getHeldDrafts === 'function' ? getHeldDrafts() : [];
+      const topHeld = document.getElementById('top-held-count');
+      if (topHeld) topHeld.innerText = drafts.length;
+    } catch (err) {
+      console.error('Error loading billing catalog:', err);
     }
-  };
-
-  let currentSelectedOrderId = 'ORD-008126';
-  let currentBillItems = JSON.parse(JSON.stringify(BILLING_ORDERS['ORD-008126'].items));
-
-  const PRODUCT_CATALOG = [
-    { barcode: '26010001', sku: 'AG-SP-001', name: 'Cardamom (80g)', price: 500, stock: 124 },
-    { barcode: '26010002', sku: 'AG-SP-002', name: 'Black Pepper (100g)', price: 300, stock: 18 },
-    { barcode: 'AG-HB-003', sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', price: 200, stock: 22 },
-    { barcode: 'AG-TE-004', sku: 'AG-TE-004', name: 'Green Tea (100g)', price: 250, stock: 14 },
-    { barcode: 'AG-HB-005', sku: 'AG-HB-005', name: 'Ashwagandha (100g)', price: 350, stock: 30 },
-    { barcode: '26100009', sku: 'AG-OL-005', name: 'Neelabringathi Tailam (200ml)', price: 380, stock: 45 },
-    { barcode: '8901234500012', sku: 'CONFLICT', name: 'Conflicting Barcode (Multiple Packs)', price: 0, conflict: true }
-  ];
+  }
 
   function selectGroupUI(groupId) {
     ['B30', 'B27', 'S08'].forEach(g => {
@@ -629,6 +504,10 @@
     target.classList.remove('hidden');
 
     if (stateId === 'state-2-sent-to-cash') {
+      if (currentBillItems.length === 0) {
+        showToast('Please scan or add at least one product before sending to cash.', 'warning');
+        return;
+      }
       let subtotal = 0;
       const tbody = document.getElementById('state-2-items-tbody');
       if (tbody && currentBillItems.length > 0) {
@@ -643,32 +522,31 @@
         document.getElementById('state-2-grand-total').innerText = formatted;
       }
 
+      const generatedBillId = 'BILL-' + String(Date.now()).slice(-6);
       try {
-        const currentOrder = BILLING_ORDERS[currentSelectedOrderId] || BILLING_ORDERS['ORD-008126'];
-        const billId = currentOrder.id.replace('ORD-', 'BILL-');
-        const custName = document.getElementById('cust-name')?.value || currentOrder.customerName;
-        const custPhone = document.getElementById('cust-phone')?.value || currentOrder.customerPhone;
+        const custName = (document.getElementById('cust-name')?.value || '').trim() || 'Walk-in Customer';
+        const custPhone = (document.getElementById('cust-phone')?.value || '').trim() || '-';
         const billToCash = {
-          id: billId,
-          version: 'Version 2 · Latest',
+          id: generatedBillId,
+          version: 'Version 1',
           customer: `${custName} · ${custPhone}`,
-          customerLabel: 'Customer · WhatsApp receipt consent recorded',
-          visit: `Visit ${currentOrder.group} · ${currentOrder.id}`,
-          driver: currentOrder.driver,
-          driverName: currentOrder.driver.replace(/Driver: (.*?) \(DR-.*/, '$1') || 'Rajan George',
-          driverId: 'DR-00197',
-          group: currentOrder.group,
-          amount: subtotal || 1000,
-          subtotal: subtotal || 1000,
-          driverIncentive: Math.round((subtotal || 1000) * 0.05 * 100) / 100,
+          customerLabel: 'Counter B01 · Direct bill',
+          visit: 'Direct Counter',
+          driver: 'Counter B01',
+          driverName: 'Direct',
+          driverId: '-',
+          group: 'COUNTER',
+          amount: subtotal,
+          subtotal: subtotal,
+          driverIncentive: 0,
           items: currentBillItems.map(i => ({ name: i.name, sku: i.sku, qty: i.qty, amount: i.qty * i.unitPrice }))
         };
-        const key = billId.replace('BILL-00', '').replace('BILL-', '');
-        localStorage.setItem(`ayurgreen_bill_${key}`, JSON.stringify(billToCash));
-        localStorage.setItem('ayurgreen_bill_8126', JSON.stringify(billToCash));
+        const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+        sentList.unshift(billToCash);
+        localStorage.setItem('ayurgreen_sent_to_cash_bills', JSON.stringify(sentList));
       } catch (e) {}
 
-      showToast(`${currentSelectedOrderId.replace('ORD-', 'BILL-')} dispatched to Cash Counter C01`, 'success');
+      showToast(`${generatedBillId} dispatched to Cash Counter C01`, 'success');
     } else if (stateId === 'state-3-amend-bill') {
       showToast('Cash Counter C01 locked: Revising bill items', 'warning');
     } else if (stateId === 'state-4-revised-sent-to-cash') {
@@ -677,28 +555,31 @@
   }
 
   function handleHoldBillAction() {
+    if (currentBillItems.length === 0) {
+      showToast('Please scan or add at least one product before holding a bill.', 'warning');
+      return;
+    }
     const drafts = getHeldDrafts();
-    const name = (document.getElementById('cust-name')?.value || '').trim() || 'Asha Menon';
-    const phone = (document.getElementById('cust-phone')?.value || '').trim() || '+91 98765 00456';
-    const total = currentBillItems.reduce((sum, i) => sum + (i.qty * i.unitPrice), 0) || 1000;
-    const newDraftNo = `DRAFT-00${8140 + drafts.length}`;
-    const ord = BILLING_ORDERS[currentSelectedOrderId] || BILLING_ORDERS['ORD-008126'];
-    const groupCode = ord ? ord.group : 'B30';
+    const name = (document.getElementById('cust-name')?.value || '').trim() || 'Walk-in Customer';
+    const phone = (document.getElementById('cust-phone')?.value || '').trim() || '-';
+    const total = currentBillItems.reduce((sum, i) => sum + (i.qty * i.unitPrice), 0);
+    const newDraftNo = `DRAFT-${String(Date.now()).slice(-6)}`;
 
     drafts.unshift({
       draftNo: newDraftNo,
       customerName: name,
       phone,
-      groupCode,
-      visitDriver: `${groupCode} · ${ord ? ord.driver.replace(/Driver: (.*?) \(DR-.*/, '$1') : 'Rajan George'}`,
+      groupCode: 'COUNTER',
+      visitDriver: 'Direct Counter',
       guide: 'Counter B01',
       heldAt: new Date().toTimeString().slice(0, 5),
-      staff: 'Neha · B01',
+      staff: 'Counter B01',
       value: total,
-      itemsCount: currentBillItems.length || 1,
+      itemsCount: currentBillItems.length,
       status: 'Held',
       actionNote: 'Resume and recheck',
-      reason: 'Placed on hold at counter'
+      reason: 'Placed on hold at counter',
+      items: currentBillItems
     });
     saveHeldDrafts(drafts);
     showToast(`Bill for ${name} placed on hold (${newDraftNo})`, 'warning');
@@ -719,7 +600,7 @@
     tbody.innerHTML = currentBillItems.map(item => {
       const amount = item.qty * item.unitPrice;
       subtotal += amount;
-      return `<tr class="hover:bg-slate-50/60 transition"><td class="py-2.5 px-3"><p class="font-bold text-slate-900">${item.name}</p><p class="text-[10px] text-slate-400 font-mono">${item.sku} · In stock: ${item.stock}</p></td><td class="py-2.5 px-3 text-center"><div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white shadow-2xs"><button type="button" onclick="updateItemQty('${item.sku}', -1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">−</button><span class="px-2 font-bold font-mono text-xs text-slate-900">${item.qty}</span><button type="button" onclick="updateItemQty('${item.sku}', 1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">+</button></div></td><td class="py-2.5 px-3 text-right font-mono text-slate-600">₹${item.unitPrice.toLocaleString('en-IN')}</td><td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">₹${amount.toLocaleString('en-IN')}</td><td class="py-2.5 px-2 text-center"><button type="button" onclick="removeItem('${item.sku}')" class="text-slate-400 hover:text-rose-600 text-base font-bold transition">×</button></td></tr>`;
+      return `<tr class="hover:bg-slate-50/60 transition"><td class="py-2.5 px-3"><p class="font-bold text-slate-900">${item.name}</p><p class="text-[10px] text-slate-400 font-mono">${item.sku} · In stock: ${item.stock}</p></td><td class="py-2.5 px-3 text-center"><div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white shadow-2xs"><button type="button" onclick="updateItemQty('${item.sku}', -1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">−</button><span class="px-2 font-bold font-mono text-xs text-slate-900">${item.qty}</span><button type="button" onclick="updateItemQty('${item.sku}', 1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">+</button></div></td><td class="py-2.5 px-3 text-right font-mono text-slate-600"><input type="number" min="0" step="1" value="${item.unitPrice}" onchange="updateItemPrice('${item.sku}', this.value)" class="w-20 text-right px-2 py-0.5 border border-slate-200 rounded font-mono text-xs text-slate-800 bg-white"></td><td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">₹${amount.toLocaleString('en-IN')}</td><td class="py-2.5 px-2 text-center"><button type="button" onclick="removeItem('${item.sku}')" class="text-slate-400 hover:text-rose-600 text-base font-bold transition">×</button></td></tr>`;
     }).join('');
     const formatted = `₹${subtotal.toLocaleString('en-IN')}`;
     document.getElementById('bill-subtotal').innerText = formatted;
@@ -760,6 +641,13 @@
     else renderCurrentBillTable();
   }
 
+  function updateItemPrice(sku, newPrice) {
+    const item = currentBillItems.find(i => i.sku === sku);
+    if (!item) return;
+    item.unitPrice = Math.max(0, parseFloat(newPrice) || 0);
+    renderCurrentBillTable();
+  }
+
   function removeItem(sku) {
     const idx = currentBillItems.findIndex(i => i.sku === sku);
     if (idx !== -1) {
@@ -794,7 +682,8 @@
     if (box) box.classList.add('hidden');
   }
 
-  document.addEventListener('DOMContentLoaded', () => {
+  document.addEventListener('DOMContentLoaded', async () => {
+    await loadBillingCatalog();
     renderCurrentBillTable();
 
     const params = new URLSearchParams(window.location.search);

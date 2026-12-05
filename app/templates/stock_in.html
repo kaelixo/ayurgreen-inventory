@@ -17,8 +17,8 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
               <div>
                 <p class="text-xs font-medium text-slate-500">Stock received</p>
-                <p id="stat-grn-received" class="text-3xl font-black text-slate-900 mt-1.5">480</p>
-                <p class="text-[11px] text-slate-400 mt-0.5">Posted units today</p>
+                <p id="stat-grn-received" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+                <p class="text-[11px] text-slate-400 mt-0.5">Posted units</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
                 <i class="fa-solid fa-arrow-down-left-and-arrow-up-right-to-center"></i>
@@ -28,7 +28,7 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
               <div>
                 <p class="text-xs font-medium text-slate-500">Sales deducted</p>
-                <p class="text-3xl font-black text-slate-900 mt-1.5">224</p>
+                <p id="stat-grn-sales" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">Confirmed paid bill units</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -39,7 +39,7 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
               <div>
                 <p class="text-xs font-medium text-slate-500">Write-offs</p>
-                <p class="text-3xl font-black text-slate-900 mt-1.5">6</p>
+                <p id="stat-grn-writeoffs" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">Approved damage units</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
@@ -50,7 +50,7 @@
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
               <div>
                 <p class="text-xs font-medium text-slate-500">Stock on hand</p>
-                <p class="text-3xl font-black text-slate-900 mt-1.5">3,754</p>
+                <p id="stat-grn-onhand" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
                 <p class="text-[11px] text-slate-400 mt-0.5">Includes blocked batches</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -91,95 +91,9 @@
                       </tr>
                     </thead>
                     <tbody id="grn-table-tbody" class="divide-y divide-slate-100 text-[11px]">
-                      <tr class="hover:bg-slate-50/80 cursor-pointer bg-emerald-50/20" onclick="selectGrnDetail('GRN-000084', 'Malabar Spice Traders', 'PO-000041', 'MST-20864', '100 packs', '₹31,000 before tax', '80 packs', 'Cardamom - 80 g: 60 × ₹350 = ₹21,000<br>Black Pepper - 100 g: 40 × ₹250 = ₹10,000')">
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900 font-mono">GRN-000084</p>
-                          <p class="text-[10px] text-slate-400">24 Oct · 9:05 AM</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-800">Malabar Spice Traders</p>
-                          <p class="text-[10px] text-emerald-700 font-mono font-medium">MST-20864 · PO-000041</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">2</p>
-                          <p class="text-[10px] text-slate-500">Two batches</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">100 packs</p>
-                          <p class="text-[10px] text-slate-400">₹31,000 goods</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Posted</span>
-                          <p class="text-[9px] text-slate-400 mt-0.5">Labels ready</p>
-                        </td>
-                      </tr>
-
-                      <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectGrnDetail('GRN-000083', 'Western Ghats Produce', 'PO-000040', 'WGP-31028', '160 packs', '₹24,000 before tax', '0 packs', 'Clove - 50 g: 160 × ₹150 = ₹24,000')">
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900 font-mono">GRN-000083</p>
-                          <p class="text-[10px] text-slate-400">24 Oct · 8:40 AM</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-800">Western Ghats Produce</p>
-                          <p class="text-[10px] text-slate-500 font-mono">WGP-31028</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">1</p>
-                          <p class="text-[10px] text-slate-500">Clove</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">160 packs</p>
-                          <p class="text-[10px] text-slate-400">₹24,000 goods</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Posted</span>
-                          <p class="text-[9px] text-slate-400 mt-0.5">Batch dates saved</p>
-                        </td>
-                      </tr>
-
-                      <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectGrnDetail('GRN-000082', 'Malabar Spice Traders', 'PO-000039', 'MST-20862', '120 packs', '₹18,000 before tax', '0 packs', 'Cinnamon - 100 g: 120 × ₹150 = ₹18,000')">
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900 font-mono">GRN-000082</p>
-                          <p class="text-[10px] text-slate-400">24 Oct · 8:25 AM</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-800">Malabar Spice Traders</p>
-                          <p class="text-[10px] text-slate-500 font-mono">MST-20862</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">1</p>
-                          <p class="text-[10px] text-slate-500">Cinnamon</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">120 packs</p>
-                          <p class="text-[10px] text-slate-400">₹18,000 goods</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Posted</span>
-                          <p class="text-[9px] text-slate-400 mt-0.5">Direct delivery</p>
-                        </td>
-                      </tr>
-
-                      <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectGrnDetail('GRN-000081', 'Ayurgreen Production', 'SRC-0001', 'PROD-00241', '100 packs', 'Internal receipt', '0 packs', 'Herbal Mix: 100 internal units')">
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900 font-mono">GRN-000081</p>
-                          <p class="text-[10px] text-slate-400">23 Oct · 6:20 PM</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-800">Ayurgreen Production</p>
-                          <p class="text-[10px] text-slate-500 font-mono">PROD-00241</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">1</p>
-                          <p class="text-[10px] text-slate-500">Herbal Mix</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <p class="font-bold text-slate-900">100 packs</p>
-                          <p class="text-[10px] text-slate-400">Internal receipt</p>
-                        </td>
-                        <td class="py-3 px-3">
-                          <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Posted</span>
-                          <p class="text-[9px] text-slate-400 mt-0.5">Source retained</p>
+                      <tr>
+                        <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                          Loading stock receipts...
                         </td>
                       </tr>
                     </tbody>
@@ -198,22 +112,21 @@
             <!-- Right Details Sidebar -->
             <div class="col-span-4 space-y-4">
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
-                <h4 id="grn-detail-title" class="text-sm font-bold text-slate-900 mb-3">Selected receipt · GRN-000084</h4>
+                <h4 id="grn-detail-title" class="text-sm font-bold text-slate-900 mb-3">Selected receipt · None</h4>
                 
                 <div class="space-y-2 pb-4 border-b border-slate-100 text-[11px]">
-                  <div class="flex justify-between"><span class="text-slate-500">Supplier</span><span id="grn-detail-supplier" class="font-semibold text-slate-800">Malabar Spice Traders</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Purchase order</span><span id="grn-detail-po" class="font-mono font-semibold text-slate-800">PO-000041</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Invoice</span><span id="grn-detail-invoice" class="font-mono font-semibold text-slate-800">MST-20864</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Total received</span><span id="grn-detail-received" class="font-bold text-slate-900">100 packs</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Goods cost</span><span id="grn-detail-cost" class="font-semibold text-slate-800">₹31,000 before tax</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">PO balance after receipt</span><span id="grn-detail-pobalance" class="font-bold text-amber-700">80 packs</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Supplier</span><span id="grn-detail-supplier" class="font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Purchase order</span><span id="grn-detail-po" class="font-mono font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Invoice / Ref</span><span id="grn-detail-invoice" class="font-mono font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Total received</span><span id="grn-detail-received" class="font-bold text-slate-900">0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Goods cost</span><span id="grn-detail-cost" class="font-semibold text-slate-800">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Status</span><span id="grn-detail-pobalance" class="font-bold text-slate-600">-</span></div>
                 </div>
 
                 <div class="py-3 mb-4">
                   <p class="font-semibold text-slate-800 text-[11px] mb-1.5">Receipt contents</p>
-                  <div id="grn-detail-contents" class="text-[11px] text-slate-600 font-mono space-y-1 bg-slate-50 p-2.5 rounded border border-slate-100">
-                    <p>Cardamom - 80 g: 60 × ₹350 = ₹21,000</p>
-                    <p>Black Pepper - 100 g: 40 × ₹250 = ₹10,000</p>
+                  <div id="grn-detail-contents" class="text-[11px] text-slate-500 font-mono space-y-1 bg-slate-50 p-2.5 rounded border border-slate-100">
+                    <p>No receipt selected.</p>
                   </div>
                 </div>
 
@@ -248,8 +161,8 @@
             <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
               <div>
                 <p class="text-[11px] text-slate-500 font-medium">Received quantity</p>
-                <p class="text-xl font-bold text-slate-900 mt-0.5">100</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">60 Cardamom + 40 Pepper</p>
+                <p id="grn-form-qty-preview" class="text-xl font-bold text-slate-900 mt-0.5">10</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Live receipt entry</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
                 <i class="fa-solid fa-leaf"></i>
@@ -259,8 +172,8 @@
             <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
               <div>
                 <p class="text-[11px] text-slate-500 font-medium">Product lines</p>
-                <p class="text-xl font-bold text-slate-900 mt-0.5">2</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Separate SKUs</p>
+                <p class="text-xl font-bold text-slate-900 mt-0.5">1</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Live entry</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
                 <i class="fa-solid fa-boxes-stacked"></i>
@@ -270,7 +183,7 @@
             <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
               <div>
                 <p class="text-[11px] text-slate-500 font-medium">Goods cost</p>
-                <p class="text-xl font-bold text-slate-900 mt-0.5">₹31,000</p>
+                <p class="text-xl font-bold text-slate-900 mt-0.5">Calculated on post</p>
                 <p class="text-[10px] text-slate-400 mt-0.5">Before configured tax</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -280,9 +193,9 @@
 
             <div class="bg-white p-3.5 rounded-xl border border-slate-200 shadow-sm flex items-start justify-between">
               <div>
-                <p class="text-[11px] text-slate-500 font-medium">PO balance after</p>
-                <p class="text-xl font-bold text-slate-900 mt-0.5">80</p>
-                <p class="text-[10px] text-slate-400 mt-0.5">Units still due</p>
+                <p class="text-[11px] text-slate-500 font-medium">Receipt state</p>
+                <p class="text-xl font-bold text-slate-900 mt-0.5">New GRN</p>
+                <p class="text-[10px] text-slate-400 mt-0.5">Direct to ledger</p>
               </div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
                 <i class="fa-solid fa-file-invoice"></i>
@@ -311,100 +224,52 @@
             <div class="col-span-8 space-y-4">
               <!-- Header Details Card -->
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
-                <h3 class="text-sm font-bold text-slate-900 mb-4">Goods receipt details</h3>
-                <div class="grid grid-cols-2 gap-3 mb-3">
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Supplier *</label>
-                    <input type="text" value="Malabar Spice Traders" disabled class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-medium">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Purchase order</label>
-                    <input type="text" value="PO-000041" disabled class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-mono font-medium">
-                  </div>
-                </div>
-                <div class="grid grid-cols-2 gap-3 mb-3">
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Supplier invoice *</label>
-                    <input type="text" id="grn-input-invoice" value="MST-20864" class="w-full px-3 py-2 border border-slate-300 rounded-lg font-mono">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Receipt / Automatic time</label>
-                    <input type="text" value="GRN-000084 · 24 Oct, 9:05 AM" disabled class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-mono">
-                  </div>
-                </div>
-                <div>
-                  <input type="text" placeholder="Scan product or batch barcode..." class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-mono text-[11px]">
-                </div>
+                <h3 class="text-sm font-bold text-slate-900 mb-2">Goods receipt details</h3>
+                <p class="text-[11px] text-slate-500">Select your registered supplier and product below to create and post a live GRN into the stock ledger.</p>
               </div>
 
-              <!-- Line 1: Cardamom 80g -->
-              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
-                <div class="flex items-center justify-between mb-3">
-                  <h4 class="font-bold text-slate-900 text-sm">Cardamom · 80 g</h4>
-                  <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200">AG-SP-001</span>
+              <!-- Live Stock Receipt Entry Form -->
+              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs space-y-4">
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-slate-900 text-sm">New Stock Receipt Entry</h4>
+                  <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200">Live GRN</span>
                 </div>
-                <div class="grid grid-cols-3 gap-3 mb-3">
+                <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Batch *</label>
-                    <input type="text" value="BT-1026-01" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Supplier *</label>
+                    <select id="grn-supplier-select" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                      <option value="">Select supplier</option>
+                    </select>
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Accepted quantity *</label>
-                    <input type="text" value="60 packs" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Unit purchase cost *</label>
-                    <input type="text" value="₹350" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Product *</label>
+                    <select id="grn-product-select" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+                      <option value="">Select product</option>
+                    </select>
                   </div>
                 </div>
                 <div class="grid grid-cols-3 gap-3">
                   <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Packed / Mfg. date *</label>
-                    <input type="text" value="01 Oct 2026" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Expiry date *</label>
-                    <input type="text" value="30 Sep 2027" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Retail MRP</label>
-                    <input type="text" value="₹500" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
-                  </div>
-                </div>
-              </div>
-
-              <!-- Line 2: Black Pepper 100g -->
-              <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
-                <div class="flex items-center justify-between mb-3">
-                  <h4 class="font-bold text-slate-900 text-sm">Black Pepper · 100 g</h4>
-                  <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-semibold border border-emerald-200">AG-SP-002</span>
-                </div>
-                <div class="grid grid-cols-3 gap-3 mb-3">
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Batch *</label>
-                    <input type="text" value="BT-1026-02" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Supplier Batch Ref</label>
+                    <input type="text" id="grn-batch-ref" placeholder="e.g. BT-2026-01" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-mono">
                   </div>
                   <div>
                     <label class="block text-[11px] font-medium text-slate-600 mb-1">Accepted quantity *</label>
-                    <input type="text" value="40 packs" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
+                    <input type="number" id="grn-qty-input" value="10" min="1" step="1" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Unit purchase cost *</label>
-                    <input type="text" value="₹250" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Unit purchase cost (₹) *</label>
+                    <input type="number" id="grn-cost-input" value="100" min="0.01" step="0.01" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
                   </div>
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-2 gap-3">
                   <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Packed / Mfg. date *</label>
-                    <input type="text" value="01 Oct 2026" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Expiry date</label>
+                    <input type="date" id="grn-expiry-input" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
                   </div>
                   <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Expiry date *</label>
-                    <input type="text" value="30 Sep 2027" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
-                  </div>
-                  <div>
-                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Retail MRP</label>
-                    <input type="text" value="₹300" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg font-bold">
+                    <label class="block text-[11px] font-medium text-slate-600 mb-1">Invoice / Notes</label>
+                    <input type="text" id="grn-notes-input" placeholder="e.g. INV-001" class="w-full px-3 py-1.5 border border-slate-300 rounded-lg">
                   </div>
                 </div>
               </div>
@@ -415,12 +280,10 @@
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
                 <h4 class="text-xs font-bold text-slate-900 mb-3">Ready-to-post checks</h4>
                 <div class="space-y-2 pb-4 border-b border-slate-100 text-[11px]">
-                  <div class="flex justify-between"><span class="text-slate-500">Receipt</span><span class="font-mono font-semibold">GRN-000084</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Supplier invoice</span><span class="font-mono font-semibold">MST-20864</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Physical quantity</span><span class="font-semibold text-emerald-700">Checked</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Purchase costs</span><span class="font-semibold text-emerald-700">Match agreed PO</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Batch / Dates</span><span class="font-semibold text-emerald-700">Entered</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Duplicate invoice</span><span class="font-semibold text-slate-700">No match in this example</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Receipt</span><span class="font-mono font-semibold">Auto-generated</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Supplier & Product</span><span class="font-semibold text-emerald-700">Required</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Ledger & Batch</span><span class="font-semibold text-emerald-700">Created on post</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Duplicate guard</span><span class="font-semibold text-slate-700">Active</span></div>
                 </div>
 
                 <div class="py-3 mb-4">
@@ -755,10 +618,80 @@
       document.getElementById('grn-view-register').classList.remove('hidden');
     }
 
-    function handlePostStockReceipt() {
-      document.getElementById('grn-view-receive').classList.add('hidden');
-      document.getElementById('grn-view-posted').classList.remove('hidden');
-      showToast('Stock receipt GRN-000084 posted successfully! 100 units added to ledger.', 'success');
+    async function handlePostStockReceipt() {
+      const supplierId = document.getElementById('grn-supplier-select')?.value;
+      const productId = document.getElementById('grn-product-select')?.value;
+      const batchRef = document.getElementById('grn-batch-ref')?.value.trim() || null;
+      const qty = parseFloat(document.getElementById('grn-qty-input')?.value) || 0;
+      const cost = parseFloat(document.getElementById('grn-cost-input')?.value) || 0;
+      const expiryDate = document.getElementById('grn-expiry-input')?.value || null;
+      const notes = document.getElementById('grn-notes-input')?.value.trim() || null;
+
+      if (!supplierId || !productId || qty <= 0 || cost <= 0) {
+        showToast('Please select a supplier, product, quantity > 0, and unit cost > 0.', 'warning');
+        return;
+      }
+
+      try {
+        const batchRes = await fetch('/api/v1/batches', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_id: productId,
+            supplier_id: supplierId,
+            expiry_date: expiryDate || null,
+            supplier_batch_ref: batchRef
+          })
+        });
+        const batch = await batchRes.json().catch(() => ({}));
+        if (!batchRes.ok || !batch.id) {
+          showToast(batch.detail || 'Failed to create batch.', 'warning');
+          return;
+        }
+
+        const todayIso = new Date().toISOString().split('T')[0];
+        const grnRes = await fetch('/api/v1/receipts', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            supplier_id: supplierId,
+            received_date: todayIso,
+            notes: notes,
+            lines: [{
+              product_id: productId,
+              batch_id: batch.id,
+              received_quantity: qty,
+              unit_cost: cost,
+              location: 'MAIN_STORE',
+              condition: 'AVAILABLE',
+              labels_to_print: Math.max(1, Math.round(qty))
+            }]
+          })
+        });
+        const grn = await grnRes.json().catch(() => ({}));
+        if (!grnRes.ok || !grn.id) {
+          showToast(grn.detail || 'Failed to create GRN draft.', 'warning');
+          return;
+        }
+
+        const postRes = await fetch(`/api/v1/receipts/${grn.id}/post`, {
+          method: 'POST',
+          credentials: 'same-origin'
+        });
+        const posted = await postRes.json().catch(() => ({}));
+        if (!postRes.ok) {
+          showToast(posted.detail || 'GRN draft created, but posting failed.', 'warning');
+          return;
+        }
+
+        await loadStockInPage();
+        closeReceiveStockForm();
+        showToast(`Stock receipt ${posted.grn_number || ''} posted! ${qty} units added to ledger.`, 'success');
+      } catch (err) {
+        showToast('Network error while posting stock receipt.', 'warning');
+      }
     }
 
     function closeGrnPostedView() {
@@ -792,5 +725,125 @@
         r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
+
+    async function loadStockInPage() {
+      const tbody = document.getElementById('grn-table-tbody');
+      try {
+        const [dashRes, grnRes, supRes, prodRes] = await Promise.all([
+          fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
+          fetch('/api/v1/receipts', { credentials: 'same-origin' }),
+          fetch('/api/v1/suppliers', { credentials: 'same-origin' }),
+          fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' })
+        ]);
+
+        if (supRes.ok) {
+          const sups = (await supRes.json()).filter(s => s.is_active !== false && !s.is_blacklisted);
+          const supSel = document.getElementById('grn-supplier-select');
+          if (supSel) {
+            supSel.innerHTML = `<option value="">Select supplier</option>` +
+              sups.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+          }
+        }
+        if (prodRes.ok) {
+          const prods = await prodRes.json();
+          const prodSel = document.getElementById('grn-product-select');
+          if (prodSel) {
+            prodSel.innerHTML = `<option value="">Select product</option>` +
+              prods.map(p => `<option value="${p.id}">${p.name} (${p.sku})</option>`).join('');
+          }
+        }
+
+        if (dashRes.ok) {
+          const dash = await dashRes.json();
+          const s = dash.summary || {};
+          const setNum = (id, val) => {
+            const el = document.getElementById(id);
+            if (el) el.innerText = Number(val || 0).toLocaleString('en-IN');
+          };
+          setNum('stat-grn-received', s.receipt_units_total);
+          setNum('stat-grn-sales', s.paid_sale_units_total);
+          setNum('stat-grn-writeoffs', s.write_off_units_total);
+          setNum('stat-grn-onhand', s.physical_on_hand_units);
+        }
+
+        if (!tbody) return;
+        let grns = [];
+        if (grnRes.ok) {
+          grns = await grnRes.json();
+        }
+
+        if (!Array.isArray(grns) || grns.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-12 text-center text-slate-500">
+                <i class="fa-solid fa-truck-ramp-box text-3xl text-slate-300 block mb-2"></i>
+                <p class="font-bold text-slate-800 text-sm">No stock receipts posted yet</p>
+                <p class="text-xs text-slate-500 mt-1">Create a supplier and purchase order or post a GRN to record incoming stock.</p>
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = grns.map((g, idx) => {
+          const lines = g.lines || [];
+          const totalQty = lines.reduce((sum, l) => sum + Number(l.received_quantity || 0), 0);
+          const totalCost = lines.reduce((sum, l) => sum + (Number(l.received_quantity || 0) * Number(l.unit_cost || 0)), 0);
+          const badgeClass = g.status === 'POSTED'
+            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+            : 'bg-amber-50 text-amber-700 border border-amber-200';
+          const lineSummary = lines.map(l => `${l.received_quantity} units @ ₹${Number(l.unit_cost || 0)}`).join('<br>') || 'No lines';
+
+          if (idx === 0) {
+            selectGrnDetail(
+              g.grn_number,
+              g.supplier_id || '-',
+              g.purchase_order_id || 'Direct',
+              g.notes || '-',
+              `${totalQty} units`,
+              `₹${totalCost.toLocaleString('en-IN')}`,
+              g.status,
+              lineSummary
+            );
+          }
+
+          return `
+            <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectGrnDetail('${g.grn_number}', '${g.supplier_id || '-'}', '${g.purchase_order_id || 'Direct'}', '${(g.notes || '-').replace(/'/g, '')}', '${totalQty} units', '₹${totalCost.toLocaleString('en-IN')}', '${g.status}', '${lineSummary.replace(/'/g, '')}')">
+              <td class="py-3 px-3">
+                <p class="font-bold text-slate-900 font-mono">${g.grn_number}</p>
+                <p class="text-[10px] text-slate-400">${g.received_date || '-'}</p>
+              </td>
+              <td class="py-3 px-3">
+                <p class="font-bold text-slate-800">${g.supplier_id || '-'}</p>
+                <p class="text-[10px] text-slate-500 font-mono">${g.notes || '-'}</p>
+              </td>
+              <td class="py-3 px-3">
+                <p class="font-bold text-slate-900">${lines.length}</p>
+                <p class="text-[10px] text-slate-500">line(s)</p>
+              </td>
+              <td class="py-3 px-3">
+                <p class="font-bold text-slate-900">${totalQty} units</p>
+                <p class="text-[10px] text-slate-400">₹${totalCost.toLocaleString('en-IN')}</p>
+              </td>
+              <td class="py-3 px-3">
+                <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badgeClass}">${g.status}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      } catch (err) {
+        if (tbody) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" class="py-10 text-center text-rose-600 text-xs">
+                Unable to load stock receipts.
+              </td>
+            </tr>
+          `;
+        }
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadStockInPage);
 </script>
 {% endblock %}

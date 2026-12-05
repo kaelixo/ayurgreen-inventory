@@ -19,8 +19,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Receipt</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">GRN-84</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Posted stock receipt</p>
+        <p id="bl-receipt" class="text-3xl font-black text-slate-900 mt-1.5">-</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Latest stock receipt</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-file-invoice"></i>
@@ -30,8 +30,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Products</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">2</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Cardamom and Black Pepper</p>
+        <p id="bl-prod-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Active catalog items</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-leaf"></i>
@@ -41,8 +41,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Labels</p>
-        <p class="text-2xl font-black text-emerald-800 mt-1" id="kpi-total-labels">100</p>
-        <p class="text-[11px] text-slate-400 mt-0.5" id="kpi-labels-breakdown">60 + 40 copies</p>
+        <p class="text-2xl font-black text-emerald-800 mt-1" id="kpi-total-labels">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5" id="kpi-labels-breakdown">Ready to print</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-barcode"></i>
@@ -70,9 +70,6 @@
     <div class="flex items-center gap-2">
       <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
         <option>All records</option>
-        <option>GRN-000084</option>
-        <option>GRN-000083</option>
-        <option>GRN-000082</option>
       </select>
       <a href="/products" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
         <i class="fa-solid fa-bars-staggered text-[11px]"></i> Review Barcode Mapping
@@ -95,7 +92,7 @@
         <div class="grid grid-cols-2 gap-4 text-xs">
           <div>
             <label class="block text-slate-500 text-[11px] mb-1">Posted receipt</label>
-            <input type="text" value="GRN-000084 - 100 packs" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
+            <input type="text" id="bl-posted-receipt-input" value="Live catalog" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
           </div>
           <div>
             <label class="block text-slate-500 text-[11px] mb-1">Barcode format</label>
@@ -128,11 +125,7 @@
           </div>
           <div class="flex items-center gap-2">
             <select id="quick-product-select" onchange="handleSelectProductForBarcode(this.value)" class="px-3.5 py-2 border border-slate-300 rounded-lg bg-white font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 text-xs shadow-2xs">
-              <option value="CARDAMOM">Cardamom · 80 g (AG-SP-001)</option>
-              <option value="PEPPER">Black Pepper · 100 g (AG-SP-002)</option>
-              <option value="TURMERIC">Turmeric · 100 g (AG-HB-003)</option>
-              <option value="TEA">Green Tea · 100 g (AG-TE-004)</option>
-              <option value="NEELABRINGATHI" selected>Neelabringathi Tailam · 200 ml (AG-OL-005)</option>
+              <option value="">Select product</option>
             </select>
           </div>
         </div>
@@ -149,56 +142,10 @@
                 <th class="py-2.5 px-3">Lookup</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-slate-100">
-              <!-- Line 1: Cardamom (Highlighted matching Figma) -->
-              <tr onclick="selectPreviewProduct('CARDAMOM')" class="bg-emerald-50/40 hover:bg-emerald-50/70 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Cardamom · 80 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">AG-SP-001</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800 font-mono">BT-1026-01</span>
-                  <span class="block text-[11px] text-slate-400">30 Sep 2027</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">60 packs</span>
-                  <span class="block text-[11px] text-slate-400">Receipt GRN-84</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900" id="table-cardamom-copies">60 copies</span>
-                  <span class="block text-[11px] text-slate-400">1 per pack</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                    Resolved
-                  </span>
-                  <span class="block text-[10px] text-slate-400 font-mono mt-0.5">Token 26010001</span>
-                </td>
-              </tr>
-
-              <!-- Line 2: Black Pepper -->
-              <tr onclick="selectPreviewProduct('PEPPER')" class="hover:bg-slate-50 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Black Pepper · 100 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">AG-SP-002</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800 font-mono">BT-1026-02</span>
-                  <span class="block text-[11px] text-slate-400">30 Sep 2027</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">40 packs</span>
-                  <span class="block text-[11px] text-slate-400">Receipt GRN-84</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900" id="table-pepper-copies">40 copies</span>
-                  <span class="block text-[11px] text-slate-400">1 per pack</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                    Resolved
-                  </span>
-                  <span class="block text-[10px] text-slate-400 font-mono mt-0.5">Token 26010002</span>
+            <tbody id="bl-lines-tbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                  Loading products for barcode labels...
                 </td>
               </tr>
             </tbody>
@@ -208,12 +155,12 @@
         <!-- Custom Copy Inputs -->
         <div class="grid grid-cols-2 gap-4 text-xs pt-2">
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Cardamom label copies *</label>
-            <input type="number" id="input-cardamom-copies" value="60" min="1" max="500" oninput="updateLabelTotals()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <label class="block font-bold text-slate-700 mb-1">Label copies *</label>
+            <input type="number" id="input-label-copies" value="1" min="1" max="500" oninput="updateLabelTotals()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
           </div>
           <div>
-            <label class="block font-bold text-slate-700 mb-1">Black Pepper label copies *</label>
-            <input type="number" id="input-pepper-copies" value="40" min="1" max="500" oninput="updateLabelTotals()" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            <label class="block font-bold text-slate-700 mb-1">Barcode token</label>
+            <input type="text" id="input-label-token" value="-" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-mono font-bold text-slate-700">
           </div>
         </div>
 
@@ -246,18 +193,18 @@
         <!-- Thermal Label Sticker Card (Exact Figma Typography & Format) -->
         <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-center text-center shadow-inner">
           <p class="text-[9px] font-black uppercase tracking-widest text-slate-800">AYURGREEN SPICES & HERBALS</p>
-          <p id="pv-title" class="text-sm font-black text-slate-950 mt-0.5">Cardamom - 80 g</p>
-          <p id="pv-sku-batch" class="text-[10px] text-slate-600 font-mono font-medium mt-0.5">AG-SP-001 · BT-1026-01</p>
+          <p id="pv-title" class="text-sm font-black text-slate-950 mt-0.5">Select a product</p>
+          <p id="pv-sku-batch" class="text-[10px] text-slate-600 font-mono font-medium mt-0.5">-</p>
 
           <!-- Real Mathematically Valid Code 128 Barcode Graphic -->
           <div class="my-2 flex flex-col items-center w-full">
             <div class="bg-white p-2 rounded-lg border border-slate-300 shadow-2xs flex flex-col items-center w-full max-w-[260px]">
               <svg id="barcode-svg" class="w-full h-14"></svg>
             </div>
-            <span id="pv-token" class="hidden">26010001</span>
+            <span id="pv-token" class="hidden">00000000</span>
           </div>
 
-          <p id="pv-footer" class="text-[9px] text-slate-600 font-medium">MRP ₹500 · PKD 01/10/26 · EXP 30/09/27</p>
+          <p id="pv-footer" class="text-[9px] text-slate-600 font-medium">Ayurgreen One Core · Code 128</p>
 
           <!-- Large Screen Scan Modal Button -->
           <button type="button" onclick="openLargeBarcodeModal()" class="w-full mt-3 py-1.5 bg-white border border-emerald-300 hover:bg-emerald-50 text-emerald-800 text-[11px] font-bold rounded-lg transition shadow-2xs flex items-center justify-center gap-1.5">
@@ -362,45 +309,58 @@
 {% block scripts %}
 <script src="/static/js/JsBarcode.all.min.js"></script>
 <script>
-  let currentSelectedToken = '26100009';
+  let currentSelectedToken = '';
+  let blProducts = [];
 
-  const PRODUCT_BARCODE_CATALOG = {
-    'CARDAMOM': {
-      title: 'Cardamom - 80 g',
-      skuBatch: 'AG-SP-001 · BT-1026-01',
-      token: '26010001',
-      footer: 'MRP ₹500 · PKD 01/10/26 · EXP 30/09/27'
-    },
-    'PEPPER': {
-      title: 'Black Pepper - 100 g',
-      skuBatch: 'AG-SP-002 · BT-1026-02',
-      token: '26010002',
-      footer: 'MRP ₹300 · PKD 01/10/26 · EXP 30/09/27'
-    },
-    'TURMERIC': {
-      title: 'Turmeric Powder - 100 g',
-      skuBatch: 'AG-HB-003 · BT-0926-04',
-      token: '26090004',
-      footer: 'MRP ₹200 · PKD 12/09/26 · EXP 12/11/27'
-    },
-    'TEA': {
-      title: 'Green Tea - 100 g',
-      skuBatch: 'AG-TE-004 · BT-1026-08',
-      token: '26100008',
-      footer: 'MRP ₹250 · PKD 01/10/26 · EXP 30/09/27'
-    },
-    'NEELABRINGATHI': {
-      title: 'Neelabringathi Tailam - 200 ml',
-      skuBatch: 'AG-OL-005 · BT-1026-09',
-      token: '26100009',
-      footer: 'MRP ₹380 · PKD 15/10/26 · EXP 31/10/28'
+  async function loadBarcodeLabelsPage() {
+    try {
+      const [prodRes, grnRes] = await Promise.all([
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' }),
+        fetch('/api/v1/receipts', { credentials: 'same-origin' })
+      ]);
+      blProducts = prodRes.ok ? await prodRes.json() : [];
+      const grns = grnRes.ok ? await grnRes.json() : [];
+
+      document.getElementById('bl-prod-count').innerText = blProducts.length;
+      if (grns.length > 0) {
+        document.getElementById('bl-receipt').innerText = grns[0].grn_number || '-';
+      }
+
+      const sel = document.getElementById('quick-product-select');
+      if (sel) {
+        if (blProducts.length === 0) {
+          sel.innerHTML = `<option value="">No products yet</option>`;
+        } else {
+          sel.innerHTML = blProducts.map(p => `<option value="${p.id}">${p.name} (${p.sku})</option>`).join('');
+        }
+      }
+
+      const tbody = document.getElementById('bl-lines-tbody');
+      if (tbody) {
+        if (blProducts.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs">No products in catalog yet. Add products first to generate barcode labels.</td></tr>`;
+        } else {
+          tbody.innerHTML = blProducts.map(p => `
+            <tr onclick="handleSelectProductForBarcode('${p.id}')" class="hover:bg-emerald-50/40 cursor-pointer transition">
+              <td class="py-3 px-3"><span class="font-bold text-slate-900">${p.name}</span><span class="block text-[11px] text-slate-400 font-mono">${p.sku}</span></td>
+              <td class="py-3 px-3 font-mono text-xs text-slate-700">${p.pack_size} ${p.net_content_unit?.code || ''}</td>
+              <td class="py-3 px-3 text-xs text-slate-600">${p.category?.display_name || '-'}</td>
+              <td class="py-3 px-3 text-xs font-semibold text-slate-800">${p.stock_unit?.code || 'PACK'}</td>
+              <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Ready</span></td>
+            </tr>
+          `).join('');
+          handleSelectProductForBarcode(blProducts[0].id);
+        }
+      }
+      updateLabelTotals();
+    } catch (err) {
+      console.error('Error loading barcode labels:', err);
     }
-  };
+  }
 
   function renderBarcodeGraphic(token) {
-    if (window.JsBarcode) {
+    if (window.JsBarcode && token) {
       try {
-        // Small sticker preview
         JsBarcode("#barcode-svg", token, {
           format: "CODE128",
           lineColor: "#000000",
@@ -413,8 +373,6 @@
           margin: 4,
           background: "#ffffff"
         });
-
-        // Large modal for on-screen scanning
         const modalSvg = document.getElementById('modal-barcode-svg');
         if (modalSvg) {
           JsBarcode("#modal-barcode-svg", token, {
@@ -430,51 +388,32 @@
             background: "#ffffff"
           });
         }
-      } catch (err) {
-        console.error("Barcode rendering error:", err);
-      }
+      } catch (err) {}
     }
   }
 
-  function handleSelectProductForBarcode(key) {
-    let p = PRODUCT_BARCODE_CATALOG[key];
-
-    // Check custom products if not found in catalog
-    if (!p) {
-      try {
-        const custom = JSON.parse(localStorage.getItem('ayurgreen_custom_products')) || [];
-        const found = custom.find(item => item.sku === key || item.name === key);
-        if (found) {
-          p = {
-            title: found.name,
-            skuBatch: `${found.sku} · ${found.batch || 'BT-1026-05'}`,
-            token: '2610' + (found.sku.replace(/\D/g, '').padStart(4, '0')),
-            footer: `MRP ${found.price || '₹380'} · PKD 15/10/26 · EXP 31/10/28`
-          };
-        }
-      } catch (e) {}
-    }
-
-    if (p) {
-      currentSelectedToken = p.token;
-      document.getElementById('pv-title').innerText = p.title;
-      document.getElementById('pv-sku-batch').innerText = p.skuBatch;
-      document.getElementById('pv-footer').innerText = p.footer;
-
-      // Update modal text
-      const mName = document.getElementById('modal-product-name');
-      if (mName) mName.innerText = p.title;
-      const mSku = document.getElementById('modal-sku-batch');
-      if (mSku) mSku.innerText = p.skuBatch;
-      const mFoot = document.getElementById('modal-footer-info');
-      if (mFoot) mFoot.innerText = p.footer;
-
-      // Generate actual optical barcode
-      renderBarcodeGraphic(p.token);
-
-      showToast(`Generated barcode label for ${p.title} (Token ${p.token})`, 'success');
-    }
+  function handleSelectProductForBarcode(productId) {
+    const p = blProducts.find(item => item.id === productId);
+    if (!p) return;
+    currentSelectedToken = p.sku;
+    document.getElementById('pv-title').innerText = p.name;
+    document.getElementById('pv-sku-batch').innerText = `${p.sku} · ${p.pack_size} ${p.net_content_unit?.code || ''}`;
+    document.getElementById('pv-footer').innerText = `Category: ${p.category?.display_name || '-'} · ${p.stock_unit?.code || 'PACK'}`;
+    if (document.getElementById('input-label-token')) document.getElementById('input-label-token').value = currentSelectedToken;
+    const sel = document.getElementById('quick-product-select');
+    if (sel) sel.value = p.id;
+    renderBarcodeGraphic(currentSelectedToken);
   }
+
+  function updateLabelTotals() {
+    const copies = parseInt(document.getElementById('input-label-copies')?.value) || 0;
+    const kpi = document.getElementById('kpi-total-labels');
+    if (kpi) kpi.innerText = copies;
+    const btn = document.getElementById('btn-print-text');
+    if (btn) btn.innerText = `Preview & Print ${copies} Labels`;
+  }
+
+  document.addEventListener('DOMContentLoaded', loadBarcodeLabelsPage);
 
   function openLargeBarcodeModal() {
     const modal = document.getElementById('large-barcode-modal');
@@ -489,24 +428,6 @@
     if (modal) modal.classList.add('hidden');
   }
 
-  function selectPreviewProduct(prod) {
-    const sel = document.getElementById('quick-product-select');
-    if (sel) sel.value = prod;
-    handleSelectProductForBarcode(prod);
-  }
-
-  function updateLabelTotals() {
-    const cardCopies = parseInt(document.getElementById('input-cardamom-copies').value) || 0;
-    const pepperCopies = parseInt(document.getElementById('input-pepper-copies').value) || 0;
-    const total = cardCopies + pepperCopies;
-
-    document.getElementById('kpi-total-labels').innerText = total;
-    document.getElementById('kpi-labels-breakdown').innerText = `${cardCopies} + ${pepperCopies} copies`;
-    document.getElementById('table-cardamom-copies').innerText = `${cardCopies} copies`;
-    document.getElementById('table-pepper-copies').innerText = `${pepperCopies} copies`;
-    document.getElementById('btn-print-text').innerText = `Preview & Print ${total} Labels`;
-  }
-
   function handlePrintTestLabel() {
     const title = document.getElementById('pv-title').innerText;
     showToast(`Sending 50×25mm test label for "${title}" (Token: ${currentSelectedToken}) to thermal printer...`, 'success');
@@ -517,26 +438,5 @@
     const title = document.getElementById('pv-title').innerText;
     showToast(`Dispatching batch of ${total} barcode labels for "${title}" to printer spooler...`, 'success');
   }
-
-  // Populate any custom products saved in localStorage into selector
-  document.addEventListener('DOMContentLoaded', () => {
-    try {
-      const custom = JSON.parse(localStorage.getItem('ayurgreen_custom_products')) || [];
-      const sel = document.getElementById('quick-product-select');
-      if (sel && custom.length > 0) {
-        custom.forEach(item => {
-          if (!PRODUCT_BARCODE_CATALOG[item.sku]) {
-            const opt = document.createElement('option');
-            opt.value = item.sku;
-            opt.innerText = `${item.name} (${item.sku})`;
-            sel.appendChild(opt);
-          }
-        });
-      }
-    } catch (e) {}
-
-    // Default to Neelabringathi
-    handleSelectProductForBarcode('NEELABRINGATHI');
-  });
 </script>
 {% endblock %}

@@ -19,7 +19,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Legacy stock value</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">₹20.0L</p>
+        <p id="ov-valuation" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Reported estimate · Unverified</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
@@ -30,7 +30,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Stock on hand</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">3,754</p>
+        <p id="ov-on-hand" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Illustrative ledger units</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
@@ -41,7 +41,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate groups</p>
-        <p class="text-3xl font-black text-amber-600 mt-1.5">12</p>
+        <p id="ov-pending-count" class="text-3xl font-black text-amber-600 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Review before opening import</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
@@ -52,7 +52,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode conflicts</p>
-        <p class="text-3xl font-black text-rose-600 mt-1.5">6</p>
+        <p id="ov-critical-count" class="text-3xl font-black text-rose-600 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Blocked from scan lookup</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shadow-xs">
@@ -102,107 +102,9 @@
               </tr>
             </thead>
             <tbody id="overview-tbody" class="divide-y divide-slate-100">
-              <!-- Row 1: Product duplicates (Highlighted matching Figma) -->
-              <tr class="bg-emerald-50/70 hover:bg-emerald-50 transition">
-                <td class="py-3.5 px-4">
-                  <span class="font-extrabold text-slate-900">Product duplicates</span>
-                  <span class="block text-xs text-slate-500 font-medium">Review queue</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Cardamom · 80 g</span>
-                  <span class="block text-xs text-slate-500 font-medium">Manager approval</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900 font-mono">3 records</span>
-                  <span class="block text-xs text-slate-500 font-medium">1 review group</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Count pending</span>
-                  <span class="block text-xs text-slate-500 font-medium">No auto-summing</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                    Review required
-                  </span>
-                  <a href="/products" class="block text-xs text-emerald-800 font-bold hover:underline mt-1">Open duplicate comparison</a>
-                </td>
-              </tr>
-
-              <!-- Row 2: Barcode conflicts -->
-              <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Barcode conflicts</span>
-                  <span class="block text-xs text-slate-500">6 unresolved codes</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">One code / two SKUs</span>
-                  <span class="block text-xs text-slate-500">Mapping review</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900 font-mono">6 codes</span>
-                  <span class="block text-xs text-slate-500">Sales lookup blocked</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-rose-700">Price confusion</span>
-                  <span class="block text-xs text-slate-500">Relabel required</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300">
-                    Blocked
-                  </span>
-                  <a href="/barcode-labels" class="block text-xs text-slate-600 hover:text-slate-900 font-medium mt-1">Resolve mapping first</a>
-                </td>
-              </tr>
-
-              <!-- Row 3: Purchase follow-up -->
-              <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Purchase follow-up</span>
-                  <span class="block text-xs text-slate-500 font-mono">PO-000041</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Malabar Spice Traders</span>
-                  <span class="block text-xs text-slate-500">Expected 26 Oct</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900 font-mono">80 packs</span>
-                  <span class="block text-xs text-slate-500">Goods pending</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900 font-mono">₹24,000</span>
-                  <span class="block text-xs text-slate-500">Before tax</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                    Partial delivery
-                  </span>
-                  <a href="/purchase-orders" class="block text-xs text-emerald-800 font-bold hover:underline mt-1">Open supplier follow-up</a>
-                </td>
-              </tr>
-
-              <!-- Row 4: Opening migration -->
-              <tr class="hover:bg-slate-50/80 transition">
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Opening migration</span>
-                  <span class="block text-xs text-slate-500 font-mono">IMP-000001</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900">Physical count pending</span>
-                  <span class="block text-xs text-slate-500">Manager review</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900 font-mono">128 products</span>
-                  <span class="block text-xs text-slate-500">Draft import</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="font-bold text-slate-900 font-mono">₹20.0L</span>
-                  <span class="block text-xs text-slate-500">Legacy estimate</span>
-                </td>
-                <td class="py-3.5 px-4">
-                  <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-slate-200 text-slate-800">
-                    Not published
-                  </span>
-                  <a href="/data-cleanup" class="block text-xs text-slate-600 hover:text-slate-900 font-medium mt-1">Validate and reconcile</a>
+              <tr>
+                <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                  Loading live inventory status...
                 </td>
               </tr>
             </tbody>
@@ -222,11 +124,11 @@
 
         <!-- Action buttons below banner -->
         <div class="flex items-center gap-3 pt-2">
-          <a href="/products" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-2 transition hover:shadow-sm">
-            <i class="fa-solid fa-clone text-xs"></i> Review 12 Duplicate Groups
+          <a href="/products?tab=new-product" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-2 transition hover:shadow-sm">
+            <i class="fa-solid fa-plus text-xs"></i> Add New Product
           </a>
-          <a href="/barcode-labels" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-2xs">
-            <i class="fa-solid fa-barcode text-xs"></i> Resolve 6 Barcode Conflicts
+          <a href="/products?tab=categories" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-tags text-xs"></i> Manage Categories
           </a>
         </div>
       </div>
@@ -245,19 +147,27 @@
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Review date</span>
-            <span class="font-semibold text-slate-900 text-xs">24 Oct 2026</span>
+            <span id="ov-business-date" class="font-semibold text-slate-900 text-xs">-</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Active products</span>
+            <span id="ov-products-count" class="font-bold text-slate-900 font-mono text-xs">0</span>
+          </div>
+          <div class="flex justify-between py-1.5 border-b border-slate-100">
+            <span class="text-slate-500 text-xs font-medium">Active categories</span>
+            <span id="ov-categories-count" class="font-bold text-slate-900 font-mono text-xs">0</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Purchase receipts</span>
-            <span class="font-bold text-slate-900 font-mono text-xs">4 posted</span>
+            <span id="ov-receipts-count" class="font-bold text-slate-900 font-mono text-xs">0</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Low-stock products</span>
-            <span class="font-bold text-amber-600 font-mono text-xs">8</span>
+            <span id="ov-low-stock-count" class="font-bold text-amber-600 font-mono text-xs">0</span>
           </div>
           <div class="flex justify-between py-1.5">
-            <span class="text-slate-500 text-xs font-medium">Expiring within 30 days</span>
-            <span class="font-bold text-amber-600 font-mono text-xs">5</span>
+            <span class="text-slate-500 text-xs font-medium">Blocked / expiry risk</span>
+            <span id="ov-expiring-count" class="font-bold text-amber-600 font-mono text-xs">0</span>
           </div>
         </div>
 
@@ -293,6 +203,162 @@
 
 {% block scripts %}
 <script>
+  function formatInr(val) {
+    const num = Number(val || 0);
+    if (!Number.isFinite(num) || num === 0) return '₹0';
+    return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  function formatUnits(val) {
+    const num = Number(val || 0);
+    if (!Number.isFinite(num)) return '0';
+    return num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+  }
+
+  async function loadOverviewDashboard() {
+    const tbody = document.getElementById('overview-tbody');
+    try {
+      const [dashRes, prodRes] = await Promise.all([
+        fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' })
+      ]);
+
+      let dash = null;
+      if (dashRes.ok) {
+        dash = await dashRes.json();
+      }
+      let products = [];
+      if (prodRes.ok) {
+        products = await prodRes.json();
+      }
+
+      const summary = dash?.summary || {};
+      const queues = dash?.work_queues || [];
+
+      const valEl = document.getElementById('ov-valuation');
+      if (valEl) valEl.innerText = formatInr(summary.total_valuation_inr);
+
+      const onHandEl = document.getElementById('ov-on-hand');
+      if (onHandEl) onHandEl.innerText = formatUnits(summary.physical_on_hand_units);
+
+      const lowStockQ = queues.find(q => q.queue_name === 'LOW_STOCK');
+      const blockedQ = queues.find(q => q.queue_name === 'EXPIRY_OR_BLOCKED_STOCK');
+      const pendingApprovalsQ = queues.find(q => q.queue_name === 'PENDING_APPROVAL');
+      const overduePoQ = queues.find(q => q.queue_name === 'OVERDUE_PO');
+
+      const pendingTotal = (pendingApprovalsQ?.count || 0) + (overduePoQ?.count || 0);
+      const criticalTotal = (lowStockQ?.count || 0) + (blockedQ?.count || 0);
+
+      const pendEl = document.getElementById('ov-pending-count');
+      if (pendEl) pendEl.innerText = pendingTotal;
+
+      const critEl = document.getElementById('ov-critical-count');
+      if (critEl) critEl.innerText = criticalTotal;
+
+      const dateEl = document.getElementById('ov-business-date');
+      if (dateEl && dash?.business_date) dateEl.innerText = dash.business_date;
+
+      const prodCountEl = document.getElementById('ov-products-count');
+      if (prodCountEl) prodCountEl.innerText = products.length ?? (summary.active_products_count || 0);
+
+      const catCountEl = document.getElementById('ov-categories-count');
+      if (catCountEl) catCountEl.innerText = summary.categories_count || 0;
+
+      const recEl = document.getElementById('ov-receipts-count');
+      if (recEl) recEl.innerText = formatUnits(summary.receipt_units_total);
+
+      const lowEl = document.getElementById('ov-low-stock-count');
+      if (lowEl) lowEl.innerText = lowStockQ?.count || 0;
+
+      const expEl = document.getElementById('ov-expiring-count');
+      if (expEl) expEl.innerText = blockedQ?.count || 0;
+
+      if (!tbody) return;
+
+      if (queues.length === 0 && products.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-500">
+              <i class="fa-solid fa-box-open text-3xl text-slate-300 block mb-2"></i>
+              <p class="font-bold text-slate-800 text-sm">No stocks, products, or categories yet</p>
+              <p class="text-xs text-slate-500 mt-1">Start by creating categories and adding your first products.</p>
+              <div class="mt-4 flex items-center justify-center gap-2">
+                <a href="/products?tab=categories" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-lg">Create Category</a>
+                <a href="/products?tab=new-product" class="px-3.5 py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-lg">+ New Product</a>
+              </div>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      const rows = [];
+      queues.forEach(q => {
+        const isCrit = q.severity === 'CRITICAL';
+        const isWarn = q.severity === 'WARNING';
+        const badgeClass = isCrit
+          ? 'bg-rose-100 text-rose-900 border border-rose-300'
+          : isWarn
+            ? 'bg-amber-100 text-amber-900 border border-amber-300'
+            : 'bg-emerald-100 text-emerald-900 border border-emerald-300';
+        const statusLabel = isCrit ? 'Critical' : isWarn ? 'Review required' : 'Pending';
+        const targetHref = q.queue_name === 'OVERDUE_PO' ? '/purchase-orders' : q.queue_name === 'EXPIRY_OR_BLOCKED_STOCK' ? '/batches-expiry' : '/products';
+
+        rows.push(`
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <span class="font-bold text-slate-900">${q.queue_name.replace(/_/g, ' ')}</span>
+              <span class="block text-xs text-slate-500">${q.severity}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-medium text-slate-800">${q.description}</span>
+            </td>
+            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${q.count}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">Live queue</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold ${badgeClass}">${statusLabel}</span>
+              <a href="${targetHref}" class="block text-xs text-emerald-800 font-bold hover:underline mt-1">Open module</a>
+            </td>
+          </tr>
+        `);
+      });
+
+      products.slice(0, 8).forEach(p => {
+        const catName = p.category ? `${p.category.code} · ${p.category.display_name}` : '-';
+        rows.push(`
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3.5 px-4">
+              <span class="font-bold text-slate-900">${p.name}</span>
+              <span class="block text-xs text-slate-500 font-mono">${p.sku}</span>
+            </td>
+            <td class="py-3.5 px-4">
+              <span class="font-semibold text-slate-800">${catName}</span>
+              <span class="block text-xs text-slate-500">Pack: ${p.pack_size} ${p.net_content_unit?.code || ''}</span>
+            </td>
+            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">${p.stock_unit?.code || 'PACK'}</td>
+            <td class="py-3.5 px-4 text-xs text-slate-600">Reorder lvl: ${Number(p.reorder_level || 0)}</td>
+            <td class="py-3.5 px-4">
+              <span class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300">Active SKU</span>
+              <a href="/products" class="block text-xs text-emerald-800 font-bold hover:underline mt-1">View in catalog</a>
+            </td>
+          </tr>
+        `);
+      });
+
+      tbody.innerHTML = rows.join('');
+    } catch (err) {
+      if (tbody) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 text-center text-rose-600 text-xs font-medium">
+              Unable to load live dashboard data. Please ensure you are signed in.
+            </td>
+          </tr>
+        `;
+      }
+    }
+  }
+
   function filterOverviewQueue() {
     const q = (document.getElementById('overview-search-input')?.value || '').toLowerCase().trim();
     const filter = (document.getElementById('overview-filter-select')?.value || '');
@@ -303,13 +369,15 @@
 
       let matchesFilter = true;
       if (filter === 'Priority') {
-        matchesFilter = text.includes('review required') || text.includes('partial delivery');
+        matchesFilter = text.includes('review required') || text.includes('pending');
       } else if (filter === 'Critical') {
-        matchesFilter = text.includes('blocked') || text.includes('price confusion');
+        matchesFilter = text.includes('critical') || text.includes('blocked');
       }
 
       r.style.display = (matchesSearch && matchesFilter) ? '' : 'none';
     });
   }
+
+  document.addEventListener('DOMContentLoaded', loadOverviewDashboard);
 </script>
 {% endblock %}

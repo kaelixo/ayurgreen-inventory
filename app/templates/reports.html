@@ -19,8 +19,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">On hand</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">3,754</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Reconciled example units</p>
+        <p id="rep-onhand" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Reconciled live units</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-leaf"></i>
@@ -30,7 +30,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Low-stock SKUs</p>
-        <p class="text-3xl font-black text-amber-600 mt-1.5">8</p>
+        <p id="rep-lowstock" class="text-3xl font-black text-amber-600 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">At or below reorder level</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
@@ -40,9 +40,9 @@
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Supplier outstanding</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">₹42,000</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Invoice-based balances</p>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Pending PO Value</p>
+        <p id="rep-pending-po" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Open supplier orders</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-file-invoice"></i>
@@ -51,9 +51,9 @@
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Legacy valuation</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">₹20.0L</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Unverified estimate</p>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Stock Valuation</p>
+        <p id="rep-valuation" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Live weighted cost</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-file-invoice-dollar"></i>
@@ -96,40 +96,28 @@
 
         <!-- Horizontal Bar Charts -->
         <div class="space-y-3 pt-2 text-xs">
-          <!-- Stock In: 480 units (96% of 500) -->
           <div class="flex items-center gap-4">
             <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Stock in</span>
             <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
-              <div class="bg-[#184737] h-full rounded-full transition-all duration-500" style="width: 96%;"></div>
+              <div id="rep-bar-in" class="bg-[#184737] h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
-            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">480</span>
+            <span id="rep-bar-in-val" class="w-10 text-right font-bold text-slate-900 font-mono text-xs">0</span>
           </div>
 
-          <!-- Sales Out: 224 units (44.8% of 500) -->
           <div class="flex items-center gap-4">
             <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Sales out</span>
             <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
-              <div class="bg-[#184737] h-full rounded-full transition-all duration-500" style="width: 44.8%;"></div>
+              <div id="rep-bar-out" class="bg-[#184737] h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
-            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">224</span>
+            <span id="rep-bar-out-val" class="w-10 text-right font-bold text-slate-900 font-mono text-xs">0</span>
           </div>
 
-          <!-- Accepted returns: 4 units (1% of 500) -->
-          <div class="flex items-center gap-4">
-            <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Accepted returns</span>
-            <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
-              <div class="bg-emerald-600 h-full rounded-full transition-all duration-500" style="width: 3%;"></div>
-            </div>
-            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">4</span>
-          </div>
-
-          <!-- Write-offs: 6 units (1.2% of 500) -->
           <div class="flex items-center gap-4">
             <span class="w-28 text-slate-600 font-medium text-[11px] shrink-0">Write-offs</span>
             <div class="flex-1 bg-slate-100 rounded-full h-4 overflow-hidden relative">
-              <div class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 4%;"></div>
+              <div id="rep-bar-wo" class="bg-amber-500 h-full rounded-full transition-all duration-500" style="width: 0%;"></div>
             </div>
-            <span class="w-10 text-right font-bold text-slate-900 font-mono text-xs">6</span>
+            <span id="rep-bar-wo-val" class="w-10 text-right font-bold text-slate-900 font-mono text-xs">0</span>
           </div>
         </div>
 
@@ -152,106 +140,9 @@
               </tr>
             </thead>
             <tbody id="reports-tbody" class="divide-y divide-slate-100">
-              <!-- Row 1: Stock balance (Highlighted matching Figma) -->
-              <tr class="bg-emerald-50/40 hover:bg-emerald-50/70 transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Stock balance</span>
-                  <span class="block text-[11px] text-slate-400">Ledger snapshot</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Opening and movements</span>
-                  <span class="block text-[11px] text-slate-400">All product batches</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">128 SKUs</span>
-                  <span class="block text-[11px] text-slate-400">Example records</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-emerald-800 font-mono">3,754 units</span>
-                  <span class="block text-[11px] text-slate-400">On hand · Includes blocked units</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                    Reconciled
-                  </span>
-                </td>
-              </tr>
-
-              <!-- Row 2: Supplier follow-up -->
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Supplier follow-up</span>
-                  <span class="block text-[11px] text-slate-400">Pending deliveries</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">PO / Expected date</span>
-                  <span class="block text-[11px] text-slate-400">Short and rejected goods</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">3 orders</span>
-                  <span class="block text-[11px] text-slate-400">Still open</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-amber-700">1 overdue</span>
-                  <span class="block text-[11px] text-slate-400">Supplier follow-up</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                    Action required
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Open purchase order</span>
-                </td>
-              </tr>
-
-              <!-- Row 3: Low stock / Expiry -->
-              <tr class="hover:bg-slate-50 transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Low stock / Expiry</span>
-                  <span class="block text-[11px] text-slate-400">Front-line reports</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Reorder / 30-day expiry</span>
-                  <span class="block text-[11px] text-slate-400">Available quantity</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900 font-mono">8 / 5</span>
-                  <span class="block text-[11px] text-slate-400">Example status</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Review</span>
-                  <span class="block text-[11px] text-slate-400">Purchasing</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                    Needs review
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Inspect product batches</span>
-                </td>
-              </tr>
-
-              <!-- Row 4: Stock valuation -->
-              <tr class="hover:bg-slate-50 transition bg-rose-50/20">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Stock valuation</span>
-                  <span class="block text-[11px] text-slate-400">Approved cost method</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Physical count / Costs</span>
-                  <span class="block text-[11px] text-slate-400">Legacy value provisional</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900 font-mono">₹20.0L</span>
-                  <span class="block text-[11px] text-slate-400">Legacy estimate</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-rose-700">Unverified</span>
-                  <span class="block text-[11px] text-rose-500">Do not certify</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
-                    Blocked
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Opening approval pending</span>
+              <tr>
+                <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                  Loading live reports...
                 </td>
               </tr>
             </tbody>
@@ -271,16 +162,16 @@
         <!-- Status list -->
         <div class="space-y-2 text-xs text-slate-600">
           <div class="flex justify-between py-1 border-b border-slate-100">
-            <span class="text-slate-500">Opening / Closing</span>
-            <span class="font-mono font-bold text-slate-900">3,500 / 3,754 units</span>
+            <span class="text-slate-500">Active SKUs / Categories</span>
+            <span id="rep-ctrl-openclose" class="font-mono font-bold text-slate-900">0 / 0</span>
           </div>
           <div class="flex justify-between py-1 border-b border-slate-100">
             <span class="text-slate-500">Receipt / Sales units</span>
-            <span class="font-mono font-bold text-slate-900">480 / 224</span>
+            <span id="rep-ctrl-recsales" class="font-mono font-bold text-slate-900">0 / 0</span>
           </div>
           <div class="flex justify-between py-1 border-b border-slate-100">
-            <span class="text-slate-500">Returns / Write-offs</span>
-            <span class="font-mono font-bold text-slate-900">4 / 6</span>
+            <span class="text-slate-500">Write-offs</span>
+            <span id="rep-ctrl-writeoffs" class="font-mono font-bold text-slate-900">0</span>
           </div>
           <div class="flex justify-between py-1">
             <span class="text-slate-500">Valuation approval</span>
@@ -324,6 +215,66 @@
 
 {% block scripts %}
 <script>
+  async function loadReportsPage() {
+    const tbody = document.getElementById('reports-tbody');
+    try {
+      const [dashRes, valRes, poRes] = await Promise.all([
+        fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
+        fetch('/api/v1/reports/valuation', { credentials: 'same-origin' }),
+        fetch('/api/v1/reports/purchases', { credentials: 'same-origin' })
+      ]);
+
+      const dash = dashRes.ok ? await dashRes.json() : {};
+      const val = valRes.ok ? await valRes.json() : {};
+      const po = poRes.ok ? await poRes.json() : {};
+
+      const s = dash.summary || {};
+      const q = dash.work_queues || [];
+      const lowQ = q.find(item => item.queue_name === 'LOW_STOCK');
+
+      document.getElementById('rep-onhand').innerText = Number(s.physical_on_hand_units || 0).toLocaleString('en-IN');
+      document.getElementById('rep-lowstock').innerText = lowQ?.count || 0;
+      document.getElementById('rep-pending-po').innerText = `₹${Number(po.grand_pending_goods_value || 0).toLocaleString('en-IN')}`;
+      document.getElementById('rep-valuation').innerText = `₹${Number(s.total_valuation_inr || 0).toLocaleString('en-IN')}`;
+
+      document.getElementById('rep-ctrl-openclose').innerText = `${s.active_products_count || 0} / ${s.categories_count || 0}`;
+      document.getElementById('rep-ctrl-recsales').innerText = `${Number(s.receipt_units_total || 0)} / ${Number(s.paid_sale_units_total || 0)}`;
+      document.getElementById('rep-ctrl-writeoffs').innerText = Number(s.write_off_units_total || 0);
+
+      const recUnits = Number(s.receipt_units_total || 0);
+      const saleUnits = Number(s.paid_sale_units_total || 0);
+      const woUnits = Number(s.write_off_units_total || 0);
+      const maxBar = Math.max(1, recUnits, saleUnits, woUnits);
+      document.getElementById('rep-bar-in-val').innerText = recUnits;
+      document.getElementById('rep-bar-in').style.width = `${Math.round((recUnits / maxBar) * 100)}%`;
+      document.getElementById('rep-bar-out-val').innerText = saleUnits;
+      document.getElementById('rep-bar-out').style.width = `${Math.round((saleUnits / maxBar) * 100)}%`;
+      document.getElementById('rep-bar-wo-val').innerText = woUnits;
+      document.getElementById('rep-bar-wo').style.width = `${Math.round((woUnits / maxBar) * 100)}%`;
+
+      if (!tbody) return;
+      const items = val.items || [];
+      if (items.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs">No products or stock valuation records yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = items.map(item => `
+        <tr class="hover:bg-slate-50 transition">
+          <td class="py-3 px-3"><span class="font-bold text-slate-900">${item.product_name}</span><span class="block text-[11px] text-slate-400 font-mono">${item.sku}</span></td>
+          <td class="py-3 px-3 text-xs text-slate-700">${item.category_name}</td>
+          <td class="py-3 px-3 font-mono font-bold text-slate-900">${Number(item.physical_on_hand || 0)} units</td>
+          <td class="py-3 px-3 font-mono font-bold text-emerald-800">₹${Number(item.physical_stock_value || 0).toLocaleString('en-IN')}</td>
+          <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">${item.cost_completeness}</span></td>
+        </tr>
+      `).join('');
+    } catch (err) {
+      if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-rose-600 text-xs">Unable to load reports.</td></tr>`;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadReportsPage);
+
   function filterReportTable() {
     const q = document.getElementById('report-search-input').value.toLowerCase();
     document.querySelectorAll('#reports-tbody tr').forEach(r => {

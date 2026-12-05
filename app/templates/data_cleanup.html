@@ -19,7 +19,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Legacy value</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">₹20.0L</p>
+        <p id="dc-legacy-val" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Reported estimate only</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
@@ -30,8 +30,8 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Product records</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">128</p>
-        <p class="text-xs font-medium text-slate-400 mt-1">Illustrative import sample</p>
+        <p id="dc-prod-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-xs font-medium text-slate-400 mt-1">Active catalog records</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
         <i class="fa-solid fa-leaf"></i>
@@ -41,7 +41,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Duplicate groups</p>
-        <p class="text-3xl font-black text-amber-600 mt-1.5">12</p>
+        <p id="dc-dup-count" class="text-3xl font-black text-amber-600 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Require review</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
@@ -52,7 +52,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Barcode conflicts</p>
-        <p class="text-3xl font-black text-rose-600 mt-1.5">6</p>
+        <p id="dc-barcode-count" class="text-3xl font-black text-rose-600 mt-1.5">0</p>
         <p class="text-xs font-medium text-slate-400 mt-1">Require relabelling / mapping</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center text-xl shadow-xs">
@@ -70,8 +70,6 @@
     <div class="flex items-center gap-3">
       <select class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
         <option>All records</option>
-        <option>IMP-000001 (Winsys)</option>
-        <option>IMP-000002 (Legacy POS)</option>
       </select>
       <a href="/products" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-xs transition hover:shadow-md">
         <i class="fa-solid fa-clone text-xs"></i> Open Duplicate Review
@@ -94,11 +92,11 @@
         <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
             <label class="block text-slate-600 font-medium text-xs mb-1.5">Import job</label>
-            <input type="text" value="IMP-000001" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-mono font-bold text-slate-900 focus:outline-none">
+            <input type="text" id="dc-job-code" value="No active import job" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-mono font-bold text-slate-900 focus:outline-none">
           </div>
           <div>
-            <label class="block text-slate-600 font-medium text-xs mb-1.5">Source export · Example</label>
-            <input type="text" value="winsys_products.csv" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-mono font-bold text-slate-900 focus:outline-none">
+            <label class="block text-slate-600 font-medium text-xs mb-1.5">Source export</label>
+            <input type="text" id="dc-source-file" value="-" readonly class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl bg-slate-50 font-mono font-bold text-slate-900 focus:outline-none">
           </div>
         </div>
 
@@ -127,8 +125,8 @@
               <h4 class="text-sm font-black text-amber-950">2. Resolve duplicate and barcode conflicts</h4>
               <p class="text-xs text-amber-800 font-medium mt-0.5 leading-relaxed">Map approved legacy IDs; retain original transaction references.</p>
             </div>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-amber-500 text-white shadow-xs">
-              <i class="fa-solid fa-triangle-exclamation text-[11px]"></i> 12 in review
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-600 text-white shadow-xs">
+              <i class="fa-solid fa-check text-[11px]"></i> 0 pending
             </span>
           </div>
 
@@ -167,7 +165,7 @@
           <div>
             <p class="font-black text-amber-950 text-sm">Legacy value is provisional</p>
             <p class="text-amber-900 text-xs font-medium leading-relaxed mt-0.5">
-              The reported ₹20 lakh stock value is not treated as an approved opening valuation. Quantity and cost reconciliation come first.
+              Any imported legacy value is not treated as an approved opening valuation until quantity and cost reconciliation are completed.
             </p>
           </div>
         </div>
@@ -183,19 +181,19 @@
         <div class="space-y-2.5 text-sm text-slate-600">
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Import job</span>
-            <span class="font-mono font-bold text-slate-900 text-xs">IMP-000001</span>
+            <span class="font-mono font-bold text-slate-900 text-xs">None</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Source</span>
-            <span class="font-semibold text-slate-900 text-xs">Winsys export</span>
+            <span class="font-semibold text-slate-900 text-xs">-</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Category names</span>
-            <span class="font-semibold text-slate-800 text-xs">Management confirmation</span>
+            <span class="font-semibold text-slate-800 text-xs">Live database</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Duplicate review</span>
-            <span class="font-bold text-amber-700 text-xs">12 groups pending</span>
+            <span class="font-bold text-emerald-700 text-xs">0 groups pending</span>
           </div>
           <div class="flex justify-between py-1.5 border-b border-slate-100">
             <span class="text-slate-500 text-xs font-medium">Physical stock count</span>

@@ -14,19 +14,19 @@
 
           <div class="grid grid-cols-4 gap-4 mb-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Suppliers</p><p class="text-3xl font-black text-slate-900 mt-1.5">4</p><p class="text-[11px] text-slate-400 mt-0.5">Active supplier records</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Suppliers</p><p id="stat-suppliers-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-0.5">Active supplier records</p></div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-users"></i></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Open purchase orders</p><p id="stat-po-count" class="text-3xl font-black text-slate-900 mt-1.5">3</p><p class="text-[11px] text-slate-400 mt-0.5">Awaiting full delivery</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Open purchase orders</p><p id="stat-po-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-0.5">Awaiting full delivery</p></div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-file-invoice"></i></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Supplier outstanding</p><p class="text-3xl font-black text-slate-900 mt-1.5">₹42,000</p><p class="text-[11px] text-slate-400 mt-0.5">Invoice less payments / credits</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Order value total</p><p id="stat-po-outstanding" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-0.5">Pending goods value</p></div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-wallet"></i></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Overdue orders</p><p class="text-3xl font-black text-slate-900 mt-1.5">1</p><p class="text-[11px] text-slate-400 mt-0.5">Follow-up required</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Overdue orders</p><p id="stat-po-overdue" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-0.5">Follow-up required</p></div>
               <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-triangle-exclamation"></i></div>
             </div>
           </div>
@@ -56,26 +56,10 @@
                 <table class="w-full text-left text-sm divide-y divide-slate-100">
                   <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Order / Supplier</th><th class="p-2.5">Expected</th><th class="p-2.5">Ordered</th><th class="p-2.5">Pending</th><th class="p-2.5">Status</th></tr></thead>
                   <tbody id="po-table-tbody" class="text-sm divide-y divide-slate-100">
-                    <tr class="hover:bg-slate-50/80 cursor-pointer bg-emerald-50/20" onclick="selectPoDetail('PO-000041', 'Malabar Spice Traders', '₹55,000 before tax', '₹31,000', '₹24,000', '26 Oct 2026', 'Cardamom: 100 ordered - 60 received = 40 due<br>Black Pepper: 80 ordered - 40 received = 40 due', 'Partial delivery')">
-                      <td class="p-2.5 font-bold font-mono">PO-000041<br><span class="text-[10px] text-emerald-700 font-medium">Malabar Spice Traders</span></td>
-                      <td class="p-2.5 font-bold">26 Oct 2026<br><span class="text-[10px] text-slate-500">Purchase manager</span></td>
-                      <td class="p-2.5 font-bold">180 packs<br><span class="text-[10px] text-slate-500">2 products</span></td>
-                      <td class="p-2.5 font-bold">80 packs<br><span class="text-[10px] text-slate-400">₹24,000 goods</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">Partial delivery</span><br><span class="text-[9px] text-slate-400">100 received</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectPoDetail('PO-000040', 'Western Ghats Produce', '₹36,000 before tax', '₹24,000', '₹12,000', '23 Oct 2026', 'Cinnamon: 120 ordered - 80 received = 40 due', 'Overdue')">
-                      <td class="p-2.5 font-bold font-mono">PO-000040<br><span class="text-[10px] text-slate-500">Western Ghats Produce</span></td>
-                      <td class="p-2.5 font-bold text-rose-700">23 Oct 2026<br><span class="text-[10px] text-slate-500">Purchase manager</span></td>
-                      <td class="p-2.5 font-bold">120 packs<br><span class="text-[10px] text-slate-500">Cinnamon</span></td>
-                      <td class="p-2.5 font-bold text-rose-700">40 packs<br><span class="text-[10px] text-rose-600">Follow-up needed</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold border border-rose-200">Overdue</span><br><span class="text-[9px] text-rose-600">1 day late</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectPoDetail('PO-000042', 'Herbal Growers', '₹25,000 before tax', '₹0', '₹25,000', '28 Oct 2026', 'Herbal Mix: 100 ordered - 0 received = 100 due', 'Open')">
-                      <td class="p-2.5 font-bold font-mono">PO-000042<br><span class="text-[10px] text-slate-500">Herbal Growers</span></td>
-                      <td class="p-2.5 font-bold">28 Oct 2026<br><span class="text-[10px] text-slate-500">Purchase manager</span></td>
-                      <td class="p-2.5 font-bold">100 packs<br><span class="text-[10px] text-slate-500">Herbal Mix</span></td>
-                      <td class="p-2.5 font-bold">100 packs<br><span class="text-[10px] text-slate-400">Not yet received</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-sky-50 text-sky-700 font-semibold border border-sky-200">Open</span><br><span class="text-[9px] text-slate-400">Awaiting supplier</span></td>
+                    <tr>
+                      <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                        Loading purchase orders...
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -84,19 +68,18 @@
 
             <div class="col-span-4 space-y-4">
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
-                <h4 id="po-detail-title" class="text-sm font-bold text-slate-900 mb-3">Selected order · PO-000041</h4>
+                <h4 id="po-detail-title" class="text-sm font-bold text-slate-900 mb-3">Selected order · None</h4>
                 <div class="space-y-2 pb-4 border-b border-slate-100 text-[11px]">
-                  <div class="flex justify-between"><span class="text-slate-500">Supplier</span><span id="po-detail-supplier" class="font-semibold text-slate-800">Malabar Spice Traders</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Ordered goods value</span><span id="po-detail-ordered-val" class="font-semibold text-slate-800">₹55,000 before tax</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Received goods value</span><span id="po-detail-received-val" class="font-semibold text-slate-800">₹31,000</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Pending goods value</span><span id="po-detail-pending-val" class="font-bold text-slate-900">₹24,000</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Expected balance</span><span id="po-detail-expected" class="font-semibold text-emerald-700">26 Oct 2026</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Supplier</span><span id="po-detail-supplier" class="font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Ordered goods value</span><span id="po-detail-ordered-val" class="font-semibold text-slate-800">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Received goods value</span><span id="po-detail-received-val" class="font-semibold text-slate-800">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Pending goods value</span><span id="po-detail-pending-val" class="font-bold text-slate-900">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Expected delivery</span><span id="po-detail-expected" class="font-semibold text-slate-700">-</span></div>
                 </div>
                 <div class="py-3 mb-4">
                   <p class="font-semibold text-slate-800 text-[11px] mb-1.5">Quantity bridge</p>
-                  <div id="po-detail-bridge" class="text-[11px] text-slate-600 font-mono space-y-1 bg-slate-50 p-2 rounded border border-slate-100">
-                    <p>Cardamom: 100 ordered - 60 received = 40 due</p>
-                    <p>Black Pepper: 80 ordered - 40 received = 40 due</p>
+                  <div id="po-detail-bridge" class="text-[11px] text-slate-500 font-mono space-y-1 bg-slate-50 p-2 rounded border border-slate-100">
+                    <p>No purchase order selected.</p>
                   </div>
                 </div>
                 <div class="space-y-2">
@@ -200,9 +183,6 @@
                     <label class="block text-[11px] font-medium text-slate-600 mb-1">Supplier *</label>
                     <select id="npo-supplier" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
                       <option value="">Select approved supplier</option>
-                      <option value="Malabar Spice Traders">Malabar Spice Traders (SUP-0001)</option>
-                      <option value="Western Ghats Produce">Western Ghats Produce (SUP-0002)</option>
-                      <option value="Herbal Growers">Herbal Growers (SUP-0003)</option>
                     </select>
                   </div>
                   <div>
@@ -215,9 +195,7 @@
                   <div class="col-span-5">
                     <label class="block text-[11px] font-medium text-slate-600 mb-1">Product</label>
                     <select id="npo-line-product" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white">
-                      <option value="Cardamom - 80 g|AG-SP-001|350">Cardamom - 80 g (AG-SP-001) - ₹350</option>
-                      <option value="Black Pepper - 100 g|AG-SP-002|250">Black Pepper - 100 g (AG-SP-002) - ₹250</option>
-                      <option value="Turmeric - 100 g|AG-HR-003|180">Turmeric - 100 g (AG-HR-003) - ₹180</option>
+                      <option value="">Select product</option>
                     </select>
                   </div>
                   <div class="col-span-3">
@@ -281,6 +259,140 @@
       document.getElementById('po-view-register').classList.remove('hidden');
     }
 
+    let poLiveProducts = [];
+    let poLiveSuppliers = [];
+    let poLiveOrders = [];
+
+    async function loadPurchaseOrdersPage() {
+      try {
+        const [supRes, prodRes, poRes] = await Promise.all([
+          fetch('/api/v1/suppliers', { credentials: 'same-origin' }),
+          fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' }),
+          fetch('/api/v1/purchase-orders', { credentials: 'same-origin' })
+        ]);
+
+        if (supRes.ok) poLiveSuppliers = await supRes.json();
+        if (prodRes.ok) poLiveProducts = await prodRes.json();
+        if (poRes.ok) poLiveOrders = await poRes.json();
+      } catch (err) {
+        console.error('Error loading purchase orders data:', err);
+      }
+
+      // Populate Suppliers dropdown & KPI
+      const activeSuppliers = (poLiveSuppliers || []).filter(s => s.is_active !== false && !s.is_blacklisted);
+      const supStat = document.getElementById('stat-suppliers-count');
+      if (supStat) supStat.innerText = activeSuppliers.length;
+
+      const supSelect = document.getElementById('npo-supplier');
+      if (supSelect) {
+        supSelect.innerHTML = `<option value="">Select approved supplier</option>` +
+          activeSuppliers.map(s => `<option value="${s.id}">${s.name} (${s.code})</option>`).join('');
+      }
+
+      // Populate Products dropdown
+      const prodSelect = document.getElementById('npo-line-product');
+      if (prodSelect) {
+        if (!poLiveProducts || poLiveProducts.length === 0) {
+          prodSelect.innerHTML = `<option value="">No products yet — add products first</option>`;
+        } else {
+          prodSelect.innerHTML = `<option value="">Select product</option>` +
+            poLiveProducts.map(p => {
+              const netCode = p.net_content_unit?.code || '';
+              const packLabel = `${Number(p.pack_size)}${netCode ? ' ' + netCode : ''}`;
+              return `<option value="${p.id}">${p.name} · ${packLabel} (${p.sku})</option>`;
+            }).join('');
+        }
+      }
+
+      renderPurchaseOrdersTable();
+    }
+
+    function renderPurchaseOrdersTable() {
+      const tbody = document.getElementById('po-table-tbody');
+      if (!tbody) return;
+
+      const openOrders = (poLiveOrders || []).filter(o => o.status !== 'CANCELLED' && o.status !== 'FULLY_RECEIVED');
+      const todayIso = new Date().toISOString().split('T')[0];
+      let totalPendingVal = 0;
+      let overdueCount = 0;
+
+      (poLiveOrders || []).forEach(o => {
+        if (o.status !== 'CANCELLED' && o.status !== 'FULLY_RECEIVED') {
+          if (o.expected_delivery_date && o.expected_delivery_date < todayIso) overdueCount += 1;
+          (o.lines || []).forEach(l => {
+            const pend = Math.max(0, Number(l.ordered_quantity || 0) - Number(l.received_quantity || 0) - Number(l.cancelled_quantity || 0));
+            totalPendingVal += pend * Number(l.unit_purchase_price || 0);
+          });
+        }
+      });
+
+      const poCountEl = document.getElementById('stat-po-count');
+      if (poCountEl) poCountEl.innerText = openOrders.length;
+      const outEl = document.getElementById('stat-po-outstanding');
+      if (outEl) outEl.innerText = `₹${Math.round(totalPendingVal).toLocaleString('en-IN')}`;
+      const ovEl = document.getElementById('stat-po-overdue');
+      if (ovEl) ovEl.innerText = overdueCount;
+
+      if (!poLiveOrders || poLiveOrders.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+              <i class="fa-solid fa-file-invoice text-2xl text-slate-300 block mb-2"></i>
+              <p class="font-bold text-slate-700">No purchase orders yet</p>
+              <p class="text-xs text-slate-400 mt-1">Click "+ New Purchase Order" to create an order using your products.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = poLiveOrders.map((po, idx) => {
+        const supName = po.supplier?.name || 'Supplier';
+        const lines = po.lines || [];
+        let ordQty = 0, recQty = 0, ordVal = 0, recVal = 0;
+        const bridgeLines = lines.map(l => {
+          const oq = Number(l.ordered_quantity || 0);
+          const rq = Number(l.received_quantity || 0);
+          const cq = Number(l.cancelled_quantity || 0);
+          const up = Number(l.unit_purchase_price || 0);
+          ordQty += oq; recQty += rq;
+          ordVal += oq * up; recVal += rq * up;
+          const prod = poLiveProducts.find(p => p.id === l.product_id);
+          const pName = prod ? prod.name : l.product_id;
+          return `${pName}: ${oq} ordered - ${rq} received = ${Math.max(0, oq - rq - cq)} due`;
+        });
+        const pendQty = Math.max(0, ordQty - recQty);
+        const pendVal = Math.max(0, ordVal - recVal);
+        const bridgeHtml = bridgeLines.join('<br>') || 'No line items';
+
+        if (idx === 0) {
+          selectPoDetail(
+            po.po_number, supName,
+            `₹${Math.round(ordVal).toLocaleString('en-IN')}`,
+            `₹${Math.round(recVal).toLocaleString('en-IN')}`,
+            `₹${Math.round(pendVal).toLocaleString('en-IN')}`,
+            po.expected_delivery_date || '-', bridgeHtml, po.status
+          );
+        }
+
+        const badgeClass = po.status === 'APPROVED'
+          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+          : po.status === 'DRAFT'
+            ? 'bg-slate-100 text-slate-700 border border-slate-200'
+            : 'bg-amber-50 text-amber-700 border border-amber-200';
+
+        return `
+          <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectPoDetail('${po.po_number}', '${supName.replace(/'/g, '')}', '₹${Math.round(ordVal).toLocaleString('en-IN')}', '₹${Math.round(recVal).toLocaleString('en-IN')}', '₹${Math.round(pendVal).toLocaleString('en-IN')}', '${po.expected_delivery_date || '-'}', '${bridgeHtml.replace(/'/g, '')}', '${po.status}')">
+            <td class="p-2.5 font-bold font-mono">${po.po_number}<br><span class="text-[10px] text-emerald-700 font-medium">${supName}</span></td>
+            <td class="p-2.5 font-bold">${po.expected_delivery_date || '-'}<br><span class="text-[10px] text-slate-500">${po.ordered_date || ''}</span></td>
+            <td class="p-2.5 font-bold">${ordQty} units<br><span class="text-[10px] text-slate-500">${lines.length} product(s)</span></td>
+            <td class="p-2.5 font-bold">${pendQty} units<br><span class="text-[10px] text-slate-400">₹${Math.round(pendVal).toLocaleString('en-IN')}</span></td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded ${badgeClass} font-semibold text-[11px]">${po.status}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
     let newPoLineItems = [];
     function openNewPoForm() {
       document.getElementById('po-view-register').classList.add('hidden');
@@ -297,11 +409,31 @@
     }
 
     function handleAddPoLineItem() {
-      const prodSelect = document.getElementById('npo-line-product').value;
-      const [name, sku, defaultCost] = prodSelect.split('|');
-      const qty = parseInt(document.getElementById('npo-line-qty').value) || 1;
-      const cost = parseFloat(document.getElementById('npo-line-cost').value) || parseFloat(defaultCost) || 0;
-      newPoLineItems.push({ product: name, sku, quantity: qty, unit_cost: cost, line_total: qty * cost });
+      const prodId = document.getElementById('npo-line-product').value;
+      if (!prodId) {
+        showToast('Please select a product.', 'warning');
+        return;
+      }
+      const prod = poLiveProducts.find(p => p.id === prodId);
+      if (!prod) {
+        showToast('Selected product not found.', 'warning');
+        return;
+      }
+      const qty = parseFloat(document.getElementById('npo-line-qty').value) || 0;
+      const cost = parseFloat(document.getElementById('npo-line-cost').value) || 0;
+      if (qty <= 0 || cost <= 0) {
+        showToast('Quantity and Cost must be greater than 0.', 'warning');
+        return;
+      }
+      newPoLineItems.push({
+        product_id: prod.id,
+        purchase_unit_id: prod.stock_unit_id,
+        product: prod.name,
+        sku: prod.sku,
+        quantity: qty,
+        unit_cost: cost,
+        line_total: qty * cost
+      });
       renderPoLineItems();
     }
 
@@ -321,26 +453,62 @@
           <tr class="hover:bg-slate-50">
             <td class="p-2 font-medium">${item.product}</td>
             <td class="p-2 font-mono text-slate-500">${item.sku}</td>
-            <td class="p-2 font-bold">${item.quantity} packs</td>
-            <td class="p-2 font-semibold">₹${item.unit_cost.toLocaleString()}</td>
-            <td class="p-2 font-bold">₹${item.line_total.toLocaleString()}</td>
+            <td class="p-2 font-bold">${item.quantity}</td>
+            <td class="p-2 font-semibold">₹${item.unit_cost.toLocaleString('en-IN')}</td>
+            <td class="p-2 font-bold">₹${item.line_total.toLocaleString('en-IN')}</td>
             <td class="p-2 text-center"><button onclick="newPoLineItems.splice(${idx},1);renderPoLineItems();" class="text-rose-500 font-semibold text-xs"><i class="fa-solid fa-trash-can"></i></button></td>
           </tr>
         `;
       });
       document.getElementById('new-po-lines-count').innerText = `${newPoLineItems.length} lines`;
-      document.getElementById('new-po-total-val').innerText = `₹${total.toLocaleString()}`;
+      document.getElementById('new-po-total-val').innerText = `₹${total.toLocaleString('en-IN')}`;
     }
 
-    function handleSaveNewPo(status) {
-      const sup = document.getElementById('npo-supplier').value;
-      if (!sup) { showToast('Please select an approved supplier.', 'warning'); return; }
+    async function handleSaveNewPo(status) {
+      const supId = document.getElementById('npo-supplier').value;
+      const expectedDate = document.getElementById('npo-delivery-date').value;
+      if (!supId) { showToast('Please select an approved supplier.', 'warning'); return; }
       if (newPoLineItems.length === 0) { showToast('Please add at least one line item.', 'warning'); return; }
-      const poNum = 'PO-0000' + Math.floor(43 + Math.random() * 50);
-      showToast(`Purchase Order ${poNum} created as ${status}!`, 'success');
-      const curCount = parseInt(document.getElementById('stat-po-count').innerText) || 3;
-      document.getElementById('stat-po-count').innerText = curCount + 1;
-      closeNewPoForm();
+
+      const todayIso = new Date().toISOString().split('T')[0];
+      try {
+        const res = await fetch('/api/v1/purchase-orders', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            supplier_id: supId,
+            ordered_date: todayIso,
+            expected_delivery_date: expectedDate || null,
+            lines: newPoLineItems.map(item => ({
+              product_id: item.product_id,
+              ordered_quantity: item.quantity,
+              unit_purchase_price: item.unit_cost,
+              purchase_unit_id: item.purchase_unit_id
+            }))
+          })
+        });
+        const po = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(po.detail || 'Failed to create Purchase Order.', 'warning');
+          return;
+        }
+
+        if (status === 'APPROVED' && po.id) {
+          await fetch(`/api/v1/purchase-orders/${po.id}/approve`, {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ notes: 'Approved via Purchase Orders UI' })
+          });
+        }
+
+        await loadPurchaseOrdersPage();
+        showToast(`Purchase Order ${po.po_number || ''} saved as ${status}!`, 'success');
+        closeNewPoForm();
+      } catch (err) {
+        showToast('Network error while saving Purchase Order.', 'warning');
+      }
     }
 
     function filterPoTable() {
@@ -349,5 +517,7 @@
         r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
+
+    document.addEventListener('DOMContentLoaded', loadPurchaseOrdersPage);
 </script>
 {% endblock %}

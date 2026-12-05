@@ -19,7 +19,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Accepted returns</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">4</p>
+        <p id="rd-returns" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Added after inspection</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -30,7 +30,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Damage write-off</p>
-        <p class="text-3xl font-black text-amber-600 mt-1.5">6</p>
+        <p id="rd-writeoffs" class="text-3xl font-black text-amber-600 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Approved units deducted</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs">
@@ -40,9 +40,9 @@
 
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
-        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Pending supplier return</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">2</p>
-        <p class="text-[11px] text-slate-400 mt-0.5">Draft units · No deduction</p>
+        <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Supplier returns</p>
+        <p id="rd-sup-returns" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
+        <p class="text-[11px] text-slate-400 mt-0.5">Draft / posted units</p>
       </div>
       <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-lg">
         <i class="fa-solid fa-truck-ramp-box"></i>
@@ -52,7 +52,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Expired on hand</p>
-        <p class="text-3xl font-black text-rose-600 mt-1.5">16</p>
+        <p id="rd-expired" class="text-3xl font-black text-rose-600 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Blocked pending decision</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-xs">
@@ -109,107 +109,9 @@
               </tr>
             </thead>
             <tbody id="returns-tbody" class="divide-y divide-slate-100">
-              <!-- Row 1: RET-000018 (Highlighted matching Figma) -->
-              <tr onclick="selectReturnDetail('RET-000018')" class="bg-emerald-50/40 hover:bg-emerald-50/70 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">RET-000018</span>
-                  <span class="block text-[11px] text-slate-400">Customer return</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Original bill retained</span>
-                  <span class="block text-[11px] text-slate-400">Inspection accepted</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">4 units</span>
-                  <span class="block text-[11px] text-slate-400">Saleable condition</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-emerald-800 font-mono">+4 units</span>
-                  <span class="block text-[11px] text-slate-400">Posted once</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                    Accepted
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Refund handled separately</span>
-                </td>
-              </tr>
-
-              <!-- Row 2: WO-000032 -->
-              <tr onclick="selectReturnDetail('WO-000032')" class="hover:bg-slate-50 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">WO-000032</span>
-                  <span class="block text-[11px] text-slate-400">Damage disposal</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Ashwagandha · 100 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">BT-0926-05</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">6 packs</span>
-                  <span class="block text-[11px] text-slate-400">Manager authorised</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-amber-700 font-mono">-6 packs</span>
-                  <span class="block text-[11px] text-slate-400">Posted once</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                    Written off
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Reason and staff retained</span>
-                </td>
-              </tr>
-
-              <!-- Row 3: PR-000009 -->
-              <tr onclick="selectReturnDetail('PR-000009')" class="hover:bg-slate-50 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">PR-000009</span>
-                  <span class="block text-[11px] text-slate-400">Supplier return</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Malabar Spice Traders</span>
-                  <span class="block text-[11px] text-slate-400">Invoice reference retained</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">2 packs</span>
-                  <span class="block text-[11px] text-slate-400">Quality concern</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-600 font-mono">No change</span>
-                  <span class="block text-[11px] text-slate-400">Draft return</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-orange-100 text-orange-800">
-                    Awaiting approval
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Supplier credit pending</span>
-                </td>
-              </tr>
-
-              <!-- Row 4: EXP-000004 -->
-              <tr onclick="selectReturnDetail('EXP-000004')" class="hover:bg-slate-50 cursor-pointer transition bg-rose-50/20">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">EXP-000004</span>
-                  <span class="block text-[11px] text-slate-400">Expired stock</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800">Ashwagandha · 100 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">BT-0726-04</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-rose-700">16 packs</span>
-                  <span class="block text-[11px] text-slate-400">Unavailable for sale</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-600 font-mono">No change</span>
-                  <span class="block text-[11px] text-slate-400">Awaiting disposal</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
-                    Blocked
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Approval required</span>
+              <tr>
+                <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+                  No returns, damage write-offs, or expired stock records yet.
                 </td>
               </tr>
             </tbody>

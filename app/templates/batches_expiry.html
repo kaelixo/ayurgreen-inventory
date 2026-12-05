@@ -19,7 +19,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">On hand</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">3,754</p>
+        <p id="be-onhand" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">All retained batch units</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -30,7 +30,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Expiring soon</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">5</p>
+        <p id="be-expiring" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Products within 30 days</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -41,7 +41,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Expired batches</p>
-        <p class="text-3xl font-black text-rose-600 mt-1.5">1</p>
+        <p id="be-expired" class="text-3xl font-black text-rose-600 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">Blocked from sale</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl shadow-xs">
@@ -52,7 +52,7 @@
     <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
       <div>
         <p class="text-[11px] font-medium text-slate-500 uppercase tracking-wider">Low-stock products</p>
-        <p class="text-3xl font-black text-slate-900 mt-1.5">8</p>
+        <p id="be-lowstock" class="text-3xl font-black text-slate-900 mt-1.5">0</p>
         <p class="text-[11px] text-slate-400 mt-0.5">At or below reorder</p>
       </div>
       <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs">
@@ -104,107 +104,9 @@
               </tr>
             </thead>
             <tbody id="batch-table-tbody" class="divide-y divide-slate-100">
-              <!-- Row 1: Cardamom newer batch (Highlighted matching Figma) -->
-              <tr onclick="selectBatchDetail('CARDAMOM_NEW')" class="bg-emerald-50/40 hover:bg-emerald-50/70 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Cardamom · 80 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">AG-SP-001</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800 font-mono">BT-1026-01</span>
-                  <span class="block text-[11px] text-slate-400">GRN-000084</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">30 Sep 27</span>
-                  <span class="block text-[10px] text-slate-400">Newer valid batch</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900 font-mono">104 packs</span>
-                  <span class="block text-[10px] text-slate-400">₹500 selling</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                    Available
-                  </span>
-                  <span class="block text-[10px] text-slate-400 font-mono mt-0.5">Exact barcode 26010001</span>
-                </td>
-              </tr>
-
-              <!-- Row 2: Cardamom earlier batch (FEFO - Pick First!) -->
-              <tr onclick="selectBatchDetail('CARDAMOM_OLD')" class="hover:bg-slate-50 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Cardamom · 80 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">AG-SP-001</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800 font-mono">BT-0926-03</span>
-                  <span class="block text-[11px] text-slate-400">Earlier receipt</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">31 Aug 27</span>
-                  <span class="block text-[10px] text-slate-400">Earlier valid batch</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900 font-mono">20 packs</span>
-                  <span class="block text-[10px] text-slate-400">₹480 selling</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800">
-                    Pick first
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Earlier expiry</span>
-                </td>
-              </tr>
-
-              <!-- Row 3: Turmeric expiring soon -->
-              <tr onclick="selectBatchDetail('TURMERIC')" class="hover:bg-slate-50 cursor-pointer transition">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Turmeric · 100 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">AG-HB-003</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800 font-mono">BT-0926-04</span>
-                  <span class="block text-[11px] text-slate-400">GRN-000059</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-amber-700">12 Nov 26</span>
-                  <span class="block text-[10px] text-slate-400">19 days remaining</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900 font-mono">22 packs</span>
-                  <span class="block text-[10px] text-slate-400">Available 22</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">
-                    Expiring soon
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">30-day alert</span>
-                </td>
-              </tr>
-
-              <!-- Row 4: Ashwagandha Expired & Blocked -->
-              <tr onclick="selectBatchDetail('ASHWAGANDHA')" class="hover:bg-slate-50 cursor-pointer transition bg-rose-50/20">
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-900">Ashwagandha · 100 g</span>
-                  <span class="block text-[11px] text-slate-400 font-mono">AG-HB-005</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-slate-800 font-mono">BT-0726-04</span>
-                  <span class="block text-[11px] text-slate-400">GRN-000022</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-rose-700">18 Oct 26</span>
-                  <span class="block text-[10px] text-rose-500 font-semibold">Expired 6 days ago</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="font-bold text-rose-700 font-mono">16 packs</span>
-                  <span class="block text-[10px] text-slate-400">Available 0</span>
-                </td>
-                <td class="py-3 px-3">
-                  <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 text-rose-800">
-                    Blocked
-                  </span>
-                  <span class="block text-[10px] text-slate-400 mt-0.5">Awaiting disposal</span>
+              <tr>
+                <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                  Loading batch availability...
                 </td>
               </tr>
             </tbody>
@@ -232,20 +134,20 @@
         <!-- Batch Controls Specs -->
         <div class="space-y-2.5 text-xs text-slate-600">
           <div class="flex justify-between items-center py-1 border-b border-slate-100">
-            <span class="text-slate-500" id="ctrl-product-label">Cardamom total</span>
-            <span class="font-bold text-slate-900 font-mono" id="ctrl-total-packs">124 packs</span>
+            <span class="text-slate-500" id="ctrl-product-label">Selected product</span>
+            <span class="font-bold text-slate-900 font-mono" id="ctrl-total-packs">0</span>
           </div>
           <div class="flex justify-between items-center py-1 border-b border-slate-100">
-            <span class="text-slate-500">Newer / Earlier batch</span>
-            <span class="font-semibold text-slate-900 font-mono" id="ctrl-batch-split">104 / 20 packs</span>
+            <span class="text-slate-500">Batch status</span>
+            <span class="font-semibold text-slate-900 font-mono" id="ctrl-batch-split">-</span>
           </div>
           <div class="flex justify-between items-center py-1 border-b border-slate-100">
             <span class="text-slate-500">Price selection</span>
-            <span class="font-semibold text-slate-900" id="ctrl-price-mode">By exact batch</span>
+            <span class="font-semibold text-slate-900" id="ctrl-price-mode">-</span>
           </div>
           <div class="flex justify-between items-center py-1 border-b border-slate-100">
-            <span class="text-slate-500">Expired units</span>
-            <span class="font-semibold text-rose-700" id="ctrl-expired-status">Blocked</span>
+            <span class="text-slate-500">Expired / blocked</span>
+            <span class="font-semibold text-slate-700" id="ctrl-expired-status">0 Blocked</span>
           </div>
           <div class="flex justify-between items-center py-1">
             <span class="text-slate-500">Expiry alert window</span>
@@ -342,29 +244,85 @@
 
 {% block scripts %}
 <script>
-  function selectBatchDetail(item) {
-    if (item === 'CARDAMOM_NEW' || item === 'CARDAMOM_OLD') {
-      document.getElementById('ctrl-product-label').innerText = 'Cardamom total';
-      document.getElementById('ctrl-total-packs').innerText = '124 packs';
-      document.getElementById('ctrl-batch-split').innerText = '104 / 20 packs';
-      document.getElementById('ctrl-price-mode').innerText = 'By exact batch';
-      document.getElementById('ctrl-expired-status').innerText = '0 Blocked';
-      document.getElementById('ctrl-expired-status').className = 'font-semibold text-emerald-700';
-    } else if (item === 'TURMERIC') {
-      document.getElementById('ctrl-product-label').innerText = 'Turmeric total';
-      document.getElementById('ctrl-total-packs').innerText = '22 packs';
-      document.getElementById('ctrl-batch-split').innerText = '22 / 0 packs';
-      document.getElementById('ctrl-price-mode').innerText = '₹220 selling';
-      document.getElementById('ctrl-expired-status').innerText = 'Alert (19d)';
-      document.getElementById('ctrl-expired-status').className = 'font-semibold text-amber-700';
-    } else if (item === 'ASHWAGANDHA') {
-      document.getElementById('ctrl-product-label').innerText = 'Ashwagandha total';
-      document.getElementById('ctrl-total-packs').innerText = '16 packs';
-      document.getElementById('ctrl-batch-split').innerText = '0 saleable';
-      document.getElementById('ctrl-price-mode').innerText = 'Sale blocked';
-      document.getElementById('ctrl-expired-status').innerText = '16 Expired';
-      document.getElementById('ctrl-expired-status').className = 'font-semibold text-rose-700';
+  let beLiveBatches = [];
+
+  async function loadBatchesExpiryPage() {
+    const tbody = document.getElementById('batch-table-tbody');
+    try {
+      const [dashRes, expRes, prodRes] = await Promise.all([
+        fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
+        fetch('/api/v1/stock-controls/availability/alerts/expiry?days_ahead=30', { credentials: 'same-origin' }),
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' })
+      ]);
+
+      let expAlerts = expRes.ok ? await expRes.json() : [];
+      if (dashRes.ok) {
+        const dash = await dashRes.json();
+        const s = dash.summary || {};
+        const q = dash.work_queues || [];
+        const lowQ = q.find(item => item.queue_name === 'LOW_STOCK');
+        const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = Number(val || 0).toLocaleString('en-IN'); };
+        setEl('be-onhand', s.physical_on_hand_units);
+        setEl('be-expiring', expAlerts.filter(a => !a.is_expired).length);
+        setEl('be-expired', expAlerts.filter(a => a.is_expired).length);
+        setEl('be-lowstock', lowQ?.count || 0);
+      }
+
+      const products = prodRes.ok ? await prodRes.json() : [];
+      beLiveBatches = [];
+      await Promise.all(products.map(async (p) => {
+        const bRes = await fetch(`/api/v1/batches/product/${p.id}`, { credentials: 'same-origin' });
+        if (bRes.ok) {
+          const batches = await bRes.json();
+          batches.forEach(b => beLiveBatches.push({ product: p, batch: b }));
+        }
+      }));
+
+      if (!tbody) return;
+      if (beLiveBatches.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+              <i class="fa-solid fa-layer-group text-2xl text-slate-300 block mb-2"></i>
+              <p class="font-bold text-slate-700">No batches recorded yet</p>
+              <p class="text-xs text-slate-400 mt-1">Batches created during stock receipts will appear here with FEFO expiry status.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = beLiveBatches.map(({ product, batch }) => {
+        const isExpired = batch.status === 'EXPIRED' || batch.status === 'BLOCKED';
+        const badgeClass = isExpired ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800';
+        return `
+          <tr onclick="selectBatchDetail('${product.name.replace(/'/g, '')}', '${batch.batch_number}', '${batch.status}', '${batch.expiry_date || 'N/A'}')" class="hover:bg-slate-50 cursor-pointer transition">
+            <td class="py-3 px-3">
+              <span class="font-bold text-slate-900">${product.name}</span>
+              <span class="block text-[11px] text-slate-400 font-mono">${product.sku}</span>
+            </td>
+            <td class="py-3 px-3 font-mono font-bold text-slate-800">${batch.batch_number}</td>
+            <td class="py-3 px-3 font-semibold text-slate-900">${batch.expiry_date || 'No expiry'}</td>
+            <td class="py-3 px-3 font-mono font-bold text-slate-900">-</td>
+            <td class="py-3 px-3">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold ${badgeClass}">${batch.status}</span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    } catch (err) {
+      if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-rose-600 text-xs">Unable to load batches.</td></tr>`;
+      }
     }
+  }
+
+  function selectBatchDetail(prodName, batchNo, status, expiry) {
+    document.getElementById('ctrl-product-label').innerText = prodName || 'Selected product';
+    document.getElementById('ctrl-total-packs').innerText = batchNo || '-';
+    document.getElementById('ctrl-batch-split').innerText = status || '-';
+    document.getElementById('ctrl-price-mode').innerText = expiry || '-';
+    document.getElementById('ctrl-expired-status').innerText = status === 'EXPIRED' ? 'Blocked' : '0 Blocked';
   }
 
   function filterBatchTable() {
@@ -386,5 +344,7 @@
   function closePriceHistoryModal() {
     document.getElementById('price-history-modal').classList.add('hidden');
   }
+
+  document.addEventListener('DOMContentLoaded', loadBatchesExpiryPage);
 </script>
 {% endblock %}

@@ -14,19 +14,19 @@
 
           <div class="grid grid-cols-4 gap-4 mb-4">
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Suppliers</p><p id="stat-sup-count" class="text-3xl font-black text-slate-900 mt-1.5">4</p><p class="text-[11px] text-slate-400 mt-0.5">Active supplier records</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Suppliers</p><p id="stat-sup-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-0.5">Active supplier records</p></div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-users"></i></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Open purchase orders</p><p class="text-3xl font-black text-slate-900 mt-1.5">3</p><p class="text-[11px] text-slate-400 mt-0.5">Awaiting full delivery</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Open purchase orders</p><p id="stat-sup-po-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-0.5">Awaiting full delivery</p></div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-file-invoice"></i></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Supplier outstanding</p><p class="text-3xl font-black text-slate-900 mt-1.5">₹42,000</p><p class="text-[11px] text-slate-400 mt-0.5">Invoice less payments / credits</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Supplier outstanding</p><p id="stat-sup-outstanding" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-0.5">Pending order value</p></div>
               <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-wallet"></i></div>
             </div>
             <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
-              <div><p class="text-xs font-medium text-slate-500">Overdue orders</p><p class="text-3xl font-black text-slate-900 mt-1.5">1</p><p class="text-[11px] text-slate-400 mt-0.5">Follow-up required</p></div>
+              <div><p class="text-xs font-medium text-slate-500">Overdue orders</p><p id="stat-sup-overdue" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-0.5">Follow-up required</p></div>
               <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shadow-xs"><i class="fa-solid fa-triangle-exclamation"></i></div>
             </div>
           </div>
@@ -37,8 +37,8 @@
               <input type="text" id="supplier-search-input" onkeyup="filterSuppliersTable()" placeholder="Search supplier, invoice or contact..." class="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-200 rounded-xl font-medium shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white">
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="showToast('Follow-up modal: 1 overdue order from Western Ghats Produce (PO-000040)', 'warning')" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-2 shadow-sm transition">
-                <i class="fa-solid fa-user-check text-[11px]"></i> Open Supplier Follow-up
+              <button onclick="openNewSupplierForm()" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-2 shadow-sm transition">
+                <i class="fa-solid fa-plus text-[11px]"></i> Add New Supplier
               </button>
               <a href="/reports" class="px-4 py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-1.5 transition">Reports</a>
             </div>
@@ -56,33 +56,10 @@
                 <table class="w-full text-left text-sm divide-y divide-slate-100">
                   <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Supplier / ID</th><th class="p-2.5">Contact / Type</th><th class="p-2.5">Open POs</th><th class="p-2.5">Outstanding</th><th class="p-2.5">Follow-up</th></tr></thead>
                   <tbody id="supplier-table-tbody" class="text-sm divide-y divide-slate-100">
-                    <tr class="hover:bg-slate-50/80 cursor-pointer bg-emerald-50/20" onclick="selectSupplierDetail('Malabar Spice Traders', 'SUP-0001', 'MST-20864', '₹31,000 before tax', '₹20,000', '₹11,000', '26 Oct 2026')">
-                      <td class="p-2.5 font-bold">Malabar Spice Traders<br><span class="text-[10px] text-emerald-700 font-mono font-medium">SUP-0001</span></td>
-                      <td class="p-2.5 font-medium">Registered contact<br><span class="text-[10px] text-slate-500">Spice supplier</span></td>
-                      <td class="p-2.5 font-bold">1<br><span class="text-[10px] text-slate-500 font-mono">PO-000041</span></td>
-                      <td class="p-2.5 font-bold">₹11,000<br><span class="text-[10px] text-slate-400">Invoice balance</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">Partial delivery</span><br><span class="text-[9px] text-slate-400">80 packs still due</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectSupplierDetail('Western Ghats Produce', 'SUP-0002', 'WGP-8912', '₹28,000 before tax', '₹10,000', '₹18,000', '23 Oct 2026')">
-                      <td class="p-2.5 font-bold">Western Ghats Produce<br><span class="text-[10px] text-slate-400 font-mono">SUP-0002</span></td>
-                      <td class="p-2.5 font-medium">Registered contact<br><span class="text-[10px] text-slate-500">Produce supplier</span></td>
-                      <td class="p-2.5 font-bold">1<br><span class="text-[10px] text-slate-500 font-mono">PO-000040</span></td>
-                      <td class="p-2.5 font-bold text-rose-700">₹18,000<br><span class="text-[10px] text-rose-600">Invoice balance</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 font-semibold border border-rose-200">Overdue</span><br><span class="text-[9px] text-rose-600">Expected 23 Oct</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectSupplierDetail('Ayurgreen Production', 'SRC-0001', 'INT-PROD-01', '₹0', '₹0', '₹0', 'N/A')">
-                      <td class="p-2.5 font-bold">Ayurgreen Production<br><span class="text-[10px] text-slate-400 font-mono">SRC-0001</span></td>
-                      <td class="p-2.5 font-medium">Internal source<br><span class="text-[10px] text-slate-500">Finished products</span></td>
-                      <td class="p-2.5 font-bold">0<br><span class="text-[10px] text-slate-400">No pending PO</span></td>
-                      <td class="p-2.5 font-bold">₹0<br><span class="text-[10px] text-slate-400">Internal receipt</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-semibold border border-emerald-200">Up to date</span></td>
-                    </tr>
-                    <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectSupplierDetail('Herbal Growers', 'SUP-0003', 'HG-5501', '₹25,000 before tax', '₹12,000', '₹13,000', '28 Oct 2026')">
-                      <td class="p-2.5 font-bold">Herbal Growers<br><span class="text-[10px] text-slate-400 font-mono">SUP-0003</span></td>
-                      <td class="p-2.5 font-medium">Registered contact<br><span class="text-[10px] text-slate-500">Herbal supplier</span></td>
-                      <td class="p-2.5 font-bold">1<br><span class="text-[10px] text-slate-500 font-mono">PO-000042</span></td>
-                      <td class="p-2.5 font-bold">₹13,000<br><span class="text-[10px] text-slate-400">Invoice balance</span></td>
-                      <td class="p-2.5"><span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 font-semibold border border-amber-200">Awaiting delivery</span><br><span class="text-[9px] text-slate-400">Expected 28 Oct</span></td>
+                    <tr>
+                      <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                        Loading suppliers...
+                      </td>
                     </tr>
                   </tbody>
                 </table>
@@ -91,14 +68,14 @@
 
             <div class="col-span-4 space-y-4">
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm text-xs">
-                <h4 id="sup-detail-name" class="text-sm font-bold text-slate-900 mb-3">Malabar Spice Traders</h4>
+                <h4 id="sup-detail-name" class="text-sm font-bold text-slate-900 mb-3">No supplier selected</h4>
                 <div class="space-y-2 pb-4 border-b border-slate-100 text-[11px]">
-                  <div class="flex justify-between"><span class="text-slate-500">Supplier ID</span><span id="sup-detail-id" class="font-mono font-semibold text-slate-800">SUP-0001</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Invoice</span><span id="sup-detail-invoice" class="font-mono font-semibold text-slate-800">MST-20864</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Invoice goods value</span><span id="sup-detail-goods-val" class="font-semibold text-slate-800">₹31,000 before tax</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Recorded payment</span><span id="sup-detail-payment" class="font-semibold text-slate-800">₹20,000</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Outstanding goods value</span><span id="sup-detail-outstanding" class="font-bold text-slate-900">₹11,000</span></div>
-                  <div class="flex justify-between"><span class="text-slate-500">Next expected delivery</span><span id="sup-detail-delivery" class="font-semibold text-emerald-700">26 Oct 2026</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Supplier ID</span><span id="sup-detail-id" class="font-mono font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Contact / Phone</span><span id="sup-detail-invoice" class="font-mono font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Ordered goods value</span><span id="sup-detail-goods-val" class="font-semibold text-slate-800">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Payment terms</span><span id="sup-detail-payment" class="font-semibold text-slate-800">-</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Pending goods value</span><span id="sup-detail-outstanding" class="font-bold text-slate-900">₹0</span></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Status</span><span id="sup-detail-delivery" class="font-semibold text-slate-700">-</span></div>
                 </div>
                 <div class="space-y-2 pt-3">
                   <button onclick="showToast('Supplier follow-up notes logged for manager verification.', 'success')" class="w-full py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-semibold rounded-lg flex items-center justify-center gap-2 shadow-sm">
@@ -174,17 +151,160 @@
       document.getElementById('supplier-view-register').classList.remove('hidden');
     }
 
-    function handleSaveNewSupplier() {
+    let liveSuppliers = [];
+    let liveSupplierPos = [];
+
+    async function loadSuppliersPage() {
+      try {
+        const [supRes, poRes] = await Promise.all([
+          fetch('/api/v1/suppliers', { credentials: 'same-origin' }),
+          fetch('/api/v1/purchase-orders', { credentials: 'same-origin' })
+        ]);
+        if (supRes.ok) liveSuppliers = await supRes.json();
+        if (poRes.ok) liveSupplierPos = await poRes.json();
+      } catch (err) {
+        console.error('Failed to load suppliers:', err);
+      }
+
+      const activeSups = (liveSuppliers || []).filter(s => s.is_active !== false);
+      const openPos = (liveSupplierPos || []).filter(o => o.status !== 'CANCELLED' && o.status !== 'FULLY_RECEIVED');
+      const todayIso = new Date().toISOString().split('T')[0];
+
+      let totalPending = 0;
+      let overdue = 0;
+      openPos.forEach(o => {
+        if (o.expected_delivery_date && o.expected_delivery_date < todayIso) overdue += 1;
+        (o.lines || []).forEach(l => {
+          const pend = Math.max(0, Number(l.ordered_quantity || 0) - Number(l.received_quantity || 0) - Number(l.cancelled_quantity || 0));
+          totalPending += pend * Number(l.unit_purchase_price || 0);
+        });
+      });
+
+      const setEl = (id, val) => { const el = document.getElementById(id); if (el) el.innerText = val; };
+      setEl('stat-sup-count', activeSups.length);
+      setEl('stat-sup-po-count', openPos.length);
+      setEl('stat-sup-outstanding', `₹${Math.round(totalPending).toLocaleString('en-IN')}`);
+      setEl('stat-sup-overdue', overdue);
+
+      const tbody = document.getElementById('supplier-table-tbody');
+      if (!tbody) return;
+
+      if (activeSups.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+              <i class="fa-solid fa-users text-2xl text-slate-300 block mb-2"></i>
+              <p class="font-bold text-slate-700">No suppliers registered yet</p>
+              <p class="text-xs text-slate-400 mt-1">Click "+ New Supplier" to add your first supplier.</p>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = activeSups.map((s, idx) => {
+        const supOpenPos = openPos.filter(o => o.supplier_id === s.id);
+        let supOrdered = 0, supPending = 0;
+        supOpenPos.forEach(o => {
+          (o.lines || []).forEach(l => {
+            const oq = Number(l.ordered_quantity || 0);
+            const rq = Number(l.received_quantity || 0);
+            const cq = Number(l.cancelled_quantity || 0);
+            const up = Number(l.unit_purchase_price || 0);
+            supOrdered += oq * up;
+            supPending += Math.max(0, oq - rq - cq) * up;
+          });
+        });
+
+        const contactText = [s.contact_person, s.phone].filter(Boolean).join(' · ') || 'Registered supplier';
+        const termsText = `Net ${s.payment_terms_days ?? 30} days`;
+        const statusText = s.is_blacklisted ? 'Blacklisted' : 'Active';
+        const badgeClass = s.is_blacklisted
+          ? 'bg-rose-50 text-rose-700 border-rose-200'
+          : 'bg-emerald-50 text-emerald-700 border-emerald-200';
+
+        if (idx === 0) {
+          selectSupplierDetail(
+            s.name, s.code, contactText,
+            `₹${Math.round(supOrdered).toLocaleString('en-IN')}`,
+            termsText,
+            `₹${Math.round(supPending).toLocaleString('en-IN')}`,
+            statusText
+          );
+        }
+
+        return `
+          <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectSupplierDetail('${s.name.replace(/'/g, '')}', '${s.code}', '${contactText.replace(/'/g, '')}', '₹${Math.round(supOrdered).toLocaleString('en-IN')}', '${termsText}', '₹${Math.round(supPending).toLocaleString('en-IN')}', '${statusText}')">
+            <td class="p-2.5 font-bold">${s.name}<br><span class="text-[10px] text-emerald-700 font-mono font-medium">${s.code}</span></td>
+            <td class="p-2.5 font-medium">${s.contact_person || '-'}<br><span class="text-[10px] text-slate-500">${s.phone || s.email || '-'}</span></td>
+            <td class="p-2.5 font-bold">${supOpenPos.length}</td>
+            <td class="p-2.5 font-bold">₹${Math.round(supPending).toLocaleString('en-IN')}</td>
+            <td class="p-2.5"><span class="px-2 py-0.5 rounded font-semibold border text-[11px] ${badgeClass}">${statusText}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function handleSaveNewSupplier() {
       const name = document.getElementById('ns-name').value.trim();
       const contact = document.getElementById('ns-contact').value.trim();
       const phone = document.getElementById('ns-phone').value.trim();
-      if (!name || !contact || !phone) { showToast('Please fill all required fields.', 'warning'); return; }
+      const email = document.getElementById('ns-email')?.value.trim() || null;
+      const gst = document.getElementById('ns-gst')?.value.trim() || null;
+      const termsRaw = document.getElementById('ns-terms')?.value.trim() || '';
+      const address = document.getElementById('ns-address')?.value.trim() || null;
 
-      const code = 'SUP-' + Math.floor(1000 + Math.random() * 9000);
-      const curCount = parseInt(document.getElementById('stat-sup-count').innerText) || 4;
-      document.getElementById('stat-sup-count').innerText = curCount + 1;
-      showToast(`Supplier "${name}" registered with ID ${code}!`, 'success');
-      closeNewSupplierForm();
+      if (!name || !contact || !phone) {
+        showToast('Please fill all required fields (Supplier name, Contact person, Phone).', 'warning');
+        return;
+      }
+
+      const termsMatch = termsRaw.match(/(\d+)/);
+      const paymentTermsDays = termsMatch ? Math.min(365, Math.max(0, parseInt(termsMatch[1], 10))) : 30;
+
+      let seq = (liveSuppliers?.length || 0) + 1;
+      let code = `SUP-${String(seq).padStart(4, '0')}`;
+      while ((liveSuppliers || []).some(s => s.code === code)) {
+        seq += 1;
+        code = `SUP-${String(seq).padStart(4, '0')}`;
+      }
+
+      try {
+        const res = await fetch('/api/v1/suppliers', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            code,
+            name,
+            contact_person: contact,
+            phone,
+            email,
+            gst_number: gst,
+            address,
+            payment_terms_days: paymentTermsDays
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || 'Failed to register supplier.', 'warning');
+          return;
+        }
+
+        document.getElementById('ns-name').value = '';
+        document.getElementById('ns-contact').value = '';
+        document.getElementById('ns-phone').value = '';
+        if (document.getElementById('ns-email')) document.getElementById('ns-email').value = '';
+        if (document.getElementById('ns-gst')) document.getElementById('ns-gst').value = '';
+        if (document.getElementById('ns-terms')) document.getElementById('ns-terms').value = '';
+        if (document.getElementById('ns-address')) document.getElementById('ns-address').value = '';
+
+        await loadSuppliersPage();
+        showToast(`Supplier "${data.name}" registered in database with ID ${data.code}!`, 'success');
+        closeNewSupplierForm();
+      } catch (err) {
+        showToast('Network error while saving supplier.', 'warning');
+      }
     }
 
     function filterSuppliersTable() {
@@ -193,5 +313,7 @@
         r.style.display = r.innerText.toLowerCase().includes(q) ? '' : 'none';
       });
     }
+
+    document.addEventListener('DOMContentLoaded', loadSuppliersPage);
 </script>
 {% endblock %}
