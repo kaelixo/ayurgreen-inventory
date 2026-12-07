@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or 'Owner Dashboard - Ayurgreen Spices & Herbals' }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#eef3f0] text-slate-900 font-sans antialiased flex min-h-screen">
+
+  <!-- LEFT SIDEBAR: SUPER ADMIN NAVIGATION                     -->
+  <!-- ======================================================== -->
+  <aside class="w-64 bg-[#123b2c] text-slate-200 flex flex-col justify-between shrink-0 min-h-screen sticky top-0 shadow-xl z-20 h-screen overflow-y-auto">
+    <div class="flex flex-col">
+      <!-- Store Brand Header with Official Logo -->
+      <div class="p-5 pb-4 border-b border-[#1b4d3b]">
+        <a href="/super-admin" class="block group">
+          <div class="flex items-center justify-center py-1 transition group-hover:opacity-90">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
+          </div>
+        </a>
+
+        <!-- Super Admin Role Badge Pill -->
+        <div class="mt-3.5 p-3 rounded-xl bg-[#184837] border border-[#225b46]">
+          <div class="flex items-center gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-300 font-bold text-xs flex items-center justify-center border border-emerald-500/30">
+              SA
+            </div>
+            <div>
+              <p class="text-xs font-bold text-white tracking-wide">Super Admin</p>
+              <p class="text-[10px] text-emerald-300 font-medium">Single branch · Full access</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Nav Section: WORKSPACE -->
+      <div class="p-3 pb-1">
+        <p class="px-3 text-[10px] font-bold text-emerald-400/80 tracking-wider uppercase mb-1">Workspace</p>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <a href="/super-admin" class="flex items-center gap-3 px-3 py-2 rounded-xl bg-[#1d5341] text-white font-semibold shadow-xs">
+            <i class="fa-solid fa-table-cells-large w-4 text-center text-emerald-400"></i>
+            <span>Owner dashboard</span>
+          </a>
+          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-cubes w-4 text-center text-slate-400"></i>
+            <span>All modules</span>
+          </a>
+          <a href="/entry-visits" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-user-group w-4 text-center text-slate-400"></i>
+            <span>Entry &amp; visits</span>
+          </a>
+          <a href="/assigned-staff" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-person-chalkboard w-4 text-center text-slate-400"></i>
+            <span>Guides &amp; assistance</span>
+          </a>
+          <a href="/products" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-boxes-stacked w-4 text-center text-slate-400"></i>
+            <span>Inventory</span>
+          </a>
+          <a href="/purchase-orders" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-file-invoice w-4 text-center text-slate-400"></i>
+            <span>Purchases &amp; suppliers</span>
+          </a>
+          <a href="/billing" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-barcode w-4 text-center text-slate-400"></i>
+            <span>Billing counter</span>
+          </a>
+          <a href="/cash" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-cash-register w-4 text-center text-slate-400"></i>
+            <span>Cash counter</span>
+          </a>
+          <a href="/delivery" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-truck-ramp-box w-4 text-center text-slate-400"></i>
+            <span>Delivery counter</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Nav Section: FINANCE & INCENTIVES -->
+      <div class="p-3 py-1">
+        <p class="px-3 text-[10px] font-bold text-emerald-400/80 tracking-wider uppercase mb-1">Finance &amp; Incentives</p>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <a href="/paid-bills" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-id-card w-4 text-center text-slate-400"></i>
+            <span>Driver incentives</span>
+          </a>
+          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-award w-4 text-center text-slate-400"></i>
+            <span>Guide incentives</span>
+          </a>
+          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-user-doctor w-4 text-center text-slate-400"></i>
+            <span>Doctor incentives</span>
+          </a>
+          <a href="/refund-requests" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-wallet w-4 text-center text-slate-400"></i>
+            <span>Accounts &amp; payouts</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Nav Section: MANAGEMENT -->
+      <div class="p-3 py-1">
+        <p class="px-3 text-[10px] font-bold text-emerald-400/80 tracking-wider uppercase mb-1">Management</p>
+        <nav class="space-y-0.5 text-xs font-medium">
+          <a href="/reports" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-chart-pie w-4 text-center text-slate-400"></i>
+            <span>Reports</span>
+          </a>
+          <a href="/super-admin/users" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-user-gear w-4 text-center text-slate-400"></i>
+            <span>User management</span>
+          </a>
+          <a href="/super-admin/roles" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-shield-halved w-4 text-center text-slate-400"></i>
+            <span>Roles &amp; permissions</span>
+          </a>
+          <a href="/reports" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-chart-line w-4 text-center text-slate-400"></i>
+            <span>Staff performance</span>
+          </a>
+          <a href="/settings" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+            <span>Settings</span>
+          </a>
+          <a href="/settings" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-regular fa-circle-question w-4 text-center text-slate-400"></i>
+            <span>Help &amp; support</span>
+          </a>
+          <a href="/stock-ledger" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+            <i class="fa-solid fa-clock-rotate-left w-4 text-center text-slate-400"></i>
+            <span>Audit history</span>
+          </a>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Bottom Powered By -->
+    <div class="p-4 border-t border-[#1b4d3b] text-center">
+      <p class="text-[10px] text-slate-400">Powered by <span class="font-bold text-slate-200">KAELIXO</span></p>
+      <p class="text-[9px] font-bold text-emerald-400 tracking-wider uppercase mt-0.5">Ayurgreen One Core</p>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- Top Global Header Bar -->
+    <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+      <div class="flex items-center gap-3 text-xs">
+        <span class="text-slate-400 font-medium">Management</span>
+        <span class="text-slate-300">/</span>
+        <span class="font-bold text-slate-800">Super Admin</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <span id="od-header-date" class="hidden md:inline text-slate-500 font-medium">- · Main branch</span>
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </div>
+        <button onclick="openApprovalsModal()" class="text-slate-400 hover:text-slate-600 transition relative" title="Pending Approvals">
+          <i class="fa-regular fa-bell text-sm"></i>
+          <span id="od-bell-badge" class="hidden absolute -top-1 -right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[9px] font-bold flex items-center justify-center">0</span>
+        </button>
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-800 font-bold flex items-center justify-center text-xs border border-emerald-300">
+            SA
+          </div>
+          <a
+            href="/super-admin/logout"
+            class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition flex items-center gap-1.5"
+            title="Sign out of Super Admin"
+          >
+            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+            <span>Sign out</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="p-8 space-y-6 max-w-[1440px] w-full mx-auto">
+      <!-- Page Title + Review Approvals -->
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Business Overview</h1>
+          <p id="od-subtitle" class="text-xs text-slate-500 mt-1">Owner view · Main branch · Live database snapshot</p>
+        </div>
+        <div class="flex items-center gap-2.5">
+          <a href="/super-admin/users" class="px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl shadow-2xs transition">
+            Manage Users
+          </a>
+          <button onclick="openApprovalsModal()" class="px-5 py-2.5 bg-[#123b2c] hover:bg-[#184837] text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-2">
+            <i class="fa-solid fa-shield-halved text-[11px]"></i>
+            <span>Review approvals</span>
+            <span id="od-approvals-btn-count" class="px-1.5 py-0.5 rounded bg-emerald-800/80 text-[10px] font-mono">0</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Reporting Period Selector -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+        <p class="text-[11px] font-bold text-slate-600 uppercase tracking-wider">Reporting period</p>
+        <div class="flex flex-wrap items-center gap-2" id="od-period-buttons">
+          <button type="button" onclick="selectPeriod('Today', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#123b2c] text-white shadow-xs transition">Today</button>
+          <button type="button" onclick="selectPeriod('Yesterday', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition">Yesterday</button>
+          <button type="button" onclick="selectPeriod('Last 7 days', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition">Last 7 days</button>
+          <button type="button" onclick="selectPeriod('Last 30 days', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition">Last 30 days</button>
+          <button type="button" onclick="selectPeriod('Previous month', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition">Previous month</button>
+          <button type="button" onclick="selectPeriod('This month', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition">This month</button>
+          <button type="button" onclick="selectPeriod('Custom range', this)" class="od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition">Custom range</button>
+        </div>
+        <p id="od-period-caption" class="text-[11px] text-slate-500 font-medium">Today · Live database metrics</p>
+      </div>
+
+      <!-- 8 KPI Cards (4 x 2 Grid) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Net sales</p>
+            <p id="od-net-sales" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p id="od-net-sales-sub" class="text-[11px] text-slate-500 mt-1">0 paid sales · ₹0 refunds</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-cart-shopping"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Vehicles arrived</p>
+            <p id="od-vehicles" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Unique visit arrivals</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-truck"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Passengers entered</p>
+            <p id="od-passengers" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Registered passengers</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-users"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Cash in hand</p>
+            <p id="od-cash-in-hand" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p class="text-[11px] text-slate-500 mt-1">As of cutoff</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Stock value at cost</p>
+            <p id="od-stock-value" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p id="od-stock-sub" class="text-[11px] text-slate-500 mt-1">0 active SKUs · 0 units on hand</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Gross profit</p>
+            <p id="od-gross-profit" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p id="od-gross-sub" class="text-[11px] text-slate-500 mt-1">Net sales - cost of goods</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-indian-rupee-sign"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Operating profit</p>
+            <p id="od-operating-profit" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p class="text-[11px] text-slate-500 mt-1">Provisional after operating costs</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-chart-line"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-600">Operating margin</p>
+            <p id="od-operating-margin" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">0.0%</p>
+            <p class="text-[11px] text-slate-500 mt-1">Operating profit / net sales</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 border border-emerald-200 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-percent"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts & Profit Bridge Row -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Left: Today's sales by time -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Today's sales by time</h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">₹ thousands · zero baseline · paid sales before refunds</p>
+          </div>
+
+          <div id="od-sales-chart" class="grid grid-cols-8 gap-3 items-end h-44 pt-4 border-b border-slate-100 pb-3">
+            {% for slot in ['09–10','10–11','11–12','12–13','13–14','14–15','15–16','16–18'] %}
+            <div class="flex flex-col items-center gap-1.5 h-full justify-end">
+              <span class="text-[10px] font-mono font-bold text-slate-400">₹0</span>
+              <div class="w-7 bg-[#123b2c]/20 rounded-t-md h-1"></div>
+              <span class="text-[10px] font-medium text-slate-500">{{ slot }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <p id="od-sales-chart-footer" class="text-xs font-bold text-slate-700">09:00–18:00 IST · Total paid sales ₹0</p>
+        </div>
+
+        <!-- Right: Profit bridge · provisional -->
+        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Profit bridge · provisional</h3>
+            <p id="od-profit-bridge-sub" class="text-[11px] text-slate-400 mt-0.5">₹0 net sales → ₹0 operating profit</p>
+          </div>
+
+          <div class="space-y-3 text-xs">
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold text-slate-700"><span>Net sales</span><span id="pb-net-sales" class="font-mono font-bold text-slate-900">₹0</span></div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="pb-bar-net" class="h-full bg-[#123b2c] rounded-full" style="width: 0%;"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold text-slate-700"><span>Cost of goods</span><span id="pb-cogs" class="font-mono font-bold text-slate-900">- ₹0</span></div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="pb-bar-cogs" class="h-full bg-amber-700 rounded-full" style="width: 0%;"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold text-slate-700"><span>Gross profit</span><span id="pb-gross" class="font-mono font-bold text-slate-900">₹0</span></div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="pb-bar-gross" class="h-full bg-emerald-600 rounded-full" style="width: 0%;"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold text-slate-700"><span>Operating costs</span><span id="pb-opex" class="font-mono font-bold text-slate-900">- ₹0</span></div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="pb-bar-opex" class="h-full bg-amber-700 rounded-full" style="width: 0%;"></div></div>
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between font-semibold text-slate-700"><span>Operating profit</span><span id="pb-op-profit" class="font-mono font-bold text-slate-900">₹0</span></div>
+              <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden"><div id="pb-bar-op-profit" class="h-full bg-emerald-700 rounded-full" style="width: 0%;"></div></div>
+            </div>
+          </div>
+
+          <p class="text-[10px] text-slate-400">Garden-entry collections are excluded from sales and profit.</p>
+        </div>
+      </div>
+
+      <!-- Bottom Row: Payment Mix & Cash Balance Reconciliation -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Payment mix · collected</h3>
+            <p id="od-payment-mix-sub" class="text-[11px] text-slate-400 mt-0.5">Paid sales ₹0 · refunds shown separately</p>
+          </div>
+          <div class="w-full h-7 bg-slate-100 rounded-lg overflow-hidden flex">
+            <div id="pm-bar-cash" class="h-full bg-[#123b2c]" style="width: 0%;"></div>
+            <div id="pm-bar-upi" class="h-full bg-emerald-600" style="width: 0%;"></div>
+            <div id="pm-bar-card" class="h-full bg-amber-700" style="width: 0%;"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs text-slate-600 pt-1">
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-[#123b2c]"></span> Cash: <strong id="pm-cash-val" class="font-mono">₹0</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-600"></span> UPI: <strong id="pm-upi-val" class="font-mono">₹0</strong></span>
+            <span class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-xs bg-amber-700"></span> Card: <strong id="pm-card-val" class="font-mono">₹0</strong></span>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-3">
+          <h3 class="text-sm font-bold text-slate-900">Cash balance reconciliation</h3>
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-500">Opening cash</span>
+              <span id="cr-opening" class="font-mono font-bold text-slate-900">₹0</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-500">+ Cash sales received</span>
+              <span id="cr-sales" class="font-mono font-bold text-emerald-700">₹0</span>
+            </div>
+            <div class="flex justify-between py-1.5 border-b border-slate-100">
+              <span class="text-slate-500">- Refunds &amp; payouts</span>
+              <span id="cr-payouts" class="font-mono font-bold text-rose-700">₹0</span>
+            </div>
+            <div class="flex justify-between py-1.5 font-bold">
+              <span class="text-slate-900">Closing cash in hand</span>
+              <span id="cr-closing" class="font-mono text-slate-900">₹0</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Pending Approvals Modal -->
+  <div id="od-approvals-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="text-base font-bold text-slate-900">Pending Approvals</h3>
+        <button onclick="closeApprovalsModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="od-approvals-list" class="space-y-2 max-h-72 overflow-y-auto text-xs text-slate-600">
+        <p class="py-6 text-center text-slate-400">No pending approval requests.</p>
+      </div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-slate-100">
+        <a href="/super-admin/roles" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-50">Roles &amp; Permissions</a>
+        <button onclick="closeApprovalsModal()" class="px-4 py-2 bg-[#123b2c] text-white text-xs font-bold rounded-xl">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function formatInr(n) {
+      const val = Number(n || 0);
+      return '₹' + Math.round(val).toLocaleString('en-IN');
+    }
+
+    function selectPeriod(label, btn) {
+      document.querySelectorAll('.od-period-btn').forEach(b => {
+        b.className = 'od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white hover:bg-emerald-50 text-slate-700 border border-slate-300 transition';
+      });
+      if (btn) {
+        btn.className = 'od-period-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-[#123b2c] text-white shadow-xs transition';
+      }
+      const cap = document.getElementById('od-period-caption');
+      if (cap) cap.innerText = `${label} · Live database metrics`;
+      loadOwnerDashboard();
+    }
+
+    function openApprovalsModal() {
+      document.getElementById('od-approvals-modal')?.classList.remove('hidden');
+    }
+    function closeApprovalsModal() {
+      document.getElementById('od-approvals-modal')?.classList.add('hidden');
+    }
+
+    async function loadOwnerDashboard() {
+      try {
+        const [dashRes, appRes] = await Promise.all([
+          fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
+          fetch('/api/v1/auth/approvals/pending', { credentials: 'same-origin' })
+        ]);
+
+        if (dashRes.ok) {
+          const dash = await dashRes.json();
+          const s = dash.summary || {};
+          if (dash.business_date) {
+            document.getElementById('od-header-date').innerText = `${dash.business_date} · Main branch`;
+            document.getElementById('od-subtitle').innerText = `Owner view · Main branch · Business date ${dash.business_date}`;
+          }
+          document.getElementById('od-stock-value').innerText = formatInr(s.total_valuation_inr);
+          document.getElementById('od-stock-sub').innerText = `${s.active_products_count || 0} active SKUs · ${Number(s.physical_on_hand_units || 0)} units on hand`;
+        }
+
+        if (appRes.ok) {
+          const approvals = await appRes.json();
+          const count = Array.isArray(approvals) ? approvals.length : 0;
+          document.getElementById('od-approvals-btn-count').innerText = String(count);
+          const bellBadge = document.getElementById('od-bell-badge');
+          if (bellBadge) {
+            bellBadge.innerText = String(count);
+            bellBadge.classList.toggle('hidden', count === 0);
+          }
+          const listEl = document.getElementById('od-approvals-list');
+          if (listEl) {
+            listEl.innerHTML = count === 0
+              ? '<p class="py-6 text-center text-slate-400">No pending approval requests.</p>'
+              : approvals.map(a => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex justify-between"><span>${a.request_type || 'Approval'} · ${a.target_type || ''}</span><span class="font-bold text-amber-700">${a.status}</span></div>`).join('');
+          }
+        }
+      } catch (err) {
+        console.error('Owner dashboard load error:', err);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadOwnerDashboard);
+  </script>
+</body>
+</html>

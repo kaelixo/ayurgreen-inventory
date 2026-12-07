@@ -93,6 +93,19 @@ async def _issue_portal_session(
         max_age=int(expires_delta.total_seconds()),
         path="/"
     )
+    if cookie_name == MANAGER_COOKIE_NAME and user_has_any_role(user, ("SUPER_ADMIN",)):
+        sa_token = create_access_token(
+            data={"sub": user.username, "user_id": str(user.id), "scope": "super_admin"},
+            expires_delta=expires_delta
+        )
+        response.set_cookie(
+            key=SUPER_ADMIN_COOKIE_NAME,
+            value=sa_token,
+            httponly=True,
+            samesite="lax",
+            max_age=int(expires_delta.total_seconds()),
+            path="/"
+        )
     return PortalLoginResponse(access_token=access_token, user=user)
 
 @router.post("/super-admin/login", response_model=PortalLoginResponse)

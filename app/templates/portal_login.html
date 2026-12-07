@@ -265,7 +265,11 @@
         }
 
         const defaultNext = form.dataset.defaultNext || '/dashboard';
-        const nextUrl = form.dataset.next || defaultNext;
+        let nextUrl = form.dataset.next || defaultNext;
+        const isSuperAdmin = Array.isArray(data.user?.roles) && data.user.roles.some(r => r.name === 'SUPER_ADMIN');
+        if (isSuperAdmin && (nextUrl === '/dashboard' || nextUrl === '/')) {
+          nextUrl = '/super-admin';
+        }
         window.location.href = nextUrl.startsWith('/') && !nextUrl.startsWith('//') ? nextUrl : defaultNext;
       } catch (err) {
         showError('Unable to reach authentication server. Please try again.');

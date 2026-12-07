@@ -328,9 +328,67 @@
 {% block billing_scripts %}
 <script>
   const BILLING_ORDERS = {};
+  const ENTRY_VISITS_STORAGE_KEY = 'ayurgreen_entry_visits_v1';
+  let ACTIVE_GROUPS = [];
+  let currentSelectedGroup = null;
   let currentSelectedOrderId = 'COUNTER-BILL';
   let currentBillItems = [];
   let PRODUCT_CATALOG = [];
+
+  function loadActiveCustomerGroups() {
+    try {
+      const raw = localStorage.getItem(ENTRY_VISITS_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      ACTIVE_GROUPS = Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      ACTIVE_GROUPS = [];
+    }
+    const topCount = document.getElementById('top-active-groups-count');
+    if (topCount) topCount.innerText = ACTIVE_GROUPS.length;
+    const visitLabel = document.getElementById('active-groups-visit-label');
+    if (visitLabel) {
+      visitLabel.innerText = `Today · ${ACTIVE_GROUPS.length} ${ACTIVE_GROUPS.length === 1 ? 'visit' : 'visits'}`;
+    }
+    renderActiveCustomerGroups(ACTIVE_GROUPS);
+  }
+
+  function renderActiveCustomerGroups(list) {
+    const container = document.getElementById('active-groups-container');
+    if (!container) return;
+    if (!list || list.length === 0) {
+      container.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-200 text-center text-xs text-slate-400">No active customer groups yet.</div>`;
+      return;
+    }
+    container.innerHTML = list.map(v => {
+      const isSelected = currentSelectedGroup && currentSelectedGroup.code === v.code;
+      const cardCls = isSelected
+        ? 'border-2 border-emerald-600 bg-emerald-50/30'
+        : 'border border-slate-200 bg-white hover:border-emerald-300';
+      const toneCls = v.tone === 'emerald'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+        : (v.tone === 'sky' ? 'bg-sky-50 text-sky-700 border-sky-200' : 'bg-amber-50 text-amber-700 border-amber-200');
+      const code = String(v.code || '').replace(/'/g, "\\'");
+      return `
+        <div id="group-card-${v.code}" onclick="selectGroup('${code}')"
+          class="group-item cursor-pointer rounded-xl p-3 transition shadow-2xs ${cardCls}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded-md bg-[#184737] text-white text-[11px] font-bold font-mono shrink-0">${v.code}</span>
+              <p class="text-xs font-bold text-slate-900 truncate">${v.driver || 'Unknown driver'}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border shrink-0 ${toneCls}">${v.status || 'Active'}</span>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="font-mono font-semibold text-slate-700">${v.vehicle || '-'}</span>
+            <span>${v.guests || 1} guests · ${v.arrival || 'Today'}</span>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[10px] text-slate-400">
+            <span>${v.service || 'Purchase only'}</span>
+            <span>${v.staff ? 'Staff: ' + v.staff : (v.driverId || '')}</span>
+          </div>
+        </div>`;
+    }).join('');
+  }
 
   async function loadBillingCatalog() {
     try {
@@ -379,12 +437,9 @@
   }
 
   function selectGroupUI(groupId) {
-    ['B30', 'B27', 'S08'].forEach(g => {
-      const card = document.getElementById(`group-card-${g}`);
-      if (card) {
-        card.classList.remove('border-2', 'border-emerald-600', 'bg-emerald-50/30');
-        card.classList.add('border', 'border-slate-200', 'bg-white');
-      }
+    document.querySelectorAll('.group-item').forEach(card => {
+      card.classList.remove('border-2', 'border-emerald-600', 'bg-emerald-50/30');
+      card.classList.add('border', 'border-slate-200', 'bg-white');
     });
     const activeCard = document.getElementById(`group-card-${groupId}`);
     if (activeCard) {
@@ -394,7 +449,17 @@
   }
 
   function selectGroup(groupId) {
+    const group = ACTIVE_GROUPS.find(g => g.code === groupId) || null;
+    currentSelectedGroup = group;
     selectGroupUI(groupId);
+    if (group) {
+      const titleEl = document.getElementById('cb-header-title');
+      const driverEl = document.getElementById('cb-header-driver');
+      const staffEl = document.getElementById('cb-header-staff');
+      if (titleEl) titleEl.innerText = `Visit ${group.code} · ${group.vehicleType || 'Group'} (${group.guests || 1} guests)`;
+      if (driverEl) driverEl.innerText = `${group.driver} (${group.driverId || '-'}) · ${group.vehicle || '-'}`;
+      if (staffEl) staffEl.innerText = `${group.service || 'Purchase only'}${group.staff ? ' · Staff: ' + group.staff : ' · Awaiting staff'}`;
+    }
     filterReadyOrders(groupId);
     const matchingOrderId = Object.keys(BILLING_ORDERS).find(id => BILLING_ORDERS[id].group === groupId);
     if (matchingOrderId) selectOrder(matchingOrderId);
@@ -485,10 +550,16 @@
 
   function handleGroupSearch(query) {
     const q = (query || '').trim().toLowerCase();
-    ['B30', 'B27', 'S08'].forEach(g => {
-      const card = document.getElementById(`group-card-${g}`);
-      if (card) card.classList.toggle('hidden', q && !card.innerText.toLowerCase().includes(q));
-    });
+    const filtered = !q
+      ? ACTIVE_GROUPS
+      : ACTIVE_GROUPS.filter(g =>
+          (g.code || '').toLowerCase().includes(q) ||
+          (g.driver || '').toLowerCase().includes(q) ||
+          (g.mobile || '').toLowerCase().includes(q) ||
+          (g.vehicle || '').toLowerCase().includes(q) ||
+          (g.driverId || '').toLowerCase().includes(q)
+        );
+    renderActiveCustomerGroups(filtered);
   }
 
   function clearBillSelection() {
@@ -530,12 +601,12 @@
           id: generatedBillId,
           version: 'Version 1',
           customer: `${custName} · ${custPhone}`,
-          customerLabel: 'Counter B01 · Direct bill',
-          visit: 'Direct Counter',
-          driver: 'Counter B01',
-          driverName: 'Direct',
-          driverId: '-',
-          group: 'COUNTER',
+          customerLabel: currentSelectedGroup ? `Visit ${currentSelectedGroup.code} · ${currentSelectedGroup.vehicle}` : 'Counter B01 · Direct bill',
+          visit: currentSelectedGroup ? `Visit ${currentSelectedGroup.code}` : 'Direct Counter',
+          driver: currentSelectedGroup ? `${currentSelectedGroup.driver} · ${currentSelectedGroup.vehicle}` : 'Counter B01',
+          driverName: currentSelectedGroup ? currentSelectedGroup.driver : 'Direct',
+          driverId: currentSelectedGroup ? (currentSelectedGroup.driverId || '-') : '-',
+          group: currentSelectedGroup ? currentSelectedGroup.code : 'COUNTER',
           amount: subtotal,
           subtotal: subtotal,
           driverIncentive: 0,
@@ -569,9 +640,9 @@
       draftNo: newDraftNo,
       customerName: name,
       phone,
-      groupCode: 'COUNTER',
-      visitDriver: 'Direct Counter',
-      guide: 'Counter B01',
+      groupCode: currentSelectedGroup ? currentSelectedGroup.code : 'COUNTER',
+      visitDriver: currentSelectedGroup ? `${currentSelectedGroup.driver} · ${currentSelectedGroup.vehicle}` : 'Direct Counter',
+      guide: currentSelectedGroup && currentSelectedGroup.staff ? currentSelectedGroup.staff : 'Counter B01',
       heldAt: new Date().toTimeString().slice(0, 5),
       staff: 'Counter B01',
       value: total,
@@ -683,8 +754,13 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    loadActiveCustomerGroups();
     await loadBillingCatalog();
     renderCurrentBillTable();
+
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === ENTRY_VISITS_STORAGE_KEY) loadActiveCustomerGroups();
+    });
 
     const params = new URLSearchParams(window.location.search);
     const groupParam = params.get('group');

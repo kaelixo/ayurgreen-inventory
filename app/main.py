@@ -747,6 +747,17 @@ async def serve_super_admin_logout():
     return response
 
 @app.get("/super-admin", include_in_schema=False)
+@app.get("/super-admin/dashboard", include_in_schema=False)
+@app.get("/owner-dashboard", include_in_schema=False)
+async def serve_super_admin_owner_dashboard(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "owner_dashboard.html",
+        "super-admin-dashboard",
+        "Owner Dashboard - Ayurgreen Spices & Herbals"
+    )
+
 @app.get("/admin/users", include_in_schema=False)
 @app.get("/super-admin/users", include_in_schema=False)
 async def serve_super_admin_users(request: Request, db: AsyncSession = Depends(get_db)):

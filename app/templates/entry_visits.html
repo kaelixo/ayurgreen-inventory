@@ -594,6 +594,7 @@
         status: 'Awaiting staff',
         tone: 'amber'
       });
+      saveVisitRecords();
       closeNewArrivalModal();
       renderEntryVisitsTable();
       showToast(`Registered arrival ${code} · ${driver}`);
