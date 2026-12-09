@@ -93,6 +93,12 @@
           <i class="fa-solid fa-table-cells w-4 text-center text-slate-400"></i>
           <span>Daily closing</span>
         </a>
+
+        <!-- 7. My Incentives -->
+        <a href="/cash/my-incentives" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-award w-4 text-center text-slate-400"></i>
+          <span>My incentives</span>
+        </a>
       </nav>
     </div>
 
@@ -2514,6 +2520,69 @@
           }
         } catch (e) {}
       });
+
+      // Also load live bills dispatched from /billing ('ayurgreen_sent_to_cash_bills')
+      try {
+        const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+        const container = document.getElementById('awaiting-bills-list');
+        if (Array.isArray(sentList)) {
+          sentList.filter(b => b && b.status !== 'Paid').forEach(b => {
+            const key = String(b.id || b.billNo || ('BILL-' + Date.now()));
+            const normalizedItems = (b.items || []).map(it => ({
+              name: it.name,
+              sku: it.sku || '',
+              qty: Number(it.qty || 1),
+              amount: Number(it.amount || it.total || 0)
+            }));
+            const totalAmt = Number(b.amount || b.subtotal || 0);
+            AWAITING_BILLS[key] = {
+              id: key,
+              version: b.version || 'Version 1',
+              customer: b.customer || `${b.customerName || 'Walk-in Customer'} · -`,
+              customerLabel: b.customerLabel || 'Counter B01 · Live bill',
+              visit: b.visit || 'Direct Counter',
+              driver: b.driver || 'Counter B01',
+              driverName: b.driverName || 'Walk-in',
+              driverId: b.driverId || 'WALK-IN',
+              group: b.group || 'COUNTER',
+              orderNo: b.orderNo || null,
+              amount: totalAmt,
+              subtotal: Number(b.subtotal || totalAmt),
+              driverIncentive: Number(b.driverIncentive || 0),
+              items: normalizedItems
+            };
+            PENDING_BILLS[key] = {
+              id: key,
+              customer: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Walk-in Customer'),
+              visit: b.visitDriver || `${b.group || 'COUNTER'} · ${b.driverName || 'Walk-in'}`,
+              itemsCount: normalizedItems.length,
+              amount: totalAmt,
+              subtotal: Number(b.subtotal || totalAmt),
+              paid: false,
+              locked: false,
+              items: normalizedItems
+            };
+            if (container && !document.getElementById(`bill-card-${key}`)) {
+              const card = document.createElement('div');
+              card.id = `bill-card-${key}`;
+              card.onclick = () => selectAwaitingBill(key);
+              card.className = 'awaiting-bill-card p-3 rounded-xl border border-slate-200 bg-white cursor-pointer transition shadow-2xs space-y-1.5';
+              card.innerHTML = `
+                <div class="flex items-center justify-between">
+                  <span class="font-mono font-bold text-xs text-slate-900">${key} · ${b.version || 'V1'}</span>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">Unpaid</span>
+                </div>
+                <div>
+                  <p class="font-bold text-slate-900 text-xs">${b.customer || 'Walk-in Customer'}</p>
+                  <p class="text-[11px] text-slate-500">${b.visit || 'Direct Counter'} · ${b.driverName || 'Walk-in'}</p>
+                  <p class="text-[10px] text-slate-400">${normalizedItems.length} items · ${b.staff || 'Counter B01'}</p>
+                </div>
+                <p class="text-sm font-black font-mono text-slate-900 pt-0.5">₹${totalAmt.toLocaleString('en-IN')}</p>`;
+              container.prepend(card);
+            }
+          });
+        }
+      } catch (e) {}
     }
 
     // Select an awaiting bill
@@ -2750,6 +2819,14 @@
       if (PENDING_BILLS[selectedBillKey]) {
         PENDING_BILLS[selectedBillKey].paid = true;
       }
+      const paidCard = document.getElementById(`bill-card-${selectedBillKey}`);
+      if (paidCard) {
+        const badge = paidCard.querySelector('span.px-2.py-0\\.5');
+        if (badge) {
+          badge.className = 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800';
+          badge.innerText = 'Paid';
+        }
+      }
       renderPendingPaymentsTable();
 
       if (PAID_BILLS[selectedBillKey]) {
@@ -2758,6 +2835,161 @@
         PAID_BILLS[selectedBillKey].incentiveStatus = 'pending';
       }
       renderPaidBillsTable();
+
+      // Interconnect: update sent-to-cash, paid bills, guide orders, delivery queue & backend stock
+      try {
+        const nowTime = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+        const receiptNo = 'RCPT-' + String(Date.now()).slice(-6);
+
+        // 1. Mark bill paid in ayurgreen_sent_to_cash_bills
+        const sentBills = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+        if (Array.isArray(sentBills)) {
+          sentBills.forEach(sb => {
+            if ((sb.id || sb.billNo) === data.id || String(sb.id || '') === String(selectedBillKey)) {
+              sb.status = 'Paid';
+              sb.paymentMethod = method;
+              sb.paidAt = nowTime;
+              sb.receiptNo = receiptNo;
+            }
+          });
+          localStorage.setItem('ayurgreen_sent_to_cash_bills', JSON.stringify(sentBills));
+        }
+
+        // 2. Append to ayurgreen_paid_bills (with editable per-role incentive rules)
+        const paidList = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        let incRatePct = 5;
+        let roleRates = { DRIVER: { enabled: true, ratePct: 5 }, GUIDE: { enabled: true, ratePct: 2 }, DOCTOR: { enabled: true, ratePct: 5 } };
+        try {
+          const rObj = JSON.parse(localStorage.getItem('ayurgreen_incentive_rules_v1') || '{}');
+          if (rObj && rObj.ratePct !== undefined) incRatePct = Number(rObj.ratePct) || 5;
+          if (rObj && rObj.roleRates) roleRates = { ...roleRates, ...rObj.roleRates };
+        } catch (e) {}
+        const billAmt = Number(data.amount || 0);
+        const hasDriver = data.driverId && data.driverId !== 'WALK-IN' && data.driverId !== '-';
+        const drvRate = roleRates.DRIVER && roleRates.DRIVER.enabled ? Number(roleRates.DRIVER.ratePct ?? incRatePct) : 0;
+        const calcIncentive = hasDriver ? Math.round((billAmt * drvRate) / 100) : 0;
+        const roleIncentives = { DRIVER: calcIncentive };
+        Object.keys(roleRates).forEach(rk => {
+          if (rk === 'DRIVER') return;
+          const rr = roleRates[rk];
+          roleIncentives[rk] = rr && rr.enabled ? Math.round((billAmt * Number(rr.ratePct || 0)) / 100) : 0;
+        });
+        const paidRecord = {
+          id: data.id,
+          billNo: data.id,
+          receiptNo,
+          customer: data.customer,
+          customerName: (data.customer || 'Walk-in').split('·')[0].trim(),
+          visit: data.visit,
+          visitDriver: `${data.group || 'COUNTER'} · ${data.driverName || 'Walk-in'}`,
+          driver: data.driver,
+          driverName: data.driverName || 'Walk-in',
+          driverId: data.driverId || 'WALK-IN',
+          guide: data.guide || '',
+          entry_staffName: data.entry_staffName || '',
+          billing_staffName: data.billing_staffName || '',
+          cashierName: "{{ current_user.full_name if current_user is defined and current_user else 'Cashier' }}",
+          group: data.group || 'COUNTER',
+          amount: billAmt,
+          driverIncentive: calcIncentive,
+          roleIncentives,
+          incentiveStatus: calcIncentive > 0 ? 'Pending' : 'None',
+          paymentMethod: method,
+          paidTime: nowTime,
+          items: data.items || []
+        };
+        if (Array.isArray(paidList) && !paidList.some(p => (p.id || p.billNo) === data.id)) {
+          paidList.unshift(paidRecord);
+          localStorage.setItem('ayurgreen_paid_bills', JSON.stringify(paidList));
+        }
+
+        // 3. Mark guide assistance order Paid if linked
+        if (data.orderNo) {
+          const guideOrders = JSON.parse(localStorage.getItem('ayurgreen_guide_assistance_orders_v1') || '[]');
+          if (Array.isArray(guideOrders)) {
+            guideOrders.forEach(go => {
+              if (go.orderNo === data.orderNo) {
+                go.status = 'Paid';
+                go.statusSub = `${data.orderNo} · Paid`;
+              }
+            });
+            localStorage.setItem('ayurgreen_guide_assistance_orders_v1', JSON.stringify(guideOrders));
+          }
+        }
+
+        // 4. Auto-create Delivery / Packing order in ayurgreen_delivery_orders_v1
+        const deliveryOrders = JSON.parse(localStorage.getItem('ayurgreen_delivery_orders_v1') || '[]');
+        const billRef = `${data.id} · V1`;
+        if (Array.isArray(deliveryOrders) && !deliveryOrders.some(d => d.billNo === billRef || d.receiptNo === receiptNo)) {
+          deliveryOrders.unshift({
+            orderId: 'DO-' + String(Date.now()).slice(-6),
+            billNo: billRef,
+            receiptLookupRef: `${data.id}-V1`,
+            receiptNo,
+            customer: (data.customer || 'Walk-in Customer').split('·')[0].trim(),
+            customerLabel: data.customerLabel || 'Counter sale',
+            visitCode: data.group || 'COUNTER',
+            driver: `${data.driverName || 'Walk-in'} (${data.driverId || 'WALK-IN'})`,
+            driverShort: data.driverName || 'Walk-in',
+            vehicle: data.visit || 'Direct Counter',
+            assignedStaff: data.guide || 'Counter B01',
+            phone: (data.customer || '').split('·')[1]?.trim() || '-',
+            paymentMethod: `Paid · ${method}`,
+            paidAmount: Number(data.amount || 0),
+            paidAt: nowTime,
+            packages: 1,
+            status: 'To prepare',
+            statusNote: 'Auto-created from paid bill',
+            readyAt: nowTime,
+            handedOverAt: '',
+            handedOverBy: 'Sreejith · D01',
+            issue: '',
+            items: (data.items || []).map(it => ({
+              sku: it.sku || '-',
+              name: it.name,
+              qty: Number(it.qty || 1),
+              checked: 0
+            }))
+          });
+          localStorage.setItem('ayurgreen_delivery_orders_v1', JSON.stringify(deliveryOrders));
+        }
+
+        // 5. Best-effort backend SQLite sale deduction for real catalog SKUs (via /api/v1/batches/product/{id})
+        (async () => {
+          try {
+            const pRes = await fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' });
+            if (!pRes.ok) return;
+            const prods = await pRes.json();
+            for (let idx = 0; idx < (data.items || []).length; idx++) {
+              const it = data.items[idx];
+              const match = prods.find(p => p.sku === it.sku);
+              if (!match) continue;
+              const bRes = await fetch(`/api/v1/batches/product/${match.id}`, { credentials: 'same-origin' });
+              if (!bRes.ok) continue;
+              const batches = await bRes.json();
+              const batch = Array.isArray(batches) && batches.find(b => Number(b.available_quantity || b.quantity || 0) > 0) || (batches && batches[0]);
+              if (!batch) continue;
+              const qty = Math.max(1, Number(it.qty || 1));
+              const unitPrice = Math.max(1, Number(it.amount || 0) / qty);
+              await fetch('/api/v1/stock-controls/sales/events', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({
+                  external_bill_id: String(data.id),
+                  revision: 1,
+                  line_id: `${data.id}-${idx + 1}`,
+                  product_id: match.id,
+                  batch_id: batch.id,
+                  quantity: qty,
+                  price_snapshot: unitPrice,
+                  is_paid: true
+                })
+              });
+            }
+          } catch (err) {}
+        })();
+      } catch (e) {}
 
       showToast(`Payment of ₹${data.amount.toLocaleString('en-IN')} recorded successfully via ${method}`, 'success');
     }
@@ -2990,9 +3222,21 @@
       renderPaidBillsTable();
       handleHashRoute();
       const urlParams = new URLSearchParams(window.location.search);
-      const targetBill = urlParams.get('bill') || '8126';
+      let firstLiveBill = null;
+      try {
+        const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+        const firstUnpaid = Array.isArray(sentList) ? sentList.find(b => b && b.status !== 'Paid') : null;
+        if (firstUnpaid) firstLiveBill = String(firstUnpaid.id || firstUnpaid.billNo);
+      } catch (e) {}
+      const targetBill = urlParams.get('bill') || firstLiveBill || '8126';
       selectAwaitingBill(targetBill);
       calculateCashChange();
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'ayurgreen_sent_to_cash_bills') {
+          loadStoredBills();
+          renderPendingPaymentsTable();
+        }
+      });
     });
   </script>
 </body>

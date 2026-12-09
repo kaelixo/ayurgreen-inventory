@@ -180,6 +180,9 @@
             <button onclick="clearBillSelection();" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition shadow-2xs">
               Clear selection
             </button>
+            <button onclick="resetToDirectWalkIn();" class="px-3.5 py-2 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-xl transition shadow-2xs">
+              Walk-in / No driver
+            </button>
           </div>
           <button onclick="transitionToState('state-2-sent-to-cash');" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2">
             <span>→ Save &amp; Send to Cash Section</span>
@@ -204,7 +207,7 @@
 
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2.5">
-            <span class="text-lg font-black font-mono text-slate-900">BILL-008126</span>
+            <span id="state-2-bill-id" class="text-lg font-black font-mono text-slate-900">BILL-008126</span>
             <span class="px-2 py-0.5 rounded text-xs font-bold bg-blue-100 text-blue-800">Version 1</span>
           </div>
           <span id="state-2-header-total" class="text-2xl font-black font-mono text-slate-900">₹1,000</span>
@@ -329,11 +332,144 @@
 <script>
   const BILLING_ORDERS = {};
   const ENTRY_VISITS_STORAGE_KEY = 'ayurgreen_entry_visits_v1';
+  const GUIDE_ASSIST_ORDERS_KEY = 'ayurgreen_guide_assistance_orders_v1';
   let ACTIVE_GROUPS = [];
   let currentSelectedGroup = null;
   let currentSelectedOrderId = 'COUNTER-BILL';
   let currentBillItems = [];
   let PRODUCT_CATALOG = [];
+
+  function loadReadyOrdersFromGuides(filterGroupCode) {
+    Object.keys(BILLING_ORDERS).forEach(k => delete BILLING_ORDERS[k]);
+    const targetCode = filterGroupCode || (currentSelectedGroup ? currentSelectedGroup.code : null);
+
+    let guideOrders = [];
+    let sentBills = [];
+    let heldBills = [];
+    try { guideOrders = JSON.parse(localStorage.getItem(GUIDE_ASSIST_ORDERS_KEY) || '[]'); } catch (e) {}
+    try { sentBills = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]'); } catch (e) {}
+    try { heldBills = typeof getHeldDrafts === 'function' ? getHeldDrafts() : []; } catch (e) {}
+
+    // 1. Add Guide Assistance orders
+    (Array.isArray(guideOrders) ? guideOrders : []).forEach(o => {
+      if (!o) return;
+      const gCode = o.groupCode || '';
+      if (targetCode && gCode && gCode !== targetCode) return;
+      if (!targetCode && o.status === 'Paid') return;
+      const grp = ACTIVE_GROUPS.find(g => g.code === (gCode || targetCode));
+      BILLING_ORDERS[o.orderNo] = {
+        id: o.orderNo,
+        group: gCode || targetCode || 'COUNTER',
+        title: grp ? `Visit ${grp.code} · ${grp.vehicleType || 'Group'} (${grp.guests || 1} guests)` : `Guide Order · ${o.orderNo}`,
+        driver: grp ? `${grp.driver} (${grp.driverId || '-'}) · ${grp.vehicle || '-'}` : 'Guide Purchase Assistance',
+        staff: grp && grp.staff ? `Staff: ${grp.staff} · Order ${o.orderNo}` : `Guide order ${o.orderNo}`,
+        customerName: o.customerName || 'Walk-in Customer',
+        customerPhone: o.phone || '',
+        status: o.status || 'Ready',
+        items: (o.items || []).map(it => ({
+          sku: it.sku,
+          name: it.name,
+          unitPrice: Number(it.price || it.unitPrice || 0),
+          qty: Number(it.qty || 1)
+        }))
+      };
+    });
+
+    // 2. If a specific driver/group is chosen, include existing bills + guest customer slots for that driver
+    if (targetCode) {
+      const grp = ACTIVE_GROUPS.find(g => g.code === targetCode) || currentSelectedGroup;
+      (Array.isArray(sentBills) ? sentBills : []).forEach(b => {
+        if (!b || b.group !== targetCode) return;
+        const bid = b.billNo || b.id;
+        BILLING_ORDERS[bid] = {
+          id: bid,
+          group: targetCode,
+          title: grp ? `Visit ${grp.code} · ${grp.vehicleType || 'Group'} (${grp.guests || 1} guests)` : `Visit ${targetCode}`,
+          driver: b.driver || (grp ? `${grp.driver} (${grp.driverId || '-'}) · ${grp.vehicle || '-'}` : '-'),
+          staff: grp && grp.staff ? `Staff: ${grp.staff} · ${bid}` : `Bill ${bid}`,
+          customerName: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Customer'),
+          customerPhone: b.phone || '',
+          status: b.status || 'Awaiting payment',
+          items: (b.items || []).map(it => ({
+            sku: it.sku,
+            name: it.name,
+            unitPrice: Number(it.unitPrice || (Number(it.amount || 0) / Math.max(1, Number(it.qty || 1)))),
+            qty: Number(it.qty || 1)
+          }))
+        };
+      });
+
+      (Array.isArray(heldBills) ? heldBills : []).forEach(d => {
+        if (!d || d.groupCode !== targetCode) return;
+        BILLING_ORDERS[d.draftNo] = {
+          id: d.draftNo,
+          group: targetCode,
+          title: grp ? `Visit ${grp.code} · ${grp.vehicleType || 'Group'} (${grp.guests || 1} guests)` : `Visit ${targetCode}`,
+          driver: grp ? `${grp.driver} (${grp.driverId || '-'}) · ${grp.vehicle || '-'}` : (d.visitDriver || '-'),
+          staff: `Held draft · ${d.draftNo}`,
+          customerName: d.customerName || 'Customer',
+          customerPhone: d.phone || '',
+          status: 'Held',
+          items: Array.isArray(d.items) ? d.items : []
+        };
+      });
+
+      const existingCount = Object.values(BILLING_ORDERS).filter(o => o.group === targetCode).length;
+      const totalGuests = Math.max(1, Number(grp ? grp.guests : 1));
+      const maxSlots = Math.min(totalGuests, 12);
+      for (let i = existingCount + 1; i <= maxSlots; i++) {
+        const num = String(i).padStart(2, '0');
+        const slotId = `${targetCode}-C${num}`;
+        BILLING_ORDERS[slotId] = {
+          id: slotId,
+          group: targetCode,
+          title: grp ? `Visit ${grp.code} · ${grp.vehicleType || 'Group'} (${grp.guests || 1} guests)` : `Visit ${targetCode}`,
+          driver: grp ? `${grp.driver} (${grp.driverId || '-'}) · ${grp.vehicle || '-'}` : '-',
+          staff: grp ? `${grp.service || 'Purchase only'}${grp.staff ? ' · Staff: ' + grp.staff : ' · Awaiting staff'}` : '-',
+          customerName: `Customer ${num}`,
+          customerPhone: '',
+          status: 'Ready',
+          items: []
+        };
+      }
+    }
+
+    const container = document.getElementById('ready-orders-container');
+    const countLabel = document.getElementById('ready-orders-count-label');
+    const orderList = Object.values(BILLING_ORDERS);
+    if (countLabel) {
+      countLabel.innerText = targetCode
+        ? `${orderList.length} ${orderList.length === 1 ? 'customer' : 'customers'} · Visit ${targetCode}`
+        : `${orderList.length} ${orderList.length === 1 ? 'ready order' : 'ready orders'}`;
+    }
+    if (!container) return;
+
+    if (orderList.length === 0) {
+      container.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-200 bg-slate-50/50 text-center text-xs text-slate-400">Select a driver on the left to see their customers, or scan products on the right for a direct counter bill.</div>`;
+      return;
+    }
+
+    container.innerHTML = orderList.map(o => {
+      const totalAmt = o.items.reduce((s, it) => s + (it.qty * it.unitPrice), 0);
+      const isSel = currentSelectedOrderId === o.id;
+      const cardCls = isSel ? 'border-2 border-emerald-600 bg-emerald-50/30' : 'border border-slate-200 bg-white hover:border-emerald-300';
+      const badgeCls = isSel
+        ? 'bg-emerald-100 text-emerald-800'
+        : (o.status === 'Paid' ? 'bg-emerald-50 text-emerald-700' : (o.status === 'Awaiting payment' ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'));
+      return `
+        <div id="order-card-${o.id}" onclick="selectOrder('${o.id}')" class="order-item cursor-pointer rounded-xl p-3 transition shadow-2xs ${cardCls}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-slate-900">${o.customerName}</span>
+            <span class="order-status-badge px-2 py-0.5 rounded text-[10px] font-semibold ${badgeCls}">${isSel ? 'Selected' : o.status}</span>
+          </div>
+          <div class="mt-1 flex items-center justify-between text-[11px] text-slate-500">
+            <span class="font-mono font-semibold">${o.id} · ${o.group}</span>
+            <span class="font-bold text-slate-800">${totalAmt > 0 ? '₹' + totalAmt.toLocaleString('en-IN') : 'New bill'}</span>
+          </div>
+          <p class="mt-1 text-[10px] text-slate-400">${o.items.length > 0 ? o.items.length + ' items · ' : ''}${o.staff}</p>
+        </div>`;
+    }).join('');
+  }
 
   function loadActiveCustomerGroups() {
     try {
@@ -451,6 +587,7 @@
   function selectGroup(groupId) {
     const group = ACTIVE_GROUPS.find(g => g.code === groupId) || null;
     currentSelectedGroup = group;
+    currentSelectedOrderId = 'COUNTER-BILL';
     selectGroupUI(groupId);
     if (group) {
       const titleEl = document.getElementById('cb-header-title');
@@ -460,9 +597,8 @@
       if (driverEl) driverEl.innerText = `${group.driver} (${group.driverId || '-'}) · ${group.vehicle || '-'}`;
       if (staffEl) staffEl.innerText = `${group.service || 'Purchase only'}${group.staff ? ' · Staff: ' + group.staff : ' · Awaiting staff'}`;
     }
+    loadReadyOrdersFromGuides(groupId);
     filterReadyOrders(groupId);
-    const matchingOrderId = Object.keys(BILLING_ORDERS).find(id => BILLING_ORDERS[id].group === groupId);
-    if (matchingOrderId) selectOrder(matchingOrderId);
     showToast(`Switched to Group ${groupId}`, 'info');
   }
 
@@ -568,6 +704,23 @@
     showToast('Cleared current bill items. Ready to scan new items.', 'info');
   }
 
+  function resetToDirectWalkIn() {
+    currentSelectedGroup = null;
+    currentSelectedOrderId = 'COUNTER-BILL';
+    document.querySelectorAll('.group-item').forEach(card => {
+      card.classList.remove('border-2', 'border-emerald-600', 'bg-emerald-50/30');
+      card.classList.add('border', 'border-slate-200', 'bg-white');
+    });
+    const titleEl = document.getElementById('cb-header-title');
+    const driverEl = document.getElementById('cb-header-driver');
+    const staffEl = document.getElementById('cb-header-staff');
+    if (titleEl) titleEl.innerText = 'Direct Counter Bill';
+    if (driverEl) driverEl.innerText = 'Counter B01 · Walk-in / Direct sale (No driver)';
+    if (staffEl) staffEl.innerText = '₹0 driver incentive · Live inventory catalog connected';
+    loadReadyOrdersFromGuides(null);
+    showToast('Switched to Walk-in / Direct Counter Bill', 'info');
+  }
+
   function transitionToState(stateId) {
     document.querySelectorAll('.billing-state').forEach(el => el.classList.add('hidden'));
     const target = document.getElementById(stateId);
@@ -594,23 +747,37 @@
       }
 
       const generatedBillId = 'BILL-' + String(Date.now()).slice(-6);
+      const state2BillIdEl = document.getElementById('state-2-bill-id');
+      if (state2BillIdEl) state2BillIdEl.innerText = generatedBillId;
       try {
         const custName = (document.getElementById('cust-name')?.value || '').trim() || 'Walk-in Customer';
         const custPhone = (document.getElementById('cust-phone')?.value || '').trim() || '-';
         const billToCash = {
           id: generatedBillId,
+          billNo: generatedBillId,
           version: 'Version 1',
           customer: `${custName} · ${custPhone}`,
-          customerLabel: currentSelectedGroup ? `Visit ${currentSelectedGroup.code} · ${currentSelectedGroup.vehicle}` : 'Counter B01 · Direct bill',
+          customerName: custName,
+          phone: custPhone,
+          customerLabel: currentSelectedGroup ? `Visit ${currentSelectedGroup.code} · ${currentSelectedGroup.vehicle}` : 'Counter B01 · Direct walk-in bill',
           visit: currentSelectedGroup ? `Visit ${currentSelectedGroup.code}` : 'Direct Counter',
-          driver: currentSelectedGroup ? `${currentSelectedGroup.driver} · ${currentSelectedGroup.vehicle}` : 'Counter B01',
-          driverName: currentSelectedGroup ? currentSelectedGroup.driver : 'Direct',
-          driverId: currentSelectedGroup ? (currentSelectedGroup.driverId || '-') : '-',
+          visitDriver: currentSelectedGroup ? `${currentSelectedGroup.code} · ${currentSelectedGroup.driver}` : 'Direct Walk-in',
+          driver: currentSelectedGroup ? `${currentSelectedGroup.driver} · ${currentSelectedGroup.vehicle}` : 'Counter B01 (Walk-in)',
+          driverName: currentSelectedGroup ? currentSelectedGroup.driver : 'Walk-in',
+          driverId: currentSelectedGroup ? (currentSelectedGroup.driverId || '-') : 'WALK-IN',
           group: currentSelectedGroup ? currentSelectedGroup.code : 'COUNTER',
+          guide: currentSelectedGroup && currentSelectedGroup.staff ? currentSelectedGroup.staff : 'Counter B01',
+          entry_staffName: currentSelectedGroup && currentSelectedGroup.entryStaff ? currentSelectedGroup.entryStaff : '',
+          billing_staffName: "{{ current_user.full_name if current_user is defined and current_user else 'Counter B01' }}",
+          staff: 'Counter B01',
+          counter: 'C01',
+          status: 'Awaiting payment',
+          sentAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }),
+          orderNo: currentSelectedOrderId && currentSelectedOrderId !== 'COUNTER-BILL' ? currentSelectedOrderId : null,
           amount: subtotal,
           subtotal: subtotal,
           driverIncentive: 0,
-          items: currentBillItems.map(i => ({ name: i.name, sku: i.sku, qty: i.qty, amount: i.qty * i.unitPrice }))
+          items: currentBillItems.map(i => ({ name: i.name, sku: i.sku, qty: i.qty, unitPrice: i.unitPrice, amount: i.qty * i.unitPrice, total: i.qty * i.unitPrice }))
         };
         const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
         sentList.unshift(billToCash);
@@ -755,11 +922,13 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     loadActiveCustomerGroups();
+    loadReadyOrdersFromGuides();
     await loadBillingCatalog();
     renderCurrentBillTable();
 
     window.addEventListener('storage', (ev) => {
       if (ev.key === ENTRY_VISITS_STORAGE_KEY) loadActiveCustomerGroups();
+      if (ev.key === GUIDE_ASSIST_ORDERS_KEY) loadReadyOrdersFromGuides();
     });
 
     const params = new URLSearchParams(window.location.search);

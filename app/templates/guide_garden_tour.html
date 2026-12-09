@@ -140,11 +140,21 @@
       v.purchaseStatus = 'In progress';
       v.note = document.getElementById('gt-staff-note')?.value || v.note;
       saveGuideVisits(visits);
+
+      if (typeof pushStaffMessage === 'function') {
+        pushStaffMessage({
+          target: 'entry_staff',
+          visitCode: v.code,
+          staffName: v.staff || 'Assigned staff',
+          title: `Guidance session completed · ${v.code}`,
+          body: `${v.staff || 'Assigned staff'} completed garden guidance for ${v.driver} (${v.passengers} passengers).`
+        });
+      }
     }
-    showToast(`Garden tour completed for ${activeTourVisitCode}`);
+    showToast(`Guidance completed for ${activeTourVisitCode} · Message sent to Entry Staff`);
     setTimeout(() => {
       window.location.href = `/assigned-staff/purchase-assistance?visit=${encodeURIComponent(activeTourVisitCode)}`;
-    }, 450);
+    }, 550);
   }
 </script>
 {% endblock %}

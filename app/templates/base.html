@@ -179,6 +179,11 @@
           <span>Settings</span>
         </a>
         {% endif %}
+
+        <a href="/my-incentives" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition {{ 'bg-[#1d5341] text-white font-semibold shadow-sm' if active_tab == 'my-incentives' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+          <i class="fa-solid fa-award w-4 text-center {{ 'text-emerald-400' if active_tab == 'my-incentives' else 'text-slate-400' }}"></i>
+          <span>My incentives</span>
+        </a>
       </nav>
     </div>
 

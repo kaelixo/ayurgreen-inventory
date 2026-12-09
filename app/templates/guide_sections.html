@@ -86,31 +86,54 @@
 
   {% else %}
   <div>
-    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Notifications</h2>
-    <p class="text-sm font-medium text-slate-500 mt-1">Entry desk group assignments and visit updates.</p>
+  <div class="flex items-start justify-between gap-3">
+    <div>
+      <h2 class="text-2xl font-black text-slate-900 tracking-tight">Notifications</h2>
+      <p class="text-sm font-medium text-slate-500 mt-1">Entry desk group assignments and visit updates.</p>
+    </div>
+    <button type="button" onclick="markAllGuideNotifsRead()" class="px-3.5 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs cursor-pointer">
+      Mark all read
+    </button>
   </div>
 
-  <div class="space-y-3">
-    <div class="p-4 rounded-2xl bg-amber-50/85 border border-amber-200/80 flex items-start justify-between gap-3">
-      <div class="flex items-start gap-3">
-        <i class="fa-regular fa-bell text-amber-700 mt-0.5"></i>
-        <div class="text-xs space-y-0.5">
-          <p class="font-bold text-amber-900">New group assigned · B30</p>
-          <p class="text-amber-800">Rajan George · 18 passengers · Garden Tour + Purchase Assistance</p>
-          <p class="text-[11px] text-amber-700/85">Assigned 2:42 PM · Entry Desk E01</p>
-        </div>
-      </div>
-      <a href="/assigned-staff/garden-tours?visit=B30" class="px-3 py-1.5 bg-[#13382c] text-white text-[11px] font-bold rounded-lg shrink-0">Open tour</a>
-    </div>
-
-    <div class="p-4 rounded-2xl bg-white border border-slate-200/90 flex items-start gap-3 text-xs">
-      <i class="fa-regular fa-circle-check text-emerald-700 mt-0.5"></i>
-      <div class="space-y-0.5">
-        <p class="font-bold text-slate-900">Visit B24 completed</p>
-        <p class="text-slate-500">All customer orders settled at Cash Counter C01.</p>
-      </div>
-    </div>
-  </div>
+  <div id="gs-notifications-list" class="space-y-3"></div>
+  <script>
+    function renderGuideNotificationsList() {
+      const box = document.getElementById('gs-notifications-list');
+      if (!box || typeof getStaffMessages !== 'function') return;
+      const msgs = getStaffMessages('assigned_staff');
+      if (msgs.length === 0) {
+        box.innerHTML = `<div class="p-6 rounded-2xl bg-white border border-slate-200 text-center text-xs text-slate-400">No messages from Entry Desk yet.</div>`;
+        return;
+      }
+      box.innerHTML = msgs.map(m => {
+        const cls = m.read ? 'bg-white border-slate-200/90' : 'bg-amber-50/85 border-amber-200/80';
+        const titleCls = m.read ? 'text-slate-900' : 'text-amber-900';
+        const bodyCls = m.read ? 'text-slate-600' : 'text-amber-800';
+        return `
+          <div class="p-4 rounded-2xl border flex items-start justify-between gap-3 ${cls}">
+            <div class="flex items-start gap-3">
+              <i class="fa-regular fa-bell ${m.read ? 'text-slate-400' : 'text-amber-700'} mt-0.5"></i>
+              <div class="text-xs space-y-0.5">
+                <p class="font-bold ${titleCls}">${m.title}</p>
+                <p class="${bodyCls}">${m.body}</p>
+                <p class="text-[11px] text-slate-400">${m.time || 'Today'} · ${m.read ? 'Read' : 'Unread'}</p>
+              </div>
+            </div>
+            ${m.visitCode ? `<a href="/assigned-staff/garden-tours?visit=${encodeURIComponent(m.visitCode)}" class="px-3 py-1.5 bg-[#13382c] text-white text-[11px] font-bold rounded-lg shrink-0">Open tour</a>` : ''}
+          </div>`;
+      }).join('');
+    }
+    function markAllGuideNotifsRead() {
+      if (typeof markStaffMessagesRead === 'function') markStaffMessagesRead('assigned_staff');
+      renderGuideNotificationsList();
+      showToast('All notifications marked read');
+    }
+    document.addEventListener('DOMContentLoaded', renderGuideNotificationsList);
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === 'ayurgreen_staff_messages_v1') renderGuideNotificationsList();
+    });
+  </script>
   {% endif %}
 </div>
 {% endblock %}

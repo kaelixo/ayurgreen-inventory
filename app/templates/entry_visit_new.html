@@ -69,7 +69,17 @@
 
           <!-- Card 1: 1. Driver identification -->
           <div class="bg-white rounded-2xl border border-slate-200/90 shadow-2xs p-6 space-y-4">
-            <h3 class="text-sm font-bold text-slate-900">1. Driver identification</h3>
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-sm font-bold text-slate-900">1. Driver identification</h3>
+              <button
+                id="na-walkin-toggle"
+                type="button"
+                onclick="toggleWalkInMode()"
+                class="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold text-slate-700 transition cursor-pointer"
+              >
+                Walk-in / No driver
+              </button>
+            </div>
 
             <div>
               <label for="na-mobile-input" class="block text-xs font-bold text-slate-700 mb-1.5">
@@ -331,6 +341,47 @@
 
     let selectedDriver = { name: 'Pradeep Nair', id: 'DR-00136' };
     let selectedService = 'garden'; // 'garden' | 'purchase'
+    let isWalkInMode = false;
+
+    function toggleWalkInMode() {
+      isWalkInMode = !isWalkInMode;
+      const btn = document.getElementById('na-walkin-toggle');
+      const mobileInput = document.getElementById('na-mobile-input');
+      const vehicleInput = document.getElementById('na-vehicle-input');
+      const vehicleType = document.getElementById('na-vehicle-type');
+      const identityEl = document.getElementById('na-driver-identity');
+
+      if (isWalkInMode) {
+        if (btn) {
+          btn.className = 'px-3 py-1.5 rounded-xl border border-emerald-600 bg-[#13382c] text-white text-xs font-bold transition cursor-pointer';
+          btn.textContent = 'Walk-in / No driver (Active)';
+        }
+        selectedDriver = { name: 'Walk-in Customer', id: 'WALK-IN' };
+        if (identityEl) identityEl.textContent = 'Walk-in Customer · No driver';
+        if (mobileInput) { mobileInput.value = ''; mobileInput.placeholder = 'Optional for walk-in'; }
+        if (vehicleInput) { vehicleInput.value = 'WALK-IN'; }
+        if (vehicleType && ![...vehicleType.options].some(o => o.value === 'Walk-in')) {
+          const opt = document.createElement('option');
+          opt.value = 'Walk-in';
+          opt.textContent = 'Walk-in (No vehicle)';
+          vehicleType.appendChild(opt);
+        }
+        if (vehicleType) vehicleType.value = 'Walk-in';
+        showToast('Walk-in mode enabled (₹0 driver incentive)');
+      } else {
+        if (btn) {
+          btn.className = 'px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-xs font-bold text-slate-700 transition cursor-pointer';
+          btn.textContent = 'Walk-in / No driver';
+        }
+        selectedDriver = { name: 'Pradeep Nair', id: 'DR-00136' };
+        if (identityEl) identityEl.textContent = 'Pradeep Nair · DR-00136';
+        if (mobileInput) { mobileInput.value = '+91 98765 00210'; }
+        if (vehicleInput) { vehicleInput.value = 'KL 05 MN 4521'; }
+        if (vehicleType) vehicleType.value = 'Sedan';
+        showToast('Switched back to driver arrival mode');
+      }
+      syncArrivalSummary();
+    }
 
     function showToast(msg) {
       const t = document.getElementById('na-toast');
@@ -399,7 +450,7 @@
         document.getElementById('na-sum-pax').textContent = `${pax} / ${pax}`;
         document.getElementById('na-sum-rates').textContent = `₹${std.toLocaleString('en-IN')} / ₹${conc.toLocaleString('en-IN')}`;
         document.getElementById('na-sum-cash').textContent = `₹${conc.toLocaleString('en-IN')}`;
-        document.getElementById('na-sum-credit').textContent = `₹${conc.toLocaleString('en-IN')} unpaid`;
+        document.getElementById('na-sum-credit').textContent = isWalkInMode ? '₹0 (Walk-in)' : `₹${conc.toLocaleString('en-IN')} unpaid`;
       } else {
         document.getElementById('na-sum-pax').textContent = `${pax} / 0`;
         document.getElementById('na-sum-rates').textContent = '₹0 / ₹0';
@@ -454,7 +505,7 @@
       const vType = document.getElementById('na-vehicle-type')?.value || 'Sedan';
       const pax = Math.max(1, parseInt(document.getElementById('na-passengers-input')?.value || '4', 10) || 4);
       const serviceText = selectedService === 'garden' ? 'Garden + purchase' : 'Purchase only';
-      const prefix = vType === 'Bus' || vType === 'Mini bus' ? 'B' : (vType === 'Van' ? 'V' : 'S');
+      const prefix = isWalkInMode ? 'W' : (vType === 'Bus' || vType === 'Mini bus' ? 'B' : (vType === 'Van' ? 'V' : 'S'));
       const code = `${prefix}${31 + existing.length}`;
       const nowTime = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
 
@@ -463,11 +514,13 @@
         arrival: nowTime,
         driver: selectedDriver.name,
         driverId: selectedDriver.id,
+        isWalkIn: isWalkInMode,
         mobile: mobile.replace(/\D/g, '').slice(-10) || mobile,
-        vehicle,
-        vehicleType: vType,
+        vehicle: isWalkInMode ? 'WALK-IN' : vehicle,
+        vehicleType: isWalkInMode ? 'Walk-in' : vType,
         guests: pax,
         service: serviceText,
+        entryStaff: "{{ current_user.full_name if current_user is defined and current_user else 'Entry Staff' }}",
         staff: '',
         status: 'Awaiting staff',
         tone: 'amber'

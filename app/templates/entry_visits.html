@@ -32,9 +32,19 @@
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
           <span>Idukki · Main store</span>
         </span>
-        <button type="button" onclick="showToast('Entry notifications active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer">
-          <i class="fa-regular fa-bell text-sm"></i>
-        </button>
+        <div class="relative">
+          <button type="button" onclick="toggleEntryNotifPanel()" class="relative p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition cursor-pointer" aria-label="Notifications">
+            <i class="fa-regular fa-bell text-sm"></i>
+            <span id="entry-notif-badge" class="hidden absolute -top-0.5 -right-0.5 px-1 min-w-[16px] h-4 rounded-full bg-amber-500 text-white text-[9px] font-black flex items-center justify-center">0</span>
+          </button>
+          <div id="entry-notif-panel" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+            <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-900">Messages from Assigned Staff</span>
+              <button type="button" onclick="markEntryMsgsRead()" class="text-[11px] font-bold text-emerald-700 hover:underline cursor-pointer">Mark all read</button>
+            </div>
+            <div id="entry-notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
         <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
           <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-200">
             {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'TG' }}
@@ -623,7 +633,61 @@
       openFindDriverDialog('+91 98765 00210');
     }
 
+    function getEntryStaffMessages() {
+      try {
+        const raw = localStorage.getItem('ayurgreen_staff_messages_v1');
+        const list = raw ? JSON.parse(raw) : [];
+        return Array.isArray(list) ? list.filter(m => m && m.target === 'entry_staff') : [];
+      } catch (e) { return []; }
+    }
+
+    function renderEntryNotifUI() {
+      const msgs = getEntryStaffMessages();
+      const unread = msgs.filter(m => !m.read);
+      const badge = document.getElementById('entry-notif-badge');
+      if (badge) {
+        badge.textContent = String(unread.length);
+        badge.classList.toggle('hidden', unread.length === 0);
+      }
+      const listEl = document.getElementById('entry-notif-list');
+      if (listEl) {
+        listEl.innerHTML = msgs.length === 0
+          ? `<div class="p-4 text-center text-slate-400">No messages from Assigned Staff yet.</div>`
+          : msgs.map(m => `
+            <div class="p-3 ${m.read ? 'bg-white' : 'bg-emerald-50/60'}">
+              <p class="font-bold text-slate-900">${m.title}</p>
+              <p class="text-[11px] text-slate-600 mt-0.5">${m.body}</p>
+              <p class="text-[10px] text-slate-400 mt-1">${m.time || 'Today'} · ${m.read ? 'Read' : 'Unread'}</p>
+            </div>`).join('');
+      }
+    }
+
+    function toggleEntryNotifPanel() {
+      renderEntryNotifUI();
+      const panel = document.getElementById('entry-notif-panel');
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function markEntryMsgsRead() {
+      try {
+        const all = JSON.parse(localStorage.getItem('ayurgreen_staff_messages_v1') || '[]');
+        if (Array.isArray(all)) {
+          all.forEach(m => { if (m && m.target === 'entry_staff') m.read = true; });
+          localStorage.setItem('ayurgreen_staff_messages_v1', JSON.stringify(all));
+        }
+      } catch (e) {}
+      renderEntryNotifUI();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+      renderEntryNotifUI();
+      window.addEventListener('storage', (ev) => {
+        if (ev.key === 'ayurgreen_staff_messages_v1') {
+          renderEntryNotifUI();
+          const latest = getEntryStaffMessages().find(m => !m.read);
+          if (latest) showToast(`${latest.title}: ${latest.body}`);
+        }
+      });
       const tab = new URLSearchParams(window.location.search).get('tab');
       if (tab && ['today', 'drivers', 'history'].includes(tab)) {
         switchEntrySubTab(tab);

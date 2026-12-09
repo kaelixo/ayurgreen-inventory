@@ -94,6 +94,7 @@ async def lifespan(app: FastAPI):
             ("latha", "Latha@Ayurgreen2026", "Latha Jose", "latha.jose@ayurgreen.com", "INVENTORY_MANAGER", True, "+91 98765 43213", "EMP-0104"),
             ("ahana", "Ahana@Ayurgreen2026", "Dr Ahana Salim", "ahana.salim@ayurgreen.com", "DOCTOR", True, "+91 98765 43214", "EMP-0105"),
             ("riya", "Riya@Ayurgreen2026", "Riya Joseph", "riya.jose@ayurgreen.com", "ENTRY_STAFF", False, "+91 98765 43215", "EMP-0106"),
+            ("anitha", "Anitha@Ayurgreen2026", "Anitha", "anitha.accounts@ayurgreen.com", "ACCOUNTS", True, "+91 98765 43216", "EMP-0107"),
         ]
         for uname, pwd, fname, email, rcode, active, phone, sref in staff_seeds:
             existing_staff = (await session.execute(select(User).where(User.username == uname))).scalar_one_or_none()
@@ -847,6 +848,60 @@ async def serve_data_cleanup(request: Request, db: AsyncSession = Depends(get_db
 @app.get("/reports", include_in_schema=False)
 async def serve_reports(request: Request, db: AsyncSession = Depends(get_db)):
     return await _render_manager_page(request, db, "reports.html", "reports", "Inventory & Purchase Reports - Ayurgreen Spices & Herbals")
+
+@app.get("/accounts", include_in_schema=False)
+@app.get("/driver-incentives", include_in_schema=False)
+@app.get("/super-admin/driver-incentives", include_in_schema=False)
+async def serve_accounts_overview(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "accounts_dashboard.html", "overview", "Driver Incentives · Accounts - Ayurgreen Spices & Herbals")
+
+@app.get("/accounts/ledger", include_in_schema=False)
+async def serve_accounts_ledger(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "accounts_dashboard.html", "ledger", "Driver Ledger · Accounts - Ayurgreen Spices & Herbals")
+
+@app.get("/accounts/payouts", include_in_schema=False)
+async def serve_accounts_payouts(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "accounts_dashboard.html", "payouts", "Payouts · Accounts - Ayurgreen Spices & Herbals")
+
+@app.get("/accounts/history", include_in_schema=False)
+async def serve_accounts_history(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "accounts_dashboard.html", "history", "Payout History · Accounts - Ayurgreen Spices & Herbals")
+
+@app.get("/accounts/holds", include_in_schema=False)
+async def serve_accounts_holds(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "accounts_dashboard.html", "holds", "Adjustments & Holds · Accounts - Ayurgreen Spices & Herbals")
+
+@app.get("/accounts/rules", include_in_schema=False)
+async def serve_accounts_rules(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(request, db, "accounts_dashboard.html", "rules", "Incentive Rules · Accounts - Ayurgreen Spices & Herbals")
+
+@app.get("/my-incentives", include_in_schema=False)
+@app.get("/entry-visits/my-incentives", include_in_schema=False)
+@app.get("/assigned-staff/my-incentives", include_in_schema=False)
+@app.get("/billing/my-incentives", include_in_schema=False)
+@app.get("/cash/my-incentives", include_in_schema=False)
+@app.get("/delivery/my-incentives", include_in_schema=False)
+async def serve_my_incentives(request: Request, db: AsyncSession = Depends(get_db)):
+    user = await get_manager_from_cookie(request, db)
+    if not user:
+        return RedirectResponse(url="/login", status_code=302)
+    path = request.url.path
+    back_map = {
+        "/entry-visits/my-incentives": ("/entry-visits", "Entry & Visits"),
+        "/assigned-staff/my-incentives": ("/assigned-staff", "Assigned Staff"),
+        "/billing/my-incentives": ("/billing", "Billing Counter"),
+        "/cash/my-incentives": ("/cash", "Cash Counter"),
+        "/delivery/my-incentives": ("/delivery", "Delivery Counter"),
+    }
+    back_url, ws_label = back_map.get(path, ("/dashboard", "Dashboard"))
+    return await _render_manager_page(
+        request,
+        db,
+        "my_incentives.html",
+        "my-incentives",
+        "My Incentives - Ayurgreen Spices & Herbals",
+        extra_context={"back_url": back_url, "workspace_label": ws_label},
+    )
 
 @app.get("/settings", include_in_schema=False)
 async def serve_settings(request: Request, db: AsyncSession = Depends(get_db)):

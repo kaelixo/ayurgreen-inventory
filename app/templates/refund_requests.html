@@ -570,6 +570,32 @@
         saveRefunds();
       }
 
+      // Sync returns submitted from /billing/returns ('ayurgreen_billing_returns')
+      try {
+        const billingReturns = JSON.parse(localStorage.getItem('ayurgreen_billing_returns') || '[]');
+        if (Array.isArray(billingReturns)) {
+          billingReturns.forEach(br => {
+            if (!br || !br.id) return;
+            if (!refundsData.some(r => r.id === br.id)) {
+              refundsData.unshift({
+                id: br.id,
+                billNo: br.billNo || '-',
+                customer: br.customer || 'Customer',
+                phone: br.phone || '-',
+                visitDriver: br.visitDriver || 'Billing Return',
+                returnedItems: br.itemsSummary || br.reason || 'Returned item',
+                refundAmount: Number(br.amount || 0),
+                method: br.refundMethod || 'Cash',
+                status: br.status === 'Completed' ? 'Refunded' : 'Awaiting approval',
+                requestedAt: br.date || 'Today',
+                reason: br.reason || 'Customer return from Billing'
+              });
+            }
+          });
+          localStorage.setItem('ayurgreen_refunds_records', JSON.stringify(refundsData));
+        }
+      } catch (e) {}
+
       renderTable();
       renderInspector();
       updateMetricCounters();
@@ -577,6 +603,18 @@
 
     function saveRefunds() {
       localStorage.setItem('ayurgreen_refunds_records', JSON.stringify(refundsData));
+      try {
+        const billingReturns = JSON.parse(localStorage.getItem('ayurgreen_billing_returns') || '[]');
+        if (Array.isArray(billingReturns) && billingReturns.length > 0) {
+          billingReturns.forEach(br => {
+            const match = refundsData.find(r => r.id === br.id);
+            if (match) {
+              if (match.status === 'Refunded' || match.status === 'Approved') br.status = 'Completed';
+            }
+          });
+          localStorage.setItem('ayurgreen_billing_returns', JSON.stringify(billingReturns));
+        }
+      } catch (e) {}
     }
 
     function updateMetricCounters() {

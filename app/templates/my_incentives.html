@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("My Incentives - Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <!-- LEFT SIDEBAR -->
+  <aside class="hidden lg:flex w-64 bg-[#123b2c] text-white flex-col justify-between shrink-0 h-screen sticky top-0 px-3 py-5">
+    <div>
+      <div class="px-3 mb-5">
+        <a href="{{ back_url | default('/dashboard') }}" class="block">
+          <div class="px-2 py-1.5 flex items-center">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-40 h-auto object-contain">
+          </div>
+        </a>
+      </div>
+
+      <div class="mx-2 mb-5 p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 shadow-inner">
+        <p class="text-xs font-bold text-white tracking-wide">{{ current_user.full_name if current_user is defined and current_user else 'Staff Member' }}</p>
+        <p class="text-[11px] text-slate-300 font-medium mt-0.5">{{ user_role_label | default('Staff') }}</p>
+      </div>
+
+      <nav class="space-y-1 text-xs font-medium px-1">
+        <a href="{{ back_url | default('/dashboard') }}" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+          <i class="fa-solid fa-arrow-left w-4 text-center text-slate-400"></i>
+          <span>Back to {{ workspace_label | default('Workspace') }}</span>
+        </a>
+        <a href="#" class="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-[#1d5341] text-white font-semibold shadow-xs">
+          <i class="fa-solid fa-award w-4 text-center text-emerald-400"></i>
+          <span>My incentives</span>
+        </a>
+        <a href="/dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+          <i class="fa-solid fa-table-cells-large w-4 text-center text-slate-400"></i>
+          <span>All modules</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="px-2 pt-4">
+      <div class="p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 text-[11px] leading-relaxed">
+        <p class="font-bold text-white">Live Role Incentives</p>
+        <p class="text-slate-300 mt-0.5">Synced with Accounts A01 &amp; Cash Counter.</p>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <a href="{{ back_url | default('/dashboard') }}" class="lg:hidden px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 font-bold">← Back</a>
+        <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-300">&gt;</span>
+        <span class="text-slate-600 font-semibold">My Incentives</span>
+      </div>
+
+      <div class="flex items-center gap-3 text-xs">
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Live synced</span>
+        </span>
+        <div class="flex items-center gap-2 pl-3 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-200">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'S' }}
+          </div>
+          <a href="{{ logout_url | default('/logout') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 font-semibold text-[11px] transition">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-6 w-full space-y-5">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">My Incentives</h2>
+          <p class="text-sm font-medium text-slate-500 mt-1">
+            {{ current_user.full_name if current_user is defined and current_user else 'Staff Member' }} · {{ user_role_label | default('Staff') }} — Earnings calculated from live paid bills &amp; Accounts rules.
+          </p>
+        </div>
+        <a href="{{ back_url | default('/dashboard') }}" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition">
+          ← Return to {{ workspace_label | default('Workspace') }}
+        </a>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Role incentive rate</p>
+            <p id="mi-kpi-rate" class="text-3xl font-black text-slate-900 mt-1.5">0%</p>
+            <p id="mi-kpi-rate-status" class="text-[11px] font-medium text-slate-400 mt-1">Configured in Accounts</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-percent"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Earned today</p>
+            <p id="mi-kpi-earned" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p>
+            <p id="mi-kpi-bills" class="text-[11px] font-medium text-slate-400 mt-1">0 eligible bill(s)</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Paid out</p>
+            <p id="mi-kpi-paid" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Confirmed by Accounts</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-regular fa-circle-check"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-medium text-slate-500">Available balance</p>
+            <p id="mi-kpi-avail" class="text-3xl font-black text-emerald-800 mt-1.5">₹0.00</p>
+            <p class="text-[11px] font-medium text-slate-400 mt-1">Pending settlement</p>
+          </div>
+          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0">
+            <i class="fa-solid fa-coins"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ledger & Payouts -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">My Bill-wise Incentive Credits</h3>
+            <span id="mi-basis-label" class="text-[11px] font-semibold text-slate-400">Basis: Paid bills</span>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 font-bold uppercase text-[10px]">
+                <tr>
+                  <th class="py-2.5 px-3">Bill / Customer</th>
+                  <th class="py-2.5 px-3">Visit</th>
+                  <th class="py-2.5 px-3 text-right">Bill Amount</th>
+                  <th class="py-2.5 px-3 text-right">Rate</th>
+                  <th class="py-2.5 px-3 text-right">Incentive</th>
+                  <th class="py-2.5 px-3 text-right">Status</th>
+                </tr>
+              </thead>
+              <tbody id="mi-credits-tbody" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+          <h3 class="text-sm font-bold text-slate-900">Payout Vouchers</h3>
+          <div id="mi-payouts-list" class="space-y-2.5 text-xs"></div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const MY_NAME = "{{ current_user.full_name if current_user is defined and current_user else '' }}";
+    const MY_ROLE = "{{ user_role_code | default('GUIDE') }}";
+
+    function fmtINR(n) {
+      return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function loadMyIncentives() {
+      const defaults = {
+        DRIVER: { label: 'Driver', enabled: true, ratePct: 5, basis: 'Eligible paid bill amount' },
+        GUIDE: { label: 'Assigned Staff / Guide', enabled: true, ratePct: 2, basis: 'Assigned visit paid bills' },
+        DOCTOR: { label: 'Doctor', enabled: true, ratePct: 5, basis: 'Consultation / referral bills' },
+        BILLING_STAFF: { label: 'Billing Staff', enabled: false, ratePct: 0, basis: 'Counter billed sales' },
+        CASHIER: { label: 'Cashier', enabled: false, ratePct: 0, basis: 'Cash counter collections' },
+        ENTRY_STAFF: { label: 'Entry Staff', enabled: false, ratePct: 0, basis: 'Registered visit arrivals' },
+        DELIVERY_STAFF: { label: 'Delivery Staff', enabled: false, ratePct: 0, basis: 'Handed over orders' }
+      };
+      let rule = defaults[MY_ROLE] || { label: MY_ROLE, enabled: true, ratePct: 0, basis: 'Paid bills' };
+      try {
+        const saved = JSON.parse(localStorage.getItem('ayurgreen_incentive_rules_v1') || '{}');
+        if (saved.roleRates && saved.roleRates[MY_ROLE]) rule = { ...rule, ...saved.roleRates[MY_ROLE] };
+      } catch (e) {}
+
+      document.getElementById('mi-kpi-rate').textContent = `${rule.ratePct || 0}%`;
+      document.getElementById('mi-kpi-rate-status').textContent = rule.enabled ? `Active · ${rule.basis}` : 'Disabled in Accounts';
+      document.getElementById('mi-basis-label').textContent = `Basis: ${rule.basis}`;
+
+      let paidBills = [];
+      let payouts = [];
+      try { paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]'); } catch (e) {}
+      try { payouts = JSON.parse(localStorage.getItem('ayurgreen_driver_payouts_v1') || '[]'); } catch (e) {}
+
+      const nameLower = (MY_NAME || '').trim().toLowerCase();
+      const isAdminView = ['SUPER_ADMIN', 'MANAGER', 'ACCOUNTS'].includes(MY_ROLE);
+      const myCredits = [];
+
+      (Array.isArray(paidBills) ? paidBills : []).forEach(b => {
+        if (!b) return;
+        const amt = Number(b.amount || 0);
+        let matched = isAdminView;
+        if (!matched) {
+          if (MY_ROLE === 'GUIDE' && b.guide && b.guide.toLowerCase().includes(nameLower)) matched = true;
+          else if (MY_ROLE === 'DOCTOR' && b.doctorName && b.doctorName.toLowerCase().includes(nameLower)) matched = true;
+          else if (MY_ROLE === 'BILLING_STAFF' && ((b.billing_staffName || b.staff || '').toLowerCase().includes(nameLower))) matched = true;
+          else if (MY_ROLE === 'CASHIER' && (b.cashierName || '').toLowerCase().includes(nameLower)) matched = true;
+          else if (MY_ROLE === 'ENTRY_STAFF' && (b.entry_staffName || '').toLowerCase().includes(nameLower)) matched = true;
+          else if (MY_ROLE === 'DELIVERY_STAFF' && (b.delivery_staffName || '').toLowerCase().includes(nameLower)) matched = true;
+        }
+        if (!matched) return;
+
+        const incAmt = rule.enabled
+          ? (b.roleIncentives && b.roleIncentives[MY_ROLE] !== undefined
+              ? Number(b.roleIncentives[MY_ROLE])
+              : Math.round((amt * Number(rule.ratePct || 0)) / 100))
+          : 0;
+
+        myCredits.push({
+          billNo: b.billNo || b.id,
+          customer: b.customerName || 'Customer',
+          visit: b.visit || '-',
+          amount: amt,
+          ratePct: rule.enabled ? Number(rule.ratePct || 0) : 0,
+          incentive: incAmt,
+          status: b.incentiveStatus === 'Paid' ? 'Paid' : 'Available'
+        });
+      });
+
+      const myPayouts = (Array.isArray(payouts) ? payouts : []).filter(p =>
+        p && (isAdminView || (p.driverName || '').toLowerCase().includes(nameLower))
+      );
+
+      const earnedTotal = myCredits.reduce((s, c) => s + c.incentive, 0);
+      const paidTotal = myPayouts.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const availTotal = Math.max(0, earnedTotal - paidTotal);
+
+      document.getElementById('mi-kpi-earned').textContent = fmtINR(earnedTotal);
+      document.getElementById('mi-kpi-bills').textContent = `${myCredits.length} eligible bill(s)`;
+      document.getElementById('mi-kpi-paid').textContent = fmtINR(paidTotal);
+      document.getElementById('mi-kpi-avail').textContent = fmtINR(availTotal);
+
+      const tbody = document.getElementById('mi-credits-tbody');
+      tbody.innerHTML = myCredits.length === 0
+        ? `<tr><td colspan="6" class="py-8 text-center text-slate-400">No paid bill incentive credits recorded yet for ${MY_NAME || 'this role'}.</td></tr>`
+        : myCredits.map(c => `
+          <tr>
+            <td class="py-2.5 px-3"><span class="font-bold font-mono text-slate-900">${c.billNo}</span><span class="block text-[11px] text-slate-400">${c.customer}</span></td>
+            <td class="py-2.5 px-3 text-slate-600">${c.visit}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${fmtINR(c.amount)}</td>
+            <td class="py-2.5 px-3 text-right font-bold">${c.ratePct}%</td>
+            <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-800">${fmtINR(c.incentive)}</td>
+            <td class="py-2.5 px-3 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'Paid' ? 'bg-sky-50 text-sky-700' : 'bg-emerald-50 text-emerald-700'}">${c.status}</span></td>
+          </tr>`).join('');
+
+      const pBox = document.getElementById('mi-payouts-list');
+      pBox.innerHTML = myPayouts.length === 0
+        ? `<div class="p-4 rounded-xl border border-dashed border-slate-200 text-center text-slate-400">No payout vouchers received yet.</div>`
+        : myPayouts.map(p => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50/50 space-y-1">
+            <div class="flex items-center justify-between">
+              <span class="font-mono font-bold text-slate-900">${p.id}</span>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">Paid</span>
+            </div>
+            <p class="font-bold text-emerald-800 font-mono">${fmtINR(p.amount)} · ${p.method}</p>
+            <p class="text-[10px] text-slate-400">${p.time || 'Today'}</p>
+          </div>`).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', loadMyIncentives);
+    window.addEventListener('storage', loadMyIncentives);
+  </script>
+</body>
+</html>

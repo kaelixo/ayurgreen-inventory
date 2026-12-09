@@ -280,7 +280,7 @@ def _path_extra_module_key(clean_path: str) -> Optional[str]:
         return "reports"
     if clean_path == "/settings":
         return "settings"
-    if clean_path == "/driver-incentives":
+    if clean_path == "/driver-incentives" or clean_path == "/accounts" or clean_path.startswith("/accounts/"):
         return "incentives"
     return None
 
@@ -365,8 +365,10 @@ def can_access_path(
         return code == "ENTRY_STAFF"
     if clean in ("/assigned-staff", "/assigned-staff/garden-tours", "/assigned-staff/purchase-assistance", "/assigned-staff/order-sent", "/assigned-staff/my-orders", "/assigned-staff/notifications"):
         return code == "GUIDE"
-    if clean == "/driver-incentives":
+    if clean == "/driver-incentives" or clean == "/accounts" or clean.startswith("/accounts/"):
         return _is_permitted_value(inc.get("view"))
+    if clean == "/my-incentives" or clean.endswith("/my-incentives"):
+        return True
 
     return False
 
@@ -386,6 +388,8 @@ def get_permitted_sessions(
         ("/cash", "Cash Counter", "Settle pending bills, receipts & daily closing", "fa-cash-register"),
         ("/pending-payments", "Pending Payments", "Review bills awaiting cash/UPI/card payment", "fa-clock"),
         ("/paid-bills", "Paid Bills & Payouts", "Inspect completed bills and incentives", "fa-circle-check"),
+        ("/accounts", "Accounts & Driver Incentives", "Review earned incentives, driver ledger & payouts", "fa-wallet"),
+        ("/my-incentives", "My Incentives", "View your role incentive rate, earned credits & payouts", "fa-award"),
         ("/overview", "Inventory Control Centre", "Browse stock overview & product catalogue", "fa-boxes-stacked"),
         ("/products", "Products & Pricing", "View product master, SKUs and active prices", "fa-tags"),
         ("/purchase-orders", "Purchases & Suppliers", "Manage purchase orders and vendor intake", "fa-file-invoice"),

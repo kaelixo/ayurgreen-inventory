@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Driver Incentives · Accounts - Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <div id="acc-sidebar-backdrop" onclick="toggleAccSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+  <!-- ACCOUNTS LEFT SIDEBAR -->
+  <aside id="acc-sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 w-64 bg-[#123b2c] text-white flex flex-col justify-between shrink-0 h-screen overflow-y-auto px-3 py-5 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div>
+      <div class="px-3 mb-5 flex items-center justify-between gap-2">
+        <a href="/accounts" class="block">
+          <div class="px-2 py-1.5 flex items-center">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-36 lg:w-40 h-auto object-contain">
+          </div>
+        </a>
+        <button type="button" onclick="toggleAccSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg text-slate-300 hover:bg-[#1a4939] hover:text-white flex items-center justify-center cursor-pointer" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="mx-2 mb-5 p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 shadow-inner">
+        <p class="text-xs font-bold text-white tracking-wide">Accounts A01</p>
+        <p class="text-[11px] text-slate-300 font-medium mt-0.5">{{ current_user.full_name if current_user is defined and current_user else 'Anitha' }} · {{ user_role_label | default('Accounts') }}</p>
+      </div>
+
+      <nav class="space-y-1 text-xs font-medium px-1">
+        <button type="button" onclick="switchAccountsTab('overview')" id="acc-nav-overview" class="acc-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer bg-[#1d5341] text-white font-semibold shadow-xs">
+          <i class="fa-solid fa-table-cells-large w-4 text-center text-emerald-400"></i>
+          <span>Overview</span>
+        </button>
+        <button type="button" onclick="switchAccountsTab('ledger')" id="acc-nav-ledger" class="acc-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-users w-4 text-center text-slate-400"></i>
+          <span>Driver ledger</span>
+        </button>
+        <button type="button" onclick="switchAccountsTab('payouts')" id="acc-nav-payouts" class="acc-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-wallet w-4 text-center text-slate-400"></i>
+          <span>Payouts</span>
+        </button>
+        <button type="button" onclick="switchAccountsTab('history')" id="acc-nav-history" class="acc-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-regular fa-file-lines w-4 text-center text-slate-400"></i>
+          <span>Payout history</span>
+        </button>
+        <button type="button" onclick="switchAccountsTab('holds')" id="acc-nav-holds" class="acc-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-triangle-exclamation w-4 text-center text-slate-400"></i>
+          <span>Adjustments &amp; holds</span>
+        </button>
+        <button type="button" onclick="switchAccountsTab('rules')" id="acc-nav-rules" class="acc-nav-btn w-full flex items-center gap-3 px-3 py-2.5 rounded-xl transition cursor-pointer text-slate-300 hover:bg-[#1a4939] hover:text-white">
+          <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
+          <span>Incentive rules</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="px-2 pt-4 space-y-2">
+      <div class="p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 text-[11px] leading-relaxed">
+        <p class="font-bold text-white">Review. Pay. Reconcile.</p>
+        <p class="text-slate-300 mt-0.5">Credit once per bill. Record every driver payout.</p>
+      </div>
+      <a href="/dashboard" class="flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+        <span>Main Dashboard</span>
+      </a>
+      <p class="px-3 text-[9px] font-bold tracking-widest text-slate-400 uppercase">AYURGREEN ONE CORE</p>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <button type="button" onclick="toggleAccSidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-400 font-medium">Driver Incentives</span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-xs">
+        <span class="text-slate-500 font-medium hidden md:inline" id="acc-header-date">Today · Accounts A01</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </span>
+        <button type="button" onclick="showToast('Driver settlement alerts active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer" aria-label="Notifications">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-200">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'A' }}
+          </div>
+          <a href="{{ logout_url | default('/logout') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-20 lg:pb-8 w-full space-y-5">
+      <!-- Page Heading -->
+      <div class="flex items-start justify-between gap-4">
+        <div>
+          <h2 id="acc-page-title" class="text-2xl font-black text-slate-900 tracking-tight">Driver Incentives</h2>
+          <p id="acc-page-subtitle" class="text-sm font-medium text-slate-500 mt-1">Track earned incentives, outstanding balances and driver payouts.</p>
+        </div>
+        <span id="acc-page-badge" class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shrink-0">Accounts A01</span>
+      </div>
+
+      <!-- ======================================================== -->
+      <!-- TAB 1: OVERVIEW                                          -->
+      <!-- ======================================================== -->
+      <section id="acc-tab-overview" class="acc-tab space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Earned today</p><p id="acc-kpi-earned" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] font-medium text-slate-400 mt-1">Recorded from paid bills</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Paid today</p><p id="acc-kpi-paid" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] font-medium text-slate-400 mt-1">Confirmed payouts only</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Outstanding</p><p id="acc-kpi-outstanding" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p id="acc-kpi-outstanding-sub" class="text-[11px] font-medium text-slate-400 mt-1">0 drivers · Includes holds</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">On hold</p><p id="acc-kpi-hold" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] font-medium text-slate-400 mt-1">Awaiting review</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center gap-3">
+          <div class="relative flex-1 min-w-[220px]">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+            <input id="acc-search-input" type="text" oninput="renderAccountsOverview()" placeholder="Search driver name, ID, mobile or visit..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-slate-50/40">
+          </div>
+          <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2"><i class="fa-regular fa-calendar text-slate-400"></i><span class="acc-today-label">Today</span></span>
+          <select id="acc-role-filter" onchange="renderAccountsOverview()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+            <option value="ALL">All roles</option>
+            <option value="DRIVER">Driver</option>
+            <option value="GUIDE">Guide / Assigned Staff</option>
+            <option value="DOCTOR">Doctor</option>
+            <option value="BILLING_STAFF">Billing Staff</option>
+            <option value="CASHIER">Cashier</option>
+            <option value="ENTRY_STAFF">Entry Staff</option>
+            <option value="DELIVERY_STAFF">Delivery Staff</option>
+          </select>
+          <select id="acc-status-filter" onchange="renderAccountsOverview()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 focus:outline-none cursor-pointer">
+            <option value="ALL">All statuses</option>
+            <option value="Ready to pay">Ready to pay</option>
+            <option value="On hold">On hold</option>
+            <option value="Settled">Settled</option>
+          </select>
+          <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2"><i class="fa-solid fa-store text-slate-400"></i><span>Single branch</span></span>
+          <button type="button" onclick="exportDriverBalancesCsv()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer transition"><i class="fa-solid fa-download text-slate-500"></i><span>Export</span></button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Driver balances</h3>
+            <div class="hidden sm:grid grid-cols-12 px-3 text-[11px] font-bold text-slate-400">
+              <div class="col-span-3">Driver / Identity</div><div class="col-span-3">Latest visit</div><div class="col-span-2">Earned</div><div class="col-span-2">Outstanding</div><div class="col-span-2 text-right">Payout status</div>
+            </div>
+            <div id="acc-driver-balances-list" class="space-y-2.5"></div>
+            <p id="acc-showing-count" class="text-[11px] font-medium text-slate-400 pt-1">Showing 0 drivers · Today</p>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-2.5 text-xs">
+              <i class="fa-regular fa-circle-check text-emerald-700 mt-0.5"></i>
+              <div><p class="font-bold text-slate-900">Stable driver identity</p><p class="text-[11px] text-slate-500 mt-0.5">A driver keeps one ID across vehicles. Incentives follow the driver linked to each visit and customer bill.</p></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-300/80 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div><h4 id="acc-sel-name" class="text-sm font-bold text-slate-900">Select a driver</h4><p id="acc-sel-identity" class="text-[11px] text-slate-500 font-mono mt-0.5">-</p></div>
+                <span id="acc-sel-badge" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">Available</span>
+              </div>
+              <div><p id="acc-sel-available" class="text-2xl font-black text-slate-900 font-mono">₹0.00</p><p class="text-xs font-bold text-slate-800 mt-0.5">Available to pay</p><p id="acc-sel-eligible-sub" class="text-[11px] text-slate-500 mt-0.5">0 eligible bills · No active holds</p></div>
+            </div>
+            <div class="space-y-2.5 text-xs pt-1">
+              <div class="flex items-center justify-between"><span class="text-slate-500 font-medium">Earned credit</span><span id="acc-sel-earned" class="font-bold text-slate-900 font-mono">₹0.00</span></div>
+              <div class="flex items-center justify-between"><span class="text-slate-500 font-medium">Previously paid</span><span id="acc-sel-paid" class="font-bold text-slate-900 font-mono">₹0.00</span></div>
+              <div class="flex items-center justify-between pb-3 border-b border-slate-100"><span class="text-slate-500 font-medium">Reserved / Held</span><span id="acc-sel-held" class="font-bold text-slate-900 font-mono">₹0.00</span></div>
+            </div>
+            <div class="space-y-2.5">
+              <button type="button" onclick="switchAccountsTab('ledger')" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition cursor-pointer flex items-center justify-center gap-2"><i class="fa-solid fa-arrow-right text-[11px]"></i><span>Open Driver Ledger</span></button>
+              <button type="button" id="acc-pay-cash-btn" onclick="openPayoutFlow('Cash')" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl transition cursor-pointer">Pay by Cash · ₹0.00</button>
+              <button type="button" onclick="openPayoutFlow('Bank Transfer')" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl transition cursor-pointer flex items-center justify-center gap-1.5"><i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i><span>Pay by Bank Transfer</span></button>
+            </div>
+            <p class="text-[11px] text-slate-400 leading-relaxed">Only recorded incentives can be paid. Customer billing remains separate from driver settlement.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 2: DRIVER LEDGER                                     -->
+      <!-- ======================================================== -->
+      <section id="acc-tab-ledger" class="acc-tab hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Earned credit</p><p id="led-kpi-earned" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="led-kpi-earned-sub" class="text-[11px] text-slate-400 mt-1">0 recorded bills</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Already paid</p><p id="led-kpi-paid" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="led-kpi-paid-sub" class="text-[11px] text-slate-400 mt-1">Confirmed payouts</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Available</p><p id="led-kpi-avail" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="led-kpi-avail-sub" class="text-[11px] text-slate-400 mt-1">0 eligible bills</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Active holds</p><p id="led-kpi-holds" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Reserved / Held</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+        </div>
+
+        <div class="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center gap-3">
+          <select id="led-driver-select" onchange="selectedDriverId = this.value; renderDriverLedgerTab();" class="flex-1 min-w-[220px] px-3.5 py-2 text-xs font-bold text-slate-800 border border-slate-200 rounded-xl bg-white cursor-pointer"></select>
+          <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2"><i class="fa-regular fa-calendar text-slate-400"></i><span class="acc-today-label">Today</span></span>
+          <select id="led-status-filter" onchange="renderDriverLedgerTab()" class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 cursor-pointer">
+            <option value="ALL">All statuses</option><option value="Available">Available</option><option value="Paid">Paid</option>
+          </select>
+          <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2"><i class="fa-solid fa-store text-slate-400"></i><span>Single branch</span></span>
+          <button type="button" onclick="exportDriverBalancesCsv()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 flex items-center gap-2 cursor-pointer"><i class="fa-solid fa-download text-slate-500"></i><span>Export</span></button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Bill-wise incentive ledger</h3>
+            <div class="hidden sm:grid grid-cols-12 px-3 text-[11px] font-bold text-slate-400">
+              <div class="col-span-3">Paid bill / Customer</div><div class="col-span-3">Visit / Driver</div><div class="col-span-2">Rate / Basis</div><div class="col-span-2">Incentive / ID</div><div class="col-span-2 text-right">Settlement</div>
+            </div>
+            <div id="led-entries-list" class="space-y-2.5"></div>
+            <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-start gap-2.5 text-xs">
+              <i class="fa-regular fa-circle-check text-emerald-700 mt-0.5"></i>
+              <div><p class="font-bold text-emerald-950">Recorded once per paid bill</p><p class="text-[11px] text-emerald-800 mt-0.5">Incentives are credited at the mandatory Cash Counter step and stay linked to the permanent Driver ID.</p></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+              <p class="font-bold text-slate-900">Visit details</p>
+              <p id="led-visit-details" class="text-[11px] text-slate-500">-</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-300/80 space-y-3">
+              <div class="flex items-start justify-between"><div><h4 id="led-sel-name" class="text-sm font-bold text-slate-900">-</h4><p id="led-sel-id" class="text-[11px] text-slate-500 font-mono mt-0.5">-</p></div><span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Available</span></div>
+              <div><p id="led-sel-avail" class="text-2xl font-black text-slate-900 font-mono">₹0.00</p><p class="text-xs font-bold text-slate-800 mt-0.5">Available to pay</p><p id="led-sel-sub" class="text-[11px] text-slate-500 mt-0.5">0 eligible bills · No active holds</p></div>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Available bills</span><span id="led-sum-bills" class="font-bold text-slate-900">0</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Total earned</span><span id="led-sum-earned" class="font-bold text-slate-900 font-mono">₹0.00</span></div>
+              <div class="flex justify-between pb-3 border-b border-slate-100"><span class="text-slate-500">Paid to date</span><span id="led-sum-paid" class="font-bold text-slate-900 font-mono">₹0.00</span></div>
+            </div>
+            <div class="space-y-2.5">
+              <button type="button" id="led-pay-cash-btn" onclick="openPayoutFlow('Cash')" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">Pay by Cash · ₹0.00</button>
+              <button type="button" onclick="openPayoutFlow('Bank Transfer')" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">↗ Pay by Bank Transfer</button>
+              <button type="button" onclick="switchAccountsTab('history')" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">View Payout History</button>
+            </div>
+            <p class="text-[11px] text-slate-400">Eligibility excludes paid, held and transfer-reserved credits. A payout can settle multiple bills for this driver.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 3: PAYOUTS (CASH PAYOUT / BANK TRANSFER / RECORDED)  -->
+      <!-- ======================================================== -->
+      <section id="acc-tab-payouts" class="acc-tab hidden space-y-5">
+        <!-- Sub-view A & B: Cash Payout / Bank Transfer -->
+        <div id="pay-form-view" class="space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Selected amount</p><p id="pay-kpi-selected" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="pay-kpi-bills" class="text-[11px] text-slate-400 mt-1">0 eligible bills</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Available balance</p><p id="pay-kpi-avail" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="pay-kpi-driver" class="text-[11px] text-slate-400 mt-1">-</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p id="pay-kpi-3-label" class="text-xs font-medium text-slate-500">Previous payouts</p><p id="pay-kpi-3-val" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="pay-kpi-3-sub" class="text-[11px] text-slate-400 mt-1">Confirmed</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p id="pay-kpi-4-label" class="text-xs font-medium text-slate-500">Balance after payout</p><p id="pay-kpi-4-val" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p id="pay-kpi-4-sub" class="text-[11px] text-slate-400 mt-1">After cash confirmation</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+          </div>
+
+          <div class="bg-white p-3 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center gap-3">
+            <select id="pay-driver-select" onchange="selectedDriverId = this.value; renderPayoutsView();" class="flex-1 min-w-[220px] px-3.5 py-2 text-xs font-bold text-slate-800 border border-slate-200 rounded-xl bg-white cursor-pointer"></select>
+            <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 flex items-center gap-2"><i class="fa-regular fa-calendar text-slate-400"></i><span class="acc-today-label">Today</span></span>
+            <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700">All statuses</span>
+            <span class="px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700">Single branch</span>
+            <button type="button" onclick="exportDriverBalancesCsv()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer"><i class="fa-solid fa-download mr-1 text-slate-500"></i>Export</button>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+              <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs space-y-0.5">
+                <p id="pay-driver-banner-name" class="font-bold text-slate-900">-</p>
+                <p id="pay-driver-banner-sub" class="text-[11px] text-slate-600">-</p>
+                <p class="text-[11px] text-slate-500">Verify the driver before releasing money.</p>
+              </div>
+
+              <h3 id="pay-selected-title" class="text-sm font-bold text-slate-900">Selected incentives · 0 bills</h3>
+              <div id="pay-selected-bills-list" class="space-y-2"></div>
+
+              <!-- Cash Mode Fields -->
+              <div id="pay-cash-fields" class="space-y-3 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div><label class="block font-bold text-slate-700 mb-1">Cash handed over (₹)</label><input id="pay-cash-amount" type="text" readonly class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-bold text-slate-900 bg-slate-50"></div>
+                  <div><label class="block font-bold text-slate-700 mb-1">Received by</label><input id="pay-cash-receiver" type="text" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-bold text-slate-900 bg-white"></div>
+                </div>
+                <label class="flex items-center gap-2 p-3 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-800 cursor-pointer">
+                  <input id="pay-cash-ack" type="checkbox" checked class="rounded text-emerald-600">
+                  <span>Driver identity and cash receipt confirmed</span>
+                </label>
+                <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
+                  <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-700"></i>Cash payout confirmation</p>
+                  <p class="text-[11px] mt-0.5">Confirm only after cash has been physically handed to the driver. Record the cash drawer movement with this voucher.</p>
+                </div>
+              </div>
+
+              <!-- Bank Transfer Mode Fields -->
+              <div id="pay-bank-fields" class="hidden space-y-3 pt-2">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                  <div><label class="block font-bold text-slate-700 mb-1">Account holder</label><input id="pay-bank-holder" type="text" readonly class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-bold text-slate-900 bg-slate-50"></div>
+                  <div><label class="block font-bold text-slate-700 mb-1">Bank / Account</label><input id="pay-bank-account" type="text" placeholder="Enter bank &amp; account (e.g. SBI · ••••1234)" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold text-slate-800 bg-white"></div>
+                </div>
+                <div class="text-xs">
+                  <label class="block font-bold text-slate-700 mb-1">Transfer reference / UTR</label>
+                  <input id="pay-bank-utr" type="text" oninput="syncBankConfirmBtn()" placeholder="Enter verified bank transaction reference (e.g. UTR123456)" class="w-full px-3.5 py-2.5 border border-slate-200 rounded-xl font-semibold text-slate-900 bg-white">
+                </div>
+                <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
+                  <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-700"></i>Awaiting transfer confirmation</p>
+                  <p class="text-[11px] mt-0.5">Saving a draft does not pay the driver. An initiated transfer reserves these bills until success, failure or cancellation is confirmed.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-300/80 space-y-2">
+                <div class="flex justify-between"><h4 id="pay-side-name" class="text-sm font-bold text-slate-900">-</h4><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Available</span></div>
+                <p id="pay-side-id" class="text-[11px] text-slate-500 font-mono">-</p>
+                <p id="pay-side-amt" class="text-2xl font-black text-slate-900 font-mono pt-1">₹0.00</p>
+                <p class="text-xs font-bold text-slate-800">Available to pay</p>
+              </div>
+              <div class="space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500">Selected incentive total</span><span id="pay-side-total" class="font-bold font-mono text-slate-900">₹0.00</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Payout method</span><span id="pay-side-method" class="font-bold text-slate-900">Cash</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Voucher status</span><span id="pay-side-vstatus" class="font-bold text-slate-900">Ready to confirm</span></div>
+                <div class="flex justify-between p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-bold text-slate-900"><span>Amount to settle</span><span id="pay-side-settle" class="font-mono">₹0.00</span></div>
+              </div>
+              <div class="space-y-2">
+                <button type="button" id="pay-confirm-btn" onclick="submitDriverPayout()" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">Confirm Cash Paid · ₹0.00</button>
+                <button type="button" id="pay-switch-mode-btn" onclick="togglePayoutMethod()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">↗ Switch to Bank Transfer</button>
+                <button type="button" onclick="switchAccountsTab('ledger')" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">→ Back to Driver Ledger</button>
+              </div>
+              <p class="text-[11px] text-slate-400">Cash confirmation posts a paid voucher. Bank payouts post only after verified success.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sub-view C: PAYOUT RECORDED CONFIRMATION -->
+        <div id="pay-recorded-view" class="hidden space-y-5">
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Amount paid</p><p id="rec-kpi-amt" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p id="rec-kpi-ref" class="text-[11px] text-slate-400 mt-1">-</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Bills settled</p><p id="rec-kpi-bills" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-1">No duplicate payout</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Remaining balance</p><p class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p id="rec-kpi-driver" class="text-[11px] text-slate-400 mt-1">-</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+              <div><p class="text-xs font-medium text-slate-500">Paid to date</p><p id="rec-kpi-totalpaid" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p class="text-[11px] text-slate-400 mt-1">All confirmed vouchers</p></div>
+              <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+            <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+              <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs">
+                <p id="rec-banner-title" class="font-bold text-emerald-950"><i class="fa-regular fa-circle-check mr-1.5 text-emerald-700"></i>Cash payout recorded successfully</p>
+                <p id="rec-banner-sub" class="text-[11px] text-emerald-800 mt-0.5">-</p>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900">Settled incentive credits</h3>
+              <div id="rec-settled-list" class="space-y-2"></div>
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                <div class="flex justify-between"><span class="text-slate-500">Paid by</span><span class="font-bold text-slate-900">{{ current_user.full_name if current_user is defined and current_user else 'Anitha' }} · Accounts A01</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Received by</span><span id="rec-meta-driver" class="font-bold text-slate-900">-</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Acknowledgement</span><span id="rec-meta-ack" class="font-bold text-slate-900">Driver confirmed cash receipt</span></div>
+                <div class="flex justify-between"><span class="text-slate-500">Voucher / Movement</span><span id="rec-meta-mov" class="font-bold font-mono text-slate-900">-</span></div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-300/80 space-y-2">
+                <div class="flex justify-between"><h4 id="rec-side-name" class="text-sm font-bold text-slate-900">-</h4><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Paid</span></div>
+                <p id="rec-side-id" class="text-[11px] text-slate-500 font-mono">-</p>
+                <p class="text-2xl font-black text-slate-900 font-mono pt-1">₹0.00</p>
+                <p class="text-xs font-bold text-slate-800">Remaining available balance</p>
+              </div>
+              <button type="button" disabled class="w-full py-2.5 px-4 bg-slate-200 text-slate-600 text-xs font-bold rounded-xl" id="rec-already-paid-btn">Already Paid</button>
+              <button type="button" onclick="window.print()" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer"><i class="fa-solid fa-print mr-1.5"></i>Print Payout Voucher</button>
+              <button type="button" onclick="switchAccountsTab('history')" class="w-full py-2.5 px-4 bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold rounded-xl cursor-pointer">View Payout History</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 4: PAYOUT HISTORY                                    -->
+      <!-- ======================================================== -->
+      <section id="acc-tab-history" class="acc-tab hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Paid today</p><p id="his-kpi-paid" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Confirmed payouts</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Pending transfers</p><p id="his-kpi-pending" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Reserved · Excluded from paid</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Failed transfers</p><p id="his-kpi-failed" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-1">Funds not posted</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Paid vouchers</p><p id="his-kpi-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-1">Today · Cash and bank</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Payout register</h3>
+            <div id="his-register-list" class="space-y-2.5"></div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+              <p class="font-bold text-slate-900">Reconciliation rules</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Paid totals include confirmed vouchers only. Pending bank transfers reserve credits; failed transfers release the reservation after verification.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <h4 id="his-ins-voucher" class="text-sm font-bold text-slate-900">Select a voucher</h4>
+              <p id="his-ins-driver" class="text-xs text-slate-600">-</p>
+              <p id="his-ins-time" class="text-[11px] text-slate-400">-</p>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 font-bold"><span>Amount paid</span><span id="his-ins-amt" class="font-mono">₹0.00</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Method</span><span id="his-ins-method" class="font-bold text-slate-900">-</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Paid by</span><span class="font-bold text-slate-900">Anitha · A01</span></div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-xs text-emerald-900">
+              <p class="font-bold"><i class="fa-regular fa-circle-check mr-1 text-emerald-700"></i>Paid and reconciled</p>
+              <p class="text-[11px] mt-0.5">Voucher is linked to the driver balance and payout ledger.</p>
+            </div>
+            <button type="button" onclick="window.print()" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">Print Voucher Copy</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 5: ADJUSTMENTS & HOLDS                               -->
+      <!-- ======================================================== -->
+      <section id="acc-tab-holds" class="acc-tab hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Held credit</p><p id="hld-kpi-held" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p class="text-[11px] text-slate-400 mt-1">Credit on hold</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Proposed reduction</p><p id="hld-kpi-red" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Refund-linked adjustment</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Available outside hold</p><p id="hld-kpi-outside" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Separate bills remain eligible</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Review requests</p><p id="hld-kpi-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-1">Awaiting review</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <h3 class="text-sm font-bold text-slate-900">Refund-linked review</h3>
+            <div id="acc-holds-list" class="space-y-3"></div>
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
+              <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-700"></i>Full credit held during review</p>
+              <p class="text-[11px] mt-0.5">Held amounts are excluded from payouts until the refund and incentive adjustment are resolved.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+            <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
+              <div class="flex justify-between"><h4 id="hld-ins-driver" class="text-sm font-bold text-slate-900">-</h4><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Held</span></div>
+              <p id="hld-ins-id" class="text-[11px] text-slate-500 font-mono">-</p>
+              <p id="hld-ins-amt" class="text-2xl font-black text-slate-900 font-mono pt-1">₹0.00</p>
+              <p class="text-xs font-bold text-slate-800">Credit held for review</p>
+            </div>
+            <div class="space-y-2 text-xs">
+              <div class="flex justify-between"><span class="text-slate-500">Proposed reduction</span><span id="hld-ins-red" class="font-bold font-mono text-slate-900">₹0.00</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Other eligible balance</span><span id="hld-ins-other" class="font-bold font-mono text-slate-900">₹0.00</span></div>
+            </div>
+            <button type="button" id="hld-approve-btn" onclick="approveAndReleaseSelectedHold()" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">
+              Approve &amp; Release Hold
+            </button>
+            <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900">
+              <p class="font-bold">Approval required</p>
+              <p class="mt-0.5">Accounts cannot overwrite earned credits. Completed refunds produce a linked adjustment.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================== -->
+      <!-- TAB 6: INCENTIVE RULES                                   -->
+      <!-- ======================================================== -->
+      <section id="acc-tab-rules" class="acc-tab hidden space-y-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Default rate</p><p id="rul-kpi-default" class="text-3xl font-black text-slate-900 mt-1.5">5%</p><p class="text-[11px] text-slate-400 mt-1">Eligible bill amount</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Alternate rate</p><p id="rul-kpi-alt" class="text-3xl font-black text-slate-900 mt-1.5">10%</p><p class="text-[11px] text-slate-400 mt-1">Approved driver override</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Active branch</p><p class="text-3xl font-black text-slate-900 mt-1.5">1</p><p class="text-[11px] text-slate-400 mt-1">Ayurgreen</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+          <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+            <div><p class="text-xs font-medium text-slate-500">Policy version</p><p class="text-3xl font-black text-slate-900 mt-1.5">V3</p><p class="text-[11px] text-slate-400 mt-1">Effective 01 Oct 2026</p></div>
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4 text-xs">
+            <h3 class="text-sm font-bold text-slate-900">Earning rules · Policy V3</h3>
+            <div class="p-4 rounded-xl border border-slate-200 space-y-2.5">
+              <div class="flex justify-between"><span class="text-slate-500">Default driver rate</span><span id="rul-tbl-default" class="font-bold text-slate-900">5%</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Approved alternate rate</span><span id="rul-tbl-alt" class="font-bold text-slate-900">10%</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Walk-in / No-driver rate</span><span class="font-bold text-slate-900">0% (Excluded)</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Calculation basis</span><span class="font-bold text-slate-900">Eligible paid bill amount</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Precision</span><span class="font-bold text-slate-900">2 decimal places per bill</span></div>
+              <div class="flex justify-between"><span class="text-slate-500">Applies to</span><span class="font-bold text-slate-900">New eligible paid bills</span></div>
+            </div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold text-slate-900">Role-wise Editable Incentive Percentages</h4>
+                <span class="text-[11px] text-slate-400">Toggle &amp; edit % per role</span>
+              </div>
+              <div id="rul-role-matrix-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+            </div>
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900"><i class="fa-regular fa-circle-check text-emerald-700 mr-1"></i>Bill policy is stored with the credit</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Each earned entry retains its applied rate, eligible amount and policy version. A future rule change does not recalculate old credits.</p>
+            </div>
+            <div class="space-y-1.5 text-[11px] text-slate-600">
+              <p class="text-xs font-bold text-slate-900 mb-2">Operational controls</p>
+              <p>✓ Cash Counter records the mandatory incentive before the next customer.</p>
+              <p>✓ One credit per eligible paid bill; no duplicate bill credits.</p>
+              <p>✓ Payout cannot exceed the driver's available balance.</p>
+              <p>✓ Pending transfers reserve selected bills against duplicate payment.</p>
+              <p>✓ Refunds and corrections retain manager approval and audit history.</p>
+            </div>
+          </div>
+
+          <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4 text-xs">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+              <p class="font-bold text-slate-900">Policy access</p>
+              <p class="text-[11px] text-slate-500 mt-0.5">Anitha · Accounts A01 · Management-controlled policy</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900">
+              <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-700"></i>Rate configuration</p>
+              <p class="text-[11px] mt-0.5">Changes apply to future paid bills only.</p>
+            </div>
+            <div><label class="block font-bold text-slate-700 mb-1">Default rate (%)</label><input id="acc-rule-rate" type="number" step="0.5" min="0" max="50" value="5" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold text-slate-900"></div>
+            <div><label class="block font-bold text-slate-700 mb-1">Alternate approved rate (%)</label><input id="acc-rule-alt-rate" type="number" step="0.5" min="0" max="50" value="10" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold text-slate-900"></div>
+            <button type="button" onclick="saveIncentiveRules()" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">
+              <i class="fa-solid fa-gear mr-1.5"></i>Save Incentive Rules
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="acc-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const PAYOUTS_STORAGE_KEY = 'ayurgreen_driver_payouts_v1';
+    const HOLDS_STORAGE_KEY = 'ayurgreen_driver_holds_v1';
+    const RULES_STORAGE_KEY = 'ayurgreen_incentive_rules_v1';
+
+    let selectedDriverId = '';
+    let currentAccTab = "{{ active_tab | default('overview') }}";
+    let payoutMethod = 'Cash';
+    let selectedHistoryVoucherId = null;
+    let selectedHoldId = null;
+
+    function toggleAccSidebar(open) {
+      const aside = document.getElementById('acc-sidebar');
+      const backdrop = document.getElementById('acc-sidebar-backdrop');
+      if (!aside || !backdrop) return;
+      aside.classList.toggle('-translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('acc-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function fmtINR(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtINRShort(n) { return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN'); }
+
+    const DEFAULT_ROLE_RATES = {
+      DRIVER: { label: 'Driver', enabled: true, ratePct: 5, basis: 'Eligible paid bill amount' },
+      GUIDE: { label: 'Assigned Staff / Guide', enabled: true, ratePct: 2, basis: 'Assigned visit paid bills' },
+      DOCTOR: { label: 'Doctor', enabled: true, ratePct: 5, basis: 'Consultation / referral bills' },
+      BILLING_STAFF: { label: 'Billing Staff', enabled: false, ratePct: 0, basis: 'Counter billed sales' },
+      CASHIER: { label: 'Cashier', enabled: false, ratePct: 0, basis: 'Cash counter collections' },
+      ENTRY_STAFF: { label: 'Entry Staff', enabled: false, ratePct: 0, basis: 'Registered visit arrivals' },
+      DELIVERY_STAFF: { label: 'Delivery Staff', enabled: false, ratePct: 0, basis: 'Handed over orders' }
+    };
+
+    function getRules() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(RULES_STORAGE_KEY) || '{}');
+        const mergedRoles = {};
+        Object.keys(DEFAULT_ROLE_RATES).forEach(k => {
+          const def = DEFAULT_ROLE_RATES[k];
+          const saved = parsed.roleRates && parsed.roleRates[k] ? parsed.roleRates[k] : {};
+          mergedRoles[k] = {
+            ...def,
+            enabled: saved.enabled !== undefined ? Boolean(saved.enabled) : def.enabled,
+            ratePct: saved.ratePct !== undefined ? Number(saved.ratePct) : (k === 'DRIVER' && parsed.ratePct !== undefined ? Number(parsed.ratePct) : def.ratePct)
+          };
+        });
+        return {
+          ratePct: mergedRoles.DRIVER.ratePct,
+          altRatePct: Number(parsed.altRatePct ?? 10),
+          roleRates: mergedRoles
+        };
+      } catch (e) {
+        return { ratePct: 5, altRatePct: 10, roleRates: JSON.parse(JSON.stringify(DEFAULT_ROLE_RATES)) };
+      }
+    }
+
+    function getRecordedPayouts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PAYOUTS_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function getHolds() {
+      const { ratePct } = getRules();
+      let savedHolds = [];
+      try {
+        const raw = localStorage.getItem(HOLDS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) savedHolds = parsed;
+        }
+      } catch (e) {}
+
+      // Derive live holds from Billing Returns / Cash Refunds linked to driver bills
+      const releasedIds = new Set(savedHolds.filter(h => h && h.status === 'Released').map(h => h.holdId));
+      const liveHolds = [...savedHolds.filter(h => h && h.status !== 'Released')];
+      try {
+        const returns = JSON.parse(localStorage.getItem('ayurgreen_billing_returns') || '[]');
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(returns)) {
+          returns.filter(r => r && r.status !== 'Completed').forEach(r => {
+            const holdId = `HOLD-${r.id}`;
+            if (releasedIds.has(holdId) || liveHolds.some(h => h.holdId === holdId)) return;
+            const linkedBill = Array.isArray(paidBills) ? paidBills.find(b => (b.billNo || b.id) === r.billNo) : null;
+            if (!linkedBill || !linkedBill.driverId || linkedBill.driverId === 'WALK-IN' || linkedBill.driverId === '-') return;
+            const billInc = linkedBill.driverIncentive ? Number(linkedBill.driverIncentive) : Math.round((Number(linkedBill.amount || 0) * ratePct) / 100);
+            const refundAmt = Number(r.amount || 0);
+            liveHolds.push({
+              holdId,
+              billNo: r.billNo || '-',
+              incId: `INC-${String(r.billNo || '').replace(/\D/g, '') || '001'}`,
+              driverId: linkedBill.driverId,
+              driver: linkedBill.driverName || 'Driver',
+              visit: linkedBill.visit || '-',
+              refundRef: r.id,
+              refundAmt,
+              heldAmt: billInc,
+              proposedRed: Math.round((refundAmt * ratePct) / 100),
+              status: 'Awaiting approval',
+              reason: r.reason || 'Customer return / refund review'
+            });
+          });
+        }
+      } catch (e) {}
+      return liveHolds;
+    }
+
+    function buildDriverSummaries() {
+      const map = {};
+      const { ratePct, roleRates } = getRules();
+      const savedDrivers = (() => {
+        try { return JSON.parse(localStorage.getItem('ayurgreen_entry_drivers_v1') || '[]'); } catch (e) { return []; }
+      })();
+
+      const ensureMember = (id, name, roleCode, roleLabel, mobile, latestVisit, vehicle, staff) => {
+        if (!map[id]) {
+          map[id] = {
+            driverId: id,
+            name: name || 'Staff',
+            roleCode: roleCode || 'DRIVER',
+            roleLabel: roleLabel || 'Driver',
+            mobile: mobile || '-',
+            latestVisit: latestVisit || '-',
+            vehicle: vehicle || '-',
+            staff: staff || '-',
+            earned: 0,
+            paid: 0,
+            held: 0,
+            billsCount: 0,
+            status: 'Settled',
+            note: 'Active · Awaiting paid bills'
+          };
+        }
+        return map[id];
+      };
+
+      try {
+        const visits = JSON.parse(localStorage.getItem('ayurgreen_entry_visits_v1') || '[]');
+        if (Array.isArray(visits)) {
+          visits.forEach(v => {
+            if (!v) return;
+            if (!v.isWalkIn && v.driverId && v.driverId !== 'WALK-IN') {
+              const drvMeta = Array.isArray(savedDrivers) ? savedDrivers.find(d => d.id === v.driverId) : null;
+              ensureMember(v.driverId, v.driver || (drvMeta ? drvMeta.name : 'Driver'), 'DRIVER', 'Driver', v.mobile || (drvMeta ? drvMeta.mobile : '-'), `${v.code} · ${v.guests || 1} passengers`, v.vehicle || '-', v.staff || 'Unassigned');
+            }
+            if (v.staff && roleRates.GUIDE && roleRates.GUIDE.enabled) {
+              const gId = 'GUIDE-' + v.staff.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              ensureMember(gId, v.staff, 'GUIDE', 'Guide', '-', `${v.code} · ${v.guests || 1} passengers`, v.vehicle || '-', v.staff);
+            }
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(paidBills)) {
+          paidBills.forEach(b => {
+            if (!b) return;
+            const amt = Number(b.amount || 0);
+            if (b.driverId && b.driverId !== 'WALK-IN' && b.driverId !== '-' && roleRates.DRIVER.enabled) {
+              const inc = b.driverIncentive !== undefined ? Number(b.driverIncentive) : Math.round((amt * ratePct) / 100);
+              const d = ensureMember(b.driverId, b.driverName || 'Driver', 'DRIVER', 'Driver', '-', b.visit || '-', '-', '-');
+              d.earned += inc;
+              d.billsCount += 1;
+              d.note = `${d.billsCount} paid bill(s) · ${ratePct}%`;
+            }
+            if (b.guide && b.guide !== 'Counter B01' && b.guide !== 'Walk-in' && roleRates.GUIDE && roleRates.GUIDE.enabled && roleRates.GUIDE.ratePct > 0) {
+              const gId = 'GUIDE-' + b.guide.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              const gRate = Number(roleRates.GUIDE.ratePct || 0);
+              const gInc = b.roleIncentives && b.roleIncentives.GUIDE !== undefined ? Number(b.roleIncentives.GUIDE) : Math.round((amt * gRate) / 100);
+              const g = ensureMember(gId, b.guide, 'GUIDE', 'Guide', '-', b.visit || '-', '-', b.guide);
+              g.earned += gInc;
+              g.billsCount += 1;
+              g.note = `${g.billsCount} paid bill(s) · ${gRate}%`;
+            }
+            if (b.doctorName && roleRates.DOCTOR && roleRates.DOCTOR.enabled && roleRates.DOCTOR.ratePct > 0) {
+              const docId = 'DOC-' + b.doctorName.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              const docRate = Number(roleRates.DOCTOR.ratePct || 0);
+              const docInc = b.roleIncentives && b.roleIncentives.DOCTOR !== undefined ? Number(b.roleIncentives.DOCTOR) : Math.round((amt * docRate) / 100);
+              const doc = ensureMember(docId, b.doctorName, 'DOCTOR', 'Doctor', '-', b.visit || '-', '-', '-');
+              doc.earned += docInc;
+              doc.billsCount += 1;
+              doc.note = `${doc.billsCount} paid bill(s) · ${docRate}%`;
+            }
+            ['BILLING_STAFF', 'CASHIER', 'ENTRY_STAFF', 'DELIVERY_STAFF'].forEach(rk => {
+              const rr = roleRates[rk];
+              const sName = b[rk.toLowerCase() + 'Name'] || (rk === 'BILLING_STAFF' ? (b.staff || '') : '');
+              if (rr && rr.enabled && rr.ratePct > 0 && sName) {
+                const sid = `${rk}-${sName.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`;
+                const sInc = b.roleIncentives && b.roleIncentives[rk] !== undefined ? Number(b.roleIncentives[rk]) : Math.round((amt * Number(rr.ratePct)) / 100);
+                const sm = ensureMember(sid, sName, rk, rr.label, '-', b.visit || '-', '-', '-');
+                sm.earned += sInc;
+                sm.billsCount += 1;
+                sm.note = `${sm.billsCount} paid bill(s) · ${rr.ratePct}%`;
+              }
+            });
+          });
+        }
+      } catch (e) {}
+
+      const holds = getHolds();
+      Object.values(map).forEach(d => {
+        d.held = holds.filter(h => h.driverId === d.driverId && h.status !== 'Released').reduce((s, h) => s + Number(h.heldAmt || 0), 0);
+      });
+
+      const payouts = getRecordedPayouts();
+      payouts.forEach(p => { if (p && p.driverId && map[p.driverId]) map[p.driverId].paid += Number(p.amount || 0); });
+
+      return Object.values(map).map(d => {
+        const available = Math.max(0, Number(d.earned) - Number(d.paid) - Number(d.held));
+        const status = d.held > 0 && available === 0 ? 'On hold' : (available > 0 ? 'Ready to pay' : 'Settled');
+        return { ...d, available, status };
+      });
+    }
+
+    function populateDriverDropdowns(drivers) {
+      const html = drivers.map(d => `<option value="${d.driverId}">${d.name} · ${d.driverId}</option>`).join('');
+      ['led-driver-select', 'pay-driver-select'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) {
+          el.innerHTML = html;
+          el.value = selectedDriverId;
+        }
+      });
+    }
+
+    function renderAccountsOverview() {
+      const drivers = buildDriverSummaries();
+      populateDriverDropdowns(drivers);
+      const query = (document.getElementById('acc-search-input')?.value || '').trim().toLowerCase();
+      const roleFilter = document.getElementById('acc-role-filter')?.value || 'ALL';
+      const statusFilter = document.getElementById('acc-status-filter')?.value || 'ALL';
+
+      const totalEarned = drivers.reduce((s, d) => s + d.earned, 0);
+      const totalPaid = drivers.reduce((s, d) => s + d.paid, 0);
+      const totalHeld = drivers.reduce((s, d) => s + d.held, 0);
+      const totalOutstanding = drivers.reduce((s, d) => s + Math.max(0, d.earned - d.paid), 0);
+
+      document.getElementById('acc-kpi-earned').textContent = fmtINRShort(totalEarned);
+      document.getElementById('acc-kpi-paid').textContent = fmtINRShort(totalPaid);
+      document.getElementById('acc-kpi-outstanding').textContent = fmtINRShort(totalOutstanding);
+      document.getElementById('acc-kpi-outstanding-sub').textContent = `${drivers.length} drivers · Includes holds`;
+      document.getElementById('acc-kpi-hold').textContent = fmtINRShort(totalHeld);
+
+      const filtered = drivers.filter(d => (roleFilter === 'ALL' || d.roleCode === roleFilter) && (statusFilter === 'ALL' || d.status === statusFilter) && (!query || [d.name, d.driverId, d.roleLabel, d.mobile, d.latestVisit, d.vehicle].some(v => String(v || '').toLowerCase().includes(query))));
+      const listEl = document.getElementById('acc-driver-balances-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No drivers match the current filters.</div>`;
+      } else {
+        if (!filtered.some(d => d.driverId === selectedDriverId)) selectedDriverId = filtered[0].driverId;
+        listEl.innerHTML = filtered.map(d => {
+          const isSel = d.driverId === selectedDriverId;
+          const rowCls = isSel ? 'border-emerald-600 bg-emerald-50/40 ring-1 ring-emerald-600' : 'border-slate-200 bg-white hover:border-emerald-300';
+          const badgeCls = d.status === 'On hold' ? 'bg-rose-50 text-rose-700 border-rose-200' : (d.status === 'Ready to pay' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-slate-100 text-slate-600 border-slate-200');
+          return `
+            <div onclick="selectedDriverId='${d.driverId}'; renderAccountsOverview();" class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 p-3.5 rounded-xl border ${rowCls} cursor-pointer transition text-xs">
+              <div class="sm:col-span-3"><div class="flex items-center gap-1.5"><p class="font-bold text-slate-900">${d.name}</p><span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[9px] font-bold">${d.roleLabel || 'Driver'}</span></div><p class="text-[11px] font-mono text-slate-400 mt-0.5">${d.driverId}</p></div>
+              <div class="sm:col-span-3"><p class="font-bold text-slate-800">${d.latestVisit}</p><p class="text-[11px] font-mono text-slate-400 mt-0.5">${d.vehicle}</p></div>
+              <div class="sm:col-span-2"><p class="font-bold text-slate-900 font-mono">${fmtINR(d.earned)}</p><p class="text-[11px] text-slate-400 mt-0.5">Recorded</p></div>
+              <div class="sm:col-span-2"><p class="font-bold text-slate-900 font-mono">${fmtINR(Math.max(0, d.earned - d.paid))}</p><p class="text-[11px] text-slate-400 mt-0.5">${d.billsCount} bill(s)</p></div>
+              <div class="sm:col-span-2 sm:text-right space-y-1"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold border ${badgeCls}">${d.status}</span><p class="text-[10px] text-slate-400 truncate">${d.note}</p></div>
+            </div>`;
+        }).join('');
+      }
+      document.getElementById('acc-showing-count').textContent = `Showing ${filtered.length} of ${drivers.length} drivers · Today`;
+
+      const sel = drivers.find(d => d.driverId === selectedDriverId) || drivers[0];
+      if (sel) {
+        document.getElementById('acc-sel-name').textContent = sel.name;
+        document.getElementById('acc-sel-identity').textContent = `${sel.driverId} · ${sel.mobile}`;
+        document.getElementById('acc-sel-badge').textContent = sel.status === 'On hold' ? 'On hold' : (sel.available > 0 ? 'Available' : 'Settled');
+        document.getElementById('acc-sel-available').textContent = fmtINR(sel.available);
+        document.getElementById('acc-sel-eligible-sub').textContent = `${sel.billsCount} eligible bill(s) · ${sel.held > 0 ? 'Active hold' : 'No active holds'}`;
+        document.getElementById('acc-sel-earned').textContent = fmtINR(sel.earned);
+        document.getElementById('acc-sel-paid').textContent = fmtINR(sel.paid);
+        document.getElementById('acc-sel-held').textContent = fmtINR(sel.held);
+        document.getElementById('acc-pay-cash-btn').textContent = `Pay by Cash · ${fmtINR(sel.available)}`;
+      }
+    }
+
+    function getCreditsForDriver(driverId) {
+      const { ratePct, roleRates } = getRules();
+      const payouts = getRecordedPayouts().filter(p => p.driverId === driverId);
+      const totalNewPaid = payouts.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const list = [];
+
+      try {
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(paidBills)) {
+          paidBills.forEach((b, idx) => {
+            if (!b) return;
+            const amtBasis = Number(b.amount || 0);
+            let matched = false;
+            let roleRate = ratePct;
+            let incAmt = 0;
+            let recipientName = b.driverName || 'Driver';
+
+            if (b.driverId === driverId) {
+              matched = true;
+              roleRate = ratePct;
+              incAmt = b.driverIncentive !== undefined ? Number(b.driverIncentive) : Math.round((amtBasis * ratePct) / 100);
+            } else if (driverId.startsWith('GUIDE-') && b.guide) {
+              const gId = 'GUIDE-' + b.guide.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              if (gId === driverId) {
+                matched = true;
+                roleRate = Number(roleRates.GUIDE?.ratePct || 0);
+                incAmt = b.roleIncentives && b.roleIncentives.GUIDE !== undefined ? Number(b.roleIncentives.GUIDE) : Math.round((amtBasis * roleRate) / 100);
+                recipientName = b.guide;
+              }
+            } else if (driverId.startsWith('DOC-') && b.doctorName) {
+              const docId = 'DOC-' + b.doctorName.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              if (docId === driverId) {
+                matched = true;
+                roleRate = Number(roleRates.DOCTOR?.ratePct || 0);
+                incAmt = b.roleIncentives && b.roleIncentives.DOCTOR !== undefined ? Number(b.roleIncentives.DOCTOR) : Math.round((amtBasis * roleRate) / 100);
+                recipientName = b.doctorName;
+              }
+            }
+            if (!matched) return;
+
+            const isPaidOut = b.incentiveStatus === 'Paid' || totalNewPaid > 0;
+            list.push({
+              billNo: b.billNo || b.id,
+              customer: b.customerName || 'Customer',
+              visit: b.visit || '-',
+              driverId,
+              driver: recipientName,
+              rate: `${roleRate}%`,
+              basis: amtBasis,
+              incId: `INC-${String(b.billNo || b.id || idx + 1).replace(/\D/g, '') || idx + 1}`,
+              amount: incAmt,
+              status: isPaidOut ? 'Paid' : 'Available',
+              meta: isPaidOut ? `${b.payoutVoucherId || 'Settled'} · Paid` : `Recorded · ${b.paidTime || 'Today'}`
+            });
+          });
+        }
+      } catch (e) {}
+
+      return list;
+    }
+
+    function renderDriverLedgerTab() {
+      const drivers = buildDriverSummaries();
+      populateDriverDropdowns(drivers);
+      const sel = drivers.find(d => d.driverId === selectedDriverId) || drivers[0];
+      if (!sel) return;
+
+      document.getElementById('led-kpi-earned').textContent = fmtINR(sel.earned);
+      document.getElementById('led-kpi-earned-sub').textContent = `${sel.billsCount} recorded bill(s)`;
+      document.getElementById('led-kpi-paid').textContent = fmtINR(sel.paid);
+      document.getElementById('led-kpi-avail').textContent = fmtINR(sel.available);
+      document.getElementById('led-kpi-avail-sub').textContent = `${sel.available > 0 ? sel.billsCount : 0} eligible bill(s)`;
+      document.getElementById('led-kpi-holds').textContent = fmtINRShort(sel.held);
+
+      document.getElementById('led-sel-name').textContent = sel.name;
+      document.getElementById('led-sel-id').textContent = `${sel.driverId} · ${sel.mobile}`;
+      document.getElementById('led-sel-avail').textContent = fmtINR(sel.available);
+      document.getElementById('led-sel-sub').textContent = `${sel.available > 0 ? sel.billsCount : 0} eligible bills · ${sel.held > 0 ? 'Active hold' : 'No active holds'}`;
+      document.getElementById('led-sum-bills').textContent = String(sel.available > 0 ? sel.billsCount : 0);
+      document.getElementById('led-sum-earned').textContent = fmtINR(sel.earned);
+      document.getElementById('led-sum-paid').textContent = fmtINR(sel.paid);
+      document.getElementById('led-pay-cash-btn').textContent = `Pay by Cash · ${fmtINR(sel.available)}`;
+      document.getElementById('led-visit-details').textContent = `${sel.latestVisit} · ${sel.driverId} · Vehicle ${sel.vehicle} · Staff ${sel.staff || '-'}`;
+
+      const statusFilter = document.getElementById('led-status-filter')?.value || 'ALL';
+      const credits = getCreditsForDriver(sel.driverId).filter(c => statusFilter === 'ALL' || c.status === statusFilter);
+      document.getElementById('led-entries-list').innerHTML = credits.length === 0
+        ? `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No incentive bills match this filter.</div>`
+        : credits.map((c, idx) => `
+          <div class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 p-3.5 rounded-xl border ${idx === 0 ? 'border-emerald-600 bg-emerald-50/35' : 'border-slate-200 bg-white'} text-xs">
+            <div class="sm:col-span-3"><p class="font-bold text-slate-900 font-mono">${c.billNo}</p><p class="text-[11px] text-slate-400">${c.customer}</p></div>
+            <div class="sm:col-span-3"><p class="font-bold text-slate-800">${c.visit}</p><p class="text-[11px] text-slate-400">${c.driver}</p></div>
+            <div class="sm:col-span-2"><p class="font-bold text-slate-900">${c.rate}</p><p class="text-[11px] text-slate-400 font-mono">₹${Number(c.basis).toLocaleString('en-IN')} basis</p></div>
+            <div class="sm:col-span-2"><p class="font-bold text-slate-900 font-mono">${fmtINR(c.amount)}</p><p class="text-[11px] text-slate-400 font-mono">${c.incId}</p></div>
+            <div class="sm:col-span-2 sm:text-right"><span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold ${c.status === 'Paid' ? 'bg-sky-50 text-sky-700' : 'bg-emerald-50 text-emerald-700'}">${c.status}</span><p class="text-[10px] text-slate-400 mt-0.5">${c.meta}</p></div>
+          </div>`).join('');
+    }
+
+    function openPayoutFlow(method) {
+      payoutMethod = method;
+      switchAccountsTab('payouts');
+      document.getElementById('pay-form-view').classList.remove('hidden');
+      document.getElementById('pay-recorded-view').classList.add('hidden');
+      renderPayoutsView();
+    }
+
+    function togglePayoutMethod() {
+      payoutMethod = payoutMethod === 'Cash' ? 'Bank Transfer' : 'Cash';
+      renderPayoutsView();
+    }
+
+    function syncBankConfirmBtn() {
+      const utr = (document.getElementById('pay-bank-utr')?.value || '').trim();
+      const btn = document.getElementById('pay-confirm-btn');
+      if (payoutMethod === 'Bank Transfer' && btn) {
+        btn.disabled = utr.length < 4;
+        btn.className = utr.length >= 4
+          ? 'w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer'
+          : 'w-full py-2.5 px-4 bg-slate-300 text-white text-xs font-bold rounded-xl cursor-not-allowed';
+      }
+    }
+
+    function renderPayoutsView() {
+      const drivers = buildDriverSummaries();
+      populateDriverDropdowns(drivers);
+      const sel = drivers.find(d => d.driverId === selectedDriverId) || drivers[0];
+      if (!sel) return;
+      const avail = sel.available;
+      const isBank = payoutMethod === 'Bank Transfer';
+
+      document.getElementById('acc-page-title').textContent = isBank ? 'Bank Transfer' : 'Cash Payout';
+      document.getElementById('acc-page-subtitle').textContent = isBank ? 'Record a verified bank transfer against the selected incentives.' : 'Confirm the driver, selected bills and cash handed over.';
+
+      document.getElementById('pay-kpi-selected').textContent = fmtINR(avail);
+      document.getElementById('pay-kpi-bills').textContent = `${avail > 0 ? sel.billsCount : 0} eligible bill(s)`;
+      document.getElementById('pay-kpi-avail').textContent = fmtINR(avail);
+      document.getElementById('pay-kpi-driver').textContent = sel.name;
+      document.getElementById('pay-kpi-3-label').textContent = isBank ? 'Transfer status' : 'Previous payouts';
+      document.getElementById('pay-kpi-3-val').textContent = isBank ? 'Draft' : fmtINR(sel.paid);
+      document.getElementById('pay-kpi-4-label').textContent = isBank ? 'Payouts posted' : 'Balance after payout';
+      document.getElementById('pay-kpi-4-val').textContent = isBank ? '0' : '₹0';
+
+      document.getElementById('pay-driver-banner-name').textContent = `${sel.name} · ${sel.driverId}`;
+      document.getElementById('pay-driver-banner-sub').textContent = `${sel.mobile} · ${sel.latestVisit}`;
+      document.getElementById('pay-cash-fields').classList.toggle('hidden', isBank);
+      document.getElementById('pay-bank-fields').classList.toggle('hidden', !isBank);
+      document.getElementById('pay-cash-amount').value = avail.toFixed(2);
+      document.getElementById('pay-cash-receiver').value = sel.name;
+      document.getElementById('pay-bank-holder').value = sel.name;
+
+      const credits = getCreditsForDriver(sel.driverId).filter(c => c.status === 'Available');
+      document.getElementById('pay-selected-title').textContent = `Selected incentives · ${credits.length} bills`;
+      document.getElementById('pay-selected-bills-list').innerHTML = credits.length === 0
+        ? `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No available incentive bills to settle for ${sel.name}.</div>`
+        : credits.map((c, i) => `
+          <div class="grid grid-cols-12 items-center p-3 rounded-xl border ${i === 0 ? 'border-emerald-600 bg-emerald-50/35' : 'border-slate-200'} text-xs">
+            <div class="col-span-4"><p class="font-bold font-mono text-slate-900">${c.billNo}</p><p class="text-[11px] text-slate-400">${c.customer}</p></div>
+            <div class="col-span-4"><p class="font-bold text-slate-800">${c.visit}</p><p class="text-[11px] text-slate-400">${c.rate} · ₹${c.basis}</p></div>
+            <div class="col-span-4 text-right"><p class="font-bold font-mono text-slate-900">${fmtINR(c.amount)}</p><span class="text-[10px] font-bold text-emerald-700">Available</span></div>
+          </div>`).join('');
+
+      document.getElementById('pay-side-name').textContent = sel.name;
+      document.getElementById('pay-side-id').textContent = `${sel.driverId} · ${sel.mobile}`;
+      document.getElementById('pay-side-amt').textContent = fmtINR(avail);
+      document.getElementById('pay-side-total').textContent = fmtINR(avail);
+      document.getElementById('pay-side-method').textContent = isBank ? 'Bank transfer' : 'Cash';
+      document.getElementById('pay-side-vstatus').textContent = isBank ? 'Draft · Unconfirmed' : 'Ready to confirm';
+      document.getElementById('pay-side-settle').textContent = fmtINR(avail);
+
+      const confirmBtn = document.getElementById('pay-confirm-btn');
+      const switchBtn = document.getElementById('pay-switch-mode-btn');
+      if (isBank) {
+        confirmBtn.textContent = 'Confirm Bank Payout';
+        switchBtn.textContent = 'Switch to Cash Payout';
+        syncBankConfirmBtn();
+      } else {
+        confirmBtn.disabled = avail <= 0;
+        confirmBtn.className = avail > 0 ? 'w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer' : 'w-full py-2.5 px-4 bg-slate-300 text-white text-xs font-bold rounded-xl cursor-not-allowed';
+        confirmBtn.textContent = `Confirm Cash Paid · ${fmtINR(avail)}`;
+        switchBtn.textContent = '↗ Switch to Bank Transfer';
+      }
+    }
+
+    function submitDriverPayout() {
+      const drivers = buildDriverSummaries();
+      const sel = drivers.find(d => d.driverId === selectedDriverId);
+      if (!sel || sel.available <= 0) { showToast('No available balance to settle.'); return; }
+      const utr = (document.getElementById('pay-bank-utr')?.value || '').trim();
+      const payouts = getRecordedPayouts();
+      const voucherId = 'PV-' + String(Date.now()).slice(-6);
+      const nowTime = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+
+      const newVoucher = {
+        id: voucherId,
+        driverId: sel.driverId,
+        driverName: sel.name,
+        amount: sel.available,
+        billsCount: sel.billsCount,
+        method: payoutMethod,
+        reference: payoutMethod === 'Bank Transfer' ? `UTR ${utr}` : 'Anitha · A01',
+        status: 'Paid',
+        time: `Today · ${nowTime}`
+      };
+      payouts.unshift(newVoucher);
+      localStorage.setItem(PAYOUTS_STORAGE_KEY, JSON.stringify(payouts));
+
+      // Mark driver's paid bills as incentive settled in ayurgreen_paid_bills
+      try {
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(paidBills)) {
+          paidBills.forEach(b => {
+            if (b && b.driverId === sel.driverId && b.incentiveStatus !== 'Paid') {
+              b.incentiveStatus = 'Paid';
+              b.payoutVoucherId = voucherId;
+            }
+          });
+          localStorage.setItem('ayurgreen_paid_bills', JSON.stringify(paidBills));
+        }
+      } catch (e) {}
+
+      // Show Payout Recorded view
+      document.getElementById('pay-form-view').classList.add('hidden');
+      document.getElementById('pay-recorded-view').classList.remove('hidden');
+      document.getElementById('acc-page-title').textContent = 'Payout Recorded';
+      document.getElementById('acc-page-subtitle').textContent = 'Payout saved once · Driver balance and Accounts updated.';
+      document.getElementById('rec-kpi-amt').textContent = fmtINR(newVoucher.amount);
+      document.getElementById('rec-kpi-ref').textContent = `${payoutMethod} · ${voucherId}`;
+      document.getElementById('rec-kpi-bills').textContent = String(sel.billsCount);
+      document.getElementById('rec-kpi-driver').textContent = sel.name;
+      document.getElementById('rec-kpi-totalpaid').textContent = fmtINR(sel.paid + newVoucher.amount);
+      document.getElementById('rec-banner-title').innerHTML = `<i class="fa-regular fa-circle-check mr-1.5 text-emerald-700"></i>${payoutMethod} payout recorded successfully`;
+      document.getElementById('rec-banner-sub').textContent = `${voucherId} · ${fmtINR(newVoucher.amount)} paid to ${sel.name} · ${nowTime}`;
+      document.getElementById('rec-meta-driver').textContent = `${sel.name} · ${sel.driverId}`;
+      document.getElementById('rec-meta-ack').textContent = payoutMethod === 'Bank Transfer' ? `UTR ${utr} confirmed` : 'Driver confirmed cash receipt';
+      document.getElementById('rec-meta-mov').textContent = `${voucherId} · ${fmtINR(newVoucher.amount)}`;
+      document.getElementById('rec-side-name').textContent = sel.name;
+      document.getElementById('rec-side-id').textContent = `${sel.driverId} · ${sel.mobile}`;
+      document.getElementById('rec-already-paid-btn').textContent = `Already Paid · ${voucherId}`;
+      showToast(`Recorded ${voucherId} (${fmtINR(newVoucher.amount)}) for ${sel.name}`);
+    }
+
+    function renderPayoutHistoryTab() {
+      const payouts = getRecordedPayouts();
+      const paidOnly = payouts.filter(p => p.status !== 'Pending confirmation' && p.status !== 'Failed');
+      const totalPaid = paidOnly.reduce((s, p) => s + Number(p.amount || 0), 0);
+      document.getElementById('his-kpi-paid').textContent = fmtINRShort(totalPaid);
+      document.getElementById('his-kpi-count').textContent = String(paidOnly.length);
+
+      const allRows = [...payouts];
+      if (!selectedHistoryVoucherId && allRows.length > 0) selectedHistoryVoucherId = allRows[0].id;
+
+      const regEl = document.getElementById('his-register-list');
+      if (allRows.length === 0) {
+        regEl.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No driver payouts recorded yet.</div>`;
+      } else {
+        regEl.innerHTML = allRows.map(v => {
+          const isSel = v.id === selectedHistoryVoucherId;
+          return `
+            <div onclick="selectedHistoryVoucherId='${v.id}'; renderPayoutHistoryTab();" class="grid grid-cols-1 sm:grid-cols-12 items-center gap-2 p-3.5 rounded-xl border ${isSel ? 'border-emerald-600 bg-emerald-50/35' : 'border-slate-200 bg-white'} cursor-pointer text-xs">
+              <div class="sm:col-span-3"><p class="font-bold font-mono text-slate-900">${v.id}</p><p class="text-[11px] text-slate-400">${v.time || 'Today'}</p></div>
+              <div class="sm:col-span-3"><p class="font-bold text-slate-900">${v.driverName}</p><p class="text-[11px] font-mono text-slate-400">${v.driverId}</p></div>
+              <div class="sm:col-span-2"><p class="font-bold text-slate-800">${v.method}</p><p class="text-[11px] text-slate-400">${v.reference || 'Accounts A01'}</p></div>
+              <div class="sm:col-span-2"><p class="font-bold font-mono text-slate-900">${fmtINR(v.amount)}</p><p class="text-[11px] text-slate-400">${v.billsCount || 1} bill(s)</p></div>
+              <div class="sm:col-span-2 sm:text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700">${v.status || 'Paid'}</span></div>
+            </div>`;
+        }).join('');
+      }
+
+      const ins = allRows.find(v => v.id === selectedHistoryVoucherId) || allRows[0];
+      if (ins) {
+        document.getElementById('his-ins-voucher').textContent = `${ins.id} · ${ins.method}`;
+        document.getElementById('his-ins-driver').textContent = `${ins.driverName} · ${ins.driverId}`;
+        document.getElementById('his-ins-time').textContent = ins.time;
+        document.getElementById('his-ins-amt').textContent = fmtINR(ins.amount);
+        document.getElementById('his-ins-method').textContent = ins.method;
+      }
+    }
+
+    function renderHoldsTab() {
+      const holds = getHolds().filter(h => h.status !== 'Released');
+      const totalHeld = holds.reduce((s, h) => s + Number(h.heldAmt || 0), 0);
+      const totalRed = holds.reduce((s, h) => s + Number(h.proposedRed || 0), 0);
+      document.getElementById('hld-kpi-held').textContent = fmtINR(totalHeld);
+      document.getElementById('hld-kpi-red').textContent = fmtINRShort(totalRed);
+      document.getElementById('hld-kpi-count').textContent = String(holds.length);
+
+      const box = document.getElementById('acc-holds-list');
+      box.innerHTML = holds.length === 0
+        ? `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">All incentive holds have been reviewed and released.</div>`
+        : holds.map(h => `
+          <div onclick="selectedHoldId='${h.holdId}'; renderHoldsTab();" class="p-4 rounded-xl border border-emerald-600 bg-emerald-50/30 cursor-pointer space-y-2 text-xs">
+            <div class="grid grid-cols-12 items-center gap-2">
+              <div class="col-span-3"><p class="font-bold font-mono text-slate-900">${h.billNo}</p><p class="text-[11px] text-slate-400">${h.incId}</p></div>
+              <div class="col-span-3"><p class="font-bold text-slate-900">${h.driver}</p><p class="text-[11px] text-slate-400">${h.driverId} · ${h.visit}</p></div>
+              <div class="col-span-2"><p class="font-bold text-slate-900">₹${h.refundAmt} refund</p><p class="text-[11px] text-slate-400">${h.refundRef}</p></div>
+              <div class="col-span-2"><p class="font-bold font-mono text-rose-700">-${fmtINR(h.proposedRed)}</p></div>
+              <div class="col-span-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${h.status}</span></div>
+            </div>
+            <p class="text-[11px] text-slate-600 pt-1 border-t border-slate-200/70"><strong>Reason:</strong> ${h.reason}</p>
+          </div>`).join('');
+
+      const ins = holds[0];
+      if (ins) {
+        document.getElementById('hld-ins-driver').textContent = ins.driver;
+        document.getElementById('hld-ins-id').textContent = `${ins.driverId} · ${ins.holdId}`;
+        document.getElementById('hld-ins-amt').textContent = fmtINR(ins.heldAmt);
+        document.getElementById('hld-ins-red').textContent = fmtINR(ins.proposedRed);
+        document.getElementById('hld-approve-btn').disabled = false;
+      } else {
+        document.getElementById('hld-ins-driver').textContent = 'No active holds';
+        document.getElementById('hld-ins-id').textContent = '-';
+        document.getElementById('hld-ins-amt').textContent = '₹0.00';
+        document.getElementById('hld-ins-red').textContent = '₹0.00';
+        document.getElementById('hld-approve-btn').disabled = true;
+      }
+    }
+
+    function approveAndReleaseSelectedHold() {
+      const holds = getHolds();
+      const target = holds.find(h => h.holdId === selectedHoldId) || holds[0];
+      if (!target) return;
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem(HOLDS_STORAGE_KEY) || '[]'); } catch (e) {}
+      if (!Array.isArray(saved)) saved = [];
+      const existing = saved.find(h => h.holdId === target.holdId);
+      if (existing) existing.status = 'Released';
+      else saved.push({ ...target, status: 'Released' });
+      localStorage.setItem(HOLDS_STORAGE_KEY, JSON.stringify(saved));
+      showToast('Hold approved and released to driver balance');
+      renderHoldsTab();
+      renderAccountsOverview();
+    }
+
+    function renderRulesTab() {
+      const { ratePct, altRatePct, roleRates } = getRules();
+      document.getElementById('acc-rule-rate').value = ratePct;
+      document.getElementById('acc-rule-alt-rate').value = altRatePct;
+      document.getElementById('rul-kpi-default').textContent = `${ratePct}%`;
+      document.getElementById('rul-kpi-alt').textContent = `${altRatePct}%`;
+      document.getElementById('rul-tbl-default').textContent = `${ratePct}%`;
+      document.getElementById('rul-tbl-alt').textContent = `${altRatePct}%`;
+
+      const matrixEl = document.getElementById('rul-role-matrix-list');
+      if (matrixEl) {
+        matrixEl.innerHTML = Object.keys(roleRates).map(rk => {
+          const r = roleRates[rk];
+          return `
+            <div class="grid grid-cols-12 items-center gap-2 px-3.5 py-2.5 text-xs">
+              <div class="col-span-5">
+                <label class="flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="rul-role-en-${rk}" ${r.enabled ? 'checked' : ''} class="rounded text-emerald-600">
+                  <span class="font-bold text-slate-900">${r.label}</span>
+                </label>
+                <p class="text-[10px] text-slate-400 pl-6">${r.basis}</p>
+              </div>
+              <div class="col-span-4 text-[11px] font-semibold ${r.enabled ? 'text-emerald-700' : 'text-slate-400'}">
+                ${r.enabled ? 'Active' : 'Disabled'}
+              </div>
+              <div class="col-span-3 flex items-center justify-end gap-1.5">
+                <input id="rul-role-pct-${rk}" type="number" step="0.1" min="0" max="100" value="${r.ratePct}" oninput="if ('${rk}'==='DRIVER') document.getElementById('acc-rule-rate').value = this.value;" class="w-20 px-2.5 py-1.5 text-right border border-slate-200 rounded-lg font-bold text-slate-900">
+                <span class="font-bold text-slate-500">%</span>
+              </div>
+            </div>`;
+        }).join('');
+      }
+    }
+
+    function saveIncentiveRules() {
+      const current = getRules();
+      const updatedRoleRates = {};
+      Object.keys(current.roleRates).forEach(rk => {
+        const enEl = document.getElementById(`rul-role-en-${rk}`);
+        const pctEl = document.getElementById(`rul-role-pct-${rk}`);
+        updatedRoleRates[rk] = {
+          ...current.roleRates[rk],
+          enabled: enEl ? enEl.checked : current.roleRates[rk].enabled,
+          ratePct: pctEl ? Math.max(0, Number(pctEl.value || 0)) : current.roleRates[rk].ratePct
+        };
+      });
+      const ratePct = updatedRoleRates.DRIVER ? updatedRoleRates.DRIVER.ratePct : Number(document.getElementById('acc-rule-rate')?.value || 5);
+      const altRatePct = Number(document.getElementById('acc-rule-alt-rate')?.value || 10);
+      localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify({ ratePct, altRatePct, roleRates: updatedRoleRates }));
+      showToast('Saved editable role-wise incentive rules');
+      renderRulesTab();
+      renderAccountsOverview();
+    }
+
+    function exportDriverBalancesCsv() {
+      const drivers = buildDriverSummaries();
+      const rows = [['Driver ID', 'Name', 'Latest Visit', 'Earned', 'Paid', 'Held', 'Available', 'Status']];
+      drivers.forEach(d => rows.push([d.driverId, `"${d.name}"`, `"${d.latestVisit}"`, d.earned, d.paid, d.held, d.available, `"${d.status}"`]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Ayurgreen_Driver_Incentives.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported Driver Incentives CSV');
+    }
+
+    const TAB_META = {
+      overview: ['Driver Incentives', 'Track earned incentives, outstanding balances and driver payouts.', 'Accounts A01'],
+      ledger: ['Driver Ledger', 'Review bill-wise earnings before settling the driver balance.', 'Accounts A01'],
+      payouts: ['Cash Payout', 'Confirm the driver, selected bills and cash handed over.', 'Accounts A01'],
+      history: ['Payout History', 'Find payout vouchers, payment references and reconciliation status.', 'Accounts A01'],
+      holds: ['Adjustments & Holds', 'Review refund-linked adjustments before releasing held incentives.', 'Accounts A01'],
+      rules: ['Incentive Rules', 'Management-controlled rates and payout safeguards.', 'View / Edit']
+    };
+
+    function switchAccountsTab(tab) {
+      currentAccTab = tab;
+      document.querySelectorAll('.acc-tab').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`acc-tab-${tab}`)?.classList.remove('hidden');
+
+      document.querySelectorAll('.acc-nav-btn').forEach(btn => {
+        btn.classList.remove('bg-[#1d5341]', 'text-white', 'font-semibold', 'shadow-xs');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById(`acc-nav-${tab}`);
+      if (activeBtn) {
+        activeBtn.classList.remove('text-slate-300');
+        activeBtn.classList.add('bg-[#1d5341]', 'text-white', 'font-semibold', 'shadow-xs');
+      }
+
+      const [t, sub, badge] = TAB_META[tab] || TAB_META.overview;
+      document.getElementById('acc-page-title').textContent = t;
+      document.getElementById('acc-page-subtitle').textContent = sub;
+      document.getElementById('acc-page-badge').textContent = badge;
+
+      if (tab === 'overview') renderAccountsOverview();
+      if (tab === 'ledger') renderDriverLedgerTab();
+      if (tab === 'payouts') {
+        document.getElementById('pay-form-view').classList.remove('hidden');
+        document.getElementById('pay-recorded-view').classList.add('hidden');
+        renderPayoutsView();
+      }
+      if (tab === 'history') renderPayoutHistoryTab();
+      if (tab === 'holds') renderHoldsTab();
+      if (tab === 'rules') renderRulesTab();
+      toggleAccSidebar(false);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      document.getElementById('acc-header-date').textContent = `${todayStr} · Accounts A01`;
+      document.querySelectorAll('.acc-today-label').forEach(el => { el.textContent = todayStr; });
+      const urlRole = new URLSearchParams(window.location.search).get('role');
+      const roleSelect = document.getElementById('acc-role-filter');
+      if (urlRole && roleSelect) roleSelect.value = urlRole.toUpperCase();
+      switchAccountsTab(currentAccTab || 'overview');
+      window.addEventListener('storage', (ev) => {
+        if (['ayurgreen_paid_bills', 'ayurgreen_entry_visits_v1', PAYOUTS_STORAGE_KEY, HOLDS_STORAGE_KEY].includes(ev.key)) {
+          switchAccountsTab(currentAccTab);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

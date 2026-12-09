@@ -152,6 +152,7 @@
   ];
 
   const ASSIST_STORAGE_KEY = 'ayurgreen_guide_assistance_orders_v1';
+  const activeAssistVisitCode = new URLSearchParams(window.location.search).get('visit') || '';
   const DEFAULT_CUSTOMER_ORDERS = [
     {
       customerName: 'Customer 01',
@@ -279,6 +280,7 @@
     customerOrders.push({
       customerName: `Customer ${num}`,
       orderNo: `ORD-0081${25 + customerOrders.length}`,
+      groupCode: activeAssistVisitCode || '',
       status: 'Draft',
       statusSub: 'Current order · Not yet sent',
       items: []
@@ -334,6 +336,7 @@
       return;
     }
     cur.status = 'Sent';
+    if (activeAssistVisitCode) cur.groupCode = activeAssistVisitCode;
     cur.statusSub = `${cur.orderNo} · At billing`;
     saveCustomerOrders();
 

@@ -225,7 +225,7 @@
 
 {% block billing_scripts %}
 <script>
-  const sentCashBills = [
+  const DEFAULT_SENT_CASH_BILLS = [
     {
       billNo: 'BILL-008126',
       version: 2,
@@ -312,17 +312,66 @@
     }
   ];
 
-  let selectedSentBillNo = 'BILL-008126';
+  function loadLiveSentCashBills() {
+    let sent = [];
+    let paid = [];
+    try { sent = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]'); } catch (e) {}
+    try { paid = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]'); } catch (e) {}
+    const paidIds = new Set((Array.isArray(paid) ? paid : []).map(p => p.id || p.billNo));
+
+    const mapRecord = (b, forcePaid) => {
+      const billNo = b.billNo || b.id;
+      const isPaid = forcePaid || paidIds.has(billNo) || b.status === 'Paid';
+      return {
+        billNo,
+        version: typeof b.version === 'number' ? b.version : (parseInt(String(b.version || '1').replace(/\D/g, ''), 10) || 1),
+        customer: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Walk-in Customer'),
+        visitDriver: b.visitDriver || `${b.group || 'COUNTER'} · ${b.driverName || 'Walk-in'}`,
+        driverSide: b.driver || 'Counter B01',
+        guide: b.guide || 'Counter B01',
+        sentAt: b.sentAt || 'Today',
+        staff: b.staff || 'Counter B01',
+        amount: Number(b.amount || b.subtotal || 0),
+        status: isPaid ? 'Paid' : 'Awaiting payment',
+        actionLabel: isPaid ? `Paid · ${b.paymentMethod || 'Settled'}` : 'View current bill',
+        counter: b.counter || 'C01',
+        noticeTitle: isPaid ? 'Payment confirmed' : 'Active payable bill',
+        noticeBody: isPaid ? `Paid at Cash Counter ${b.counter || 'C01'}. Receipt dispatched.` : `Cash Counter ${b.counter || 'C01'} has this bill ready for payment collection.`,
+        items: (b.items || []).map(it => ({ name: it.name, qty: it.qty, total: Number(it.total || it.amount || 0) }))
+      };
+    };
+
+    const combined = [];
+    const seen = new Set();
+    (Array.isArray(sent) ? sent : []).forEach(b => {
+      const m = mapRecord(b, false);
+      if (!seen.has(m.billNo)) { seen.add(m.billNo); combined.push(m); }
+    });
+    (Array.isArray(paid) ? paid : []).forEach(b => {
+      const m = mapRecord(b, true);
+      if (!seen.has(m.billNo)) { seen.add(m.billNo); combined.push(m); }
+    });
+    return combined;
+  }
+
+  let sentCashBills = loadLiveSentCashBills();
+  let selectedSentBillNo = sentCashBills[0] ? sentCashBills[0].billNo : '';
 
   function renderSentCashRecords() {
+    sentCashBills = loadLiveSentCashBills();
     const query = (document.getElementById('sc-search-input')?.value || '').trim().toLowerCase();
     const statusFilter = document.getElementById('sc-status-filter')?.value || 'Awaiting payment';
     const counterFilter = document.getElementById('sc-counter-filter')?.value || 'ALL';
 
     const awaitingOnly = sentCashBills.filter(b => b.status === 'Awaiting payment');
     const awaitingSum = awaitingOnly.reduce((sum, b) => sum + b.amount, 0);
+    const paidOnly = sentCashBills.filter(b => b.status === 'Paid');
+    const paidSum = paidOnly.reduce((sum, b) => sum + b.amount, 0);
     document.getElementById('sc-kpi-awaiting-count').textContent = `${awaitingOnly.length} ${awaitingOnly.length === 1 ? 'bill' : 'bills'}`;
     document.getElementById('sc-kpi-awaiting-value').textContent = `₹${awaitingSum.toLocaleString('en-IN')}`;
+    const kpiCards = document.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.xl\\:grid-cols-4 .text-3xl');
+    if (kpiCards[2]) kpiCards[2].textContent = `${paidOnly.length} ${paidOnly.length === 1 ? 'bill' : 'bills'}`;
+    if (kpiCards[3]) kpiCards[3].textContent = `₹${paidSum.toLocaleString('en-IN')}`;
 
     const filtered = sentCashBills.filter(b => {
       const matchesStatus = statusFilter === 'ALL' || b.status === statusFilter;

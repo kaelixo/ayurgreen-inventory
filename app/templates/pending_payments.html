@@ -633,6 +633,26 @@
           }
         } catch (e) {}
       });
+      try {
+        const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+        if (Array.isArray(sentList)) {
+          sentList.forEach(b => {
+            const k = String(b.id || b.billNo || '');
+            if (!k) return;
+            PENDING_BILLS[k] = {
+              id: k,
+              customer: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Walk-in Customer'),
+              visit: b.visitDriver || `${b.group || 'COUNTER'} · ${b.driverName || 'Walk-in'}`,
+              itemsCount: (b.items || []).length,
+              amount: Number(b.amount || b.subtotal || 0),
+              subtotal: Number(b.subtotal || b.amount || 0),
+              paid: b.status === 'Paid',
+              locked: false,
+              items: (b.items || []).map(it => ({ name: it.name, sku: it.sku || '', qty: it.qty, amount: Number(it.amount || it.total || 0) }))
+            };
+          });
+        }
+      } catch (e) {}
     }
 
     function renderPendingPaymentsTable() {

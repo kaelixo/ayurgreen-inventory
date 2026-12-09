@@ -68,9 +68,17 @@
           <span>My orders</span>
         </a>
 
-        <a href="/assigned-staff/notifications" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-notifications' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
-          <i class="fa-regular fa-bell w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-notifications' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
-          <span>Notifications</span>
+        <a href="/assigned-staff/notifications" class="flex items-center justify-between px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'guide-notifications' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <span class="flex items-center gap-3">
+            <i class="fa-regular fa-bell w-4 text-center {{ 'text-emerald-400' if active_tab == 'guide-notifications' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+            <span>Notifications</span>
+          </span>
+          <span id="guide-notif-badge" class="hidden px-1.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-[10px] font-black leading-none">0</span>
+        </a>
+
+        <a href="/assigned-staff/my-incentives" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'my-incentives' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-award w-4 text-center {{ 'text-emerald-400' if active_tab == 'my-incentives' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>My incentives</span>
         </a>
       </nav>
     </div>
@@ -159,66 +167,75 @@
   <div id="guide-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
 
   <script>
-    const GUIDE_STATE_KEY = 'ayurgreen_guide_visits_v1';
-    const DEFAULT_GUIDE_VISITS = [
-      {
-        code: 'B30',
-        passengers: 18,
-        driver: 'Rajan George',
-        driverId: 'DR-00197',
-        vehicle: 'KL 10 LM 6630 · Mini bus',
-        service: 'Garden Tour + Purchase Assistance',
-        assignedText: 'Assigned 2:42 PM · Just now',
-        status: 'active',
-        isNew: true,
-        tourStatus: 'Not started',
-        purchaseStatus: 'Not started',
-        note: 'Group prefers a short garden introduction.'
-      },
-      {
-        code: 'B24',
-        passengers: 24,
-        driver: 'Manoj Kumar',
-        driverId: 'DR-00112',
-        vehicle: 'KL 06 AC 8821 · Mini bus',
-        service: 'Garden Tour + Purchase Assistance',
-        assignedText: 'Assigned 11:15 AM',
-        status: 'completed',
-        isNew: false,
-        tourStatus: 'Completed',
-        purchaseStatus: 'Completed',
-        note: 'Completed garden tour and billing.'
-      },
-      {
-        code: 'B21',
-        passengers: 32,
-        driver: 'Varghese P',
-        driverId: 'DR-00098',
-        vehicle: 'KL 10 AB 4401 · Bus',
-        service: 'Garden Tour + Purchase Assistance',
-        assignedText: 'Assigned 9:40 AM',
-        status: 'completed',
-        isNew: false,
-        tourStatus: 'Completed',
-        purchaseStatus: 'Completed',
-        note: 'All customer orders settled.'
-      }
-    ];
+    const GUIDE_STATE_KEY = 'ayurgreen_entry_visits_v1';
+
+    function mapEntryVisitToGuide(v) {
+      const stLower = String(v.status || '').toLowerCase();
+      const isCompleted = stLower === 'completed' || stLower === 'paid';
+      return {
+        code: v.code,
+        passengers: v.guests || 1,
+        driver: v.driver || 'Walk-in Customer',
+        driverId: v.driverId || 'WALK-IN',
+        vehicle: v.vehicleType ? `${v.vehicle || '-'} · ${v.vehicleType}` : (v.vehicle || '-'),
+        service: v.service === 'Garden + purchase' ? 'Garden Tour + Purchase Assistance' : (v.service || 'Purchase Assistance Only'),
+        assignedText: v.staff ? `Assigned · ${v.staff} (${v.arrival || 'Today'})` : `Arrived ${v.arrival || 'Today'}`,
+        status: isCompleted ? 'completed' : 'active',
+        isNew: stLower === 'awaiting staff',
+        tourStatus: v.tourStatus || (stLower === 'tour ongoing' ? 'In progress' : (isCompleted ? 'Completed' : 'Not started')),
+        purchaseStatus: v.purchaseStatus || (stLower === 'shopping' ? 'In progress' : (isCompleted ? 'Completed' : 'Not started')),
+        note: v.note || (v.staff ? `Assigned to ${v.staff}.` : 'Awaiting staff pickup.'),
+        staff: v.staff || ''
+      };
+    }
 
     function getGuideVisits() {
       try {
         const raw = localStorage.getItem(GUIDE_STATE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          if (Array.isArray(parsed)) return parsed.map(mapEntryVisitToGuide);
         }
       } catch (e) {}
-      return JSON.parse(JSON.stringify(DEFAULT_GUIDE_VISITS));
+      return [];
     }
 
     function saveGuideVisits(list) {
       try {
-        localStorage.setItem(GUIDE_STATE_KEY, JSON.stringify(list));
+        const raw = localStorage.getItem(GUIDE_STATE_KEY);
+        const existing = raw ? JSON.parse(raw) : [];
+        const byCode = {};
+        (Array.isArray(existing) ? existing : []).forEach(v => { byCode[v.code] = v; });
+
+        const merged = (list || []).map(g => {
+          const orig = byCode[g.code] || {};
+          let entryStatus = orig.status || 'Awaiting staff';
+          let entryTone = orig.tone || 'amber';
+          if (g.status === 'completed') {
+            entryStatus = 'Completed';
+            entryTone = 'emerald';
+          } else if (g.purchaseStatus === 'In progress') {
+            entryStatus = 'Shopping';
+            entryTone = 'emerald';
+          } else if (g.tourStatus === 'In progress') {
+            entryStatus = 'Tour ongoing';
+            entryTone = 'sky';
+          }
+          return {
+            ...orig,
+            code: g.code,
+            guests: g.passengers || orig.guests || 1,
+            driver: g.driver || orig.driver || 'Walk-in Customer',
+            driverId: g.driverId || orig.driverId || 'WALK-IN',
+            staff: g.staff !== undefined ? g.staff : (orig.staff || ''),
+            tourStatus: g.tourStatus,
+            purchaseStatus: g.purchaseStatus,
+            note: g.note,
+            status: entryStatus,
+            tone: entryTone
+          };
+        });
+        localStorage.setItem(GUIDE_STATE_KEY, JSON.stringify(merged));
       } catch (e) {}
     }
 
@@ -234,6 +251,63 @@
         backdrop.classList.add('hidden');
       }
     }
+
+    const STAFF_MESSAGES_KEY = 'ayurgreen_staff_messages_v1';
+
+    function getStaffMessages(target) {
+      try {
+        const raw = localStorage.getItem(STAFF_MESSAGES_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list)) return [];
+        return target ? list.filter(m => m && m.target === target) : list;
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function pushStaffMessage(msg) {
+      try {
+        const all = getStaffMessages();
+        all.unshift({
+          id: 'MSG-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          read: false,
+          time: new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true }),
+          ...msg
+        });
+        localStorage.setItem(STAFF_MESSAGES_KEY, JSON.stringify(all.slice(0, 100)));
+        refreshGuideNotifBadge();
+      } catch (e) {}
+    }
+
+    function markStaffMessagesRead(target) {
+      try {
+        const all = getStaffMessages();
+        all.forEach(m => { if (!target || m.target === target) m.read = true; });
+        localStorage.setItem(STAFF_MESSAGES_KEY, JSON.stringify(all));
+        refreshGuideNotifBadge();
+      } catch (e) {}
+    }
+
+    function refreshGuideNotifBadge() {
+      const badge = document.getElementById('guide-notif-badge');
+      if (!badge) return;
+      const unread = getStaffMessages('assigned_staff').filter(m => !m.read).length;
+      if (unread > 0) {
+        badge.textContent = String(unread);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', refreshGuideNotifBadge);
+    window.addEventListener('storage', (ev) => {
+      if (ev.key === STAFF_MESSAGES_KEY) {
+        refreshGuideNotifBadge();
+        const latest = getStaffMessages('assigned_staff').find(m => !m.read);
+        if (latest) showToast(`${latest.title}: ${latest.body}`);
+      }
+    });
 
     function showToast(msg) {
       const t = document.getElementById('guide-toast');

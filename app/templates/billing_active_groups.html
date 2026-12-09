@@ -172,53 +172,53 @@
 
 {% block billing_scripts %}
 <script>
-  const ACTIVE_GROUP_RECORDS = [
-    {
-      code: 'B27',
-      vehicleType: 'Bus',
-      vehicleSummary: '45-passenger bus',
-      plate: 'KL 06 AB 1234',
-      driver: 'Rajesh Kumar',
-      guide: 'Anjali Nair',
-      arrived: '14:10',
-      service: 'Garden + shop',
-      passengers: 45,
-      readyOrders: 3,
-      statusLabel: 'Open group'
-    },
-    {
-      code: 'B30',
-      vehicleType: 'Mini bus',
-      vehicleSummary: '18-passenger mini bus',
-      plate: 'KL 10 LM 6630',
-      driver: 'Rajan George',
-      guide: 'Latha Jose',
-      arrived: '14:25',
-      service: 'Garden + shop',
-      passengers: 18,
-      readyOrders: 2,
-      statusLabel: 'Open group'
-    },
-    {
-      code: 'S08',
-      vehicleType: 'Sedan',
-      vehicleSummary: '2-passenger sedan',
-      plate: 'KL 07 CD 5678',
-      driver: 'Arun Kumar',
-      guide: 'Meera Thomas',
-      arrived: '14:40',
-      service: 'Purchase only',
-      passengers: 2,
-      readyOrders: 1,
-      statusLabel: 'Open group'
-    }
-  ];
+  function loadActiveGroupRecords() {
+    let visits = [];
+    let orders = [];
+    try {
+      const raw = localStorage.getItem('ayurgreen_entry_visits_v1');
+      if (raw) visits = JSON.parse(raw) || [];
+    } catch (e) {}
+    try {
+      const rawOrd = localStorage.getItem('ayurgreen_guide_assistance_orders_v1');
+      if (rawOrd) orders = JSON.parse(rawOrd) || [];
+    } catch (e) {}
 
-  let selectedActiveGroupCode = 'B27';
+    return (Array.isArray(visits) ? visits : []).map(v => {
+      const vOrders = orders.filter(o => (o.groupCode || v.code) === v.code && o.status !== 'Paid').length;
+      const vType = v.vehicleType || 'Group';
+      const pax = v.guests || 1;
+      return {
+        code: v.code,
+        vehicleType: vType,
+        vehicleSummary: `${pax}-passenger ${vType.toLowerCase()}`,
+        plate: v.vehicle || 'WALK-IN',
+        driver: v.driver || 'Walk-in Customer',
+        guide: v.staff || 'Unassigned',
+        arrived: v.arrival || 'Today',
+        service: v.service === 'Garden + purchase' ? 'Garden + shop' : (v.service || 'Purchase only'),
+        passengers: pax,
+        readyOrders: vOrders,
+        statusLabel: v.status || 'Open group'
+      };
+    });
+  }
+
+  let ACTIVE_GROUP_RECORDS = loadActiveGroupRecords();
+  let selectedActiveGroupCode = ACTIVE_GROUP_RECORDS[0] ? ACTIVE_GROUP_RECORDS[0].code : '';
 
   function renderActiveGroupRecords() {
+    ACTIVE_GROUP_RECORDS = loadActiveGroupRecords();
     const container = document.getElementById('ag-records-list');
     if (!container) return;
+
+    const totalPax = ACTIVE_GROUP_RECORDS.reduce((s, g) => s + (g.passengers || 0), 0);
+    const totalOrders = ACTIVE_GROUP_RECORDS.reduce((s, g) => s + (g.readyOrders || 0), 0);
+    const kpiCards = document.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.xl\\:grid-cols-4 .text-3xl');
+    if (kpiCards[0]) kpiCards[0].textContent = String(ACTIVE_GROUP_RECORDS.length);
+    if (kpiCards[1]) kpiCards[1].textContent = String(totalOrders);
+    const subEls = document.querySelectorAll('.grid.grid-cols-1.sm\\:grid-cols-2.xl\\:grid-cols-4 .text-\\[11px\\]');
+    if (subEls[0]) subEls[0].textContent = `${totalPax} registered passengers`;
 
     const query = (document.getElementById('ag-search-input')?.value || '').trim().toLowerCase();
     const service = document.getElementById('ag-service-filter')?.value || 'ALL';
