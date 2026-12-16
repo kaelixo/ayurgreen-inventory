@@ -133,6 +133,10 @@
     <!-- Top Universal Header Bar -->
     <header class="bg-white border-b border-slate-200/90 px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
       <div class="flex items-center gap-3 text-sm">
+        <a href="{{ user_home_url | default('/cash') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="font-bold text-slate-900 tracking-wider">AYURGREEN</span>
         <span class="text-slate-400">·</span>
         <span class="text-slate-700 font-semibold">Cash Counter</span>
@@ -458,6 +462,7 @@
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Interactive JavaScript Engine -->
+<script src="/static/js/cash-bills.js"></script>
   <script>
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -467,7 +472,7 @@
         type === 'warning' ? 'bg-amber-600 text-white' :
         type === 'error' ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'
       }`;
-      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-circle-info'}"></i><span>${CashBills.escape(message)}</span>`;
       container.appendChild(toast);
       requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
@@ -480,144 +485,9 @@
 
     let selectedPendingKey = '8126';
 
-    const PENDING_BILLS = {
-      '8126': {
-        key: '8126',
-        id: 'BILL-008126',
-        customer: 'Asha Menon',
-        customerSub: 'Customer 01',
-        customerPhone: '+91 9XXXX XX456',
-        group: 'B30',
-        visitText: 'B30 · Customer 01',
-        visitFull: 'Visit B30 · Rajan George (DR-00197)',
-        vehicleStaff: 'KL 10 LM 6630 · Staff: Latha Jose',
-        driverName: 'Rajan George',
-        driverId: 'DR-00197',
-        receivedTime: '3:12 PM',
-        receivedShort: 'B01 · Neha',
-        receivedFrom: 'Neha · Billing B01',
-        versionText: 'Version 2',
-        versionLabel: 'V2 · Latest',
-        lastUpdated: '3:12 PM IST',
-        amount: 1250,
-        subtotal: 1250,
-        status: 'awaiting',
-        statusBadge: 'Awaiting payment',
-        statusSub: 'Latest version · Ready',
-        locked: false,
-        paid: false,
-        noticeTitle: 'Latest version is ready',
-        noticeDesc: 'Version 2 replaces the earlier ₹1,000 slip. Green Tea was added before payment.',
-        confirmTitle: 'Confirm the correct customer',
-        confirmDesc: 'Verify Asha Menon and Visit B30 before collecting. Driver identity comes from the visit record.',
-        items: [
-          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
-          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 1, amount: 300 },
-          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 1, amount: 200 },
-          { name: 'Green Tea (100g)', sku: 'AG-TE-004', qty: 1, amount: 250 }
-        ]
-      },
-      '8127': {
-        key: '8127',
-        id: 'BILL-008127',
-        customer: 'Customer 02',
-        customerSub: 'Visit B30',
-        customerPhone: '+91 9XXXX XX123',
-        group: 'B30',
-        visitText: 'B30 · Customer 02',
-        visitFull: 'Visit B30 · Rajan George (DR-00197)',
-        vehicleStaff: 'KL 10 LM 6630 · Staff: Latha Jose',
-        driverName: 'Rajan George',
-        driverId: 'DR-00197',
-        receivedTime: '3:10 PM',
-        receivedShort: 'B01 · Neha',
-        receivedFrom: 'Neha · Billing B01',
-        versionText: 'Version 1',
-        versionLabel: 'V1',
-        lastUpdated: '3:10 PM IST',
-        amount: 600,
-        subtotal: 600,
-        status: 'awaiting',
-        statusBadge: 'Awaiting payment',
-        statusSub: 'No payment started',
-        locked: false,
-        paid: false,
-        noticeTitle: 'Original bill verified',
-        noticeDesc: 'Version 1 received from Billing B01. Ready for payment settlement.',
-        confirmTitle: 'Confirm the correct customer',
-        confirmDesc: 'Verify Customer 02 and Visit B30 before collecting. Driver identity comes from the visit record.',
-        items: [
-          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 2, amount: 600 }
-        ]
-      },
-      '8130': {
-        key: '8130',
-        id: 'BILL-008130',
-        customer: 'Customer 01',
-        customerSub: 'Visit S08',
-        customerPhone: '+91 9XXXX XX789',
-        group: 'S08',
-        visitText: 'S08 · Customer 01',
-        visitFull: 'Visit S08 · Arun Kumar (DR-00210)',
-        vehicleStaff: 'KL 07 CD 5678 · Staff: Meera Thomas',
-        driverName: 'Arun Kumar',
-        driverId: 'DR-00210',
-        receivedTime: '3:11 PM',
-        receivedShort: 'B02 · Billing',
-        receivedFrom: 'Meera Thomas · Billing B02',
-        versionText: 'Version 1',
-        versionLabel: 'V1',
-        lastUpdated: '3:11 PM IST',
-        amount: 600,
-        subtotal: 600,
-        status: 'awaiting',
-        statusBadge: 'Awaiting payment',
-        statusSub: 'No payment started',
-        locked: false,
-        paid: false,
-        noticeTitle: 'Original bill verified',
-        noticeDesc: 'Version 1 received from Billing B02. Ready for payment settlement.',
-        confirmTitle: 'Confirm the correct customer',
-        confirmDesc: 'Verify Customer 01 and Visit S08 before collecting. Driver identity comes from the visit record.',
-        items: [
-          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 3, amount: 600 }
-        ]
-      },
-      '8131': {
-        key: '8131',
-        id: 'BILL-008131',
-        customer: 'Customer 06',
-        customerSub: 'Visit B27',
-        customerPhone: '+91 9XXXX XX444',
-        group: 'B27',
-        visitText: 'B27 · Customer 06',
-        visitFull: 'Visit B27 · Rajesh Kumar (DR-00125)',
-        vehicleStaff: 'KL 06 AB 1234 · Staff: Anjali Nair',
-        driverName: 'Rajesh Kumar',
-        driverId: 'DR-00125',
-        receivedTime: '3:08 PM',
-        receivedShort: 'B02 · Billing',
-        receivedFrom: 'Anjali Nair · Billing B02',
-        versionText: 'Version 1',
-        versionLabel: 'V1',
-        lastUpdated: '3:08 PM IST',
-        amount: 850,
-        subtotal: 850,
-        status: 'locked',
-        statusBadge: 'Payment locked',
-        statusSub: 'Billing is amending',
-        locked: true,
-        paid: false,
-        noticeTitle: 'Billing is amending this bill',
-        noticeDesc: 'This bill is currently locked by Counter B02 for item amendment. Payment collection is paused.',
-        confirmTitle: 'Wait for billing amendment',
-        confirmDesc: 'Wait until Counter B02 finishes the revision before accepting customer payment.',
-        items: [
-          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
-          { name: 'Ashwagandha (100g)', sku: 'AG-HB-005', qty: 1, amount: 350 }
-        ]
-      }
-    };
+    const PENDING_BILLS = {};
+
+    let sharedBills = [];
 
     function loadStoredBills() {
       ['8126', '8127', '8130', '8131'].forEach(k => {
@@ -634,7 +504,9 @@
         } catch (e) {}
       });
       try {
-        const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+        let legacy = [];
+        try { legacy = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]'); } catch (error) {}
+        const sentList = [...sharedBills, ...(Array.isArray(legacy) ? legacy : [])];
         if (Array.isArray(sentList)) {
           sentList.forEach(b => {
             const k = String(b.id || b.billNo || '');
@@ -643,6 +515,16 @@
               id: k,
               customer: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Walk-in Customer'),
               visit: b.visitDriver || `${b.group || 'COUNTER'} · ${b.driverName || 'Walk-in'}`,
+              visitText: b.visit,
+              driverName: b.driverName,
+              receivedTime: b.sentAt,
+              versionText: b.version,
+              versionLabel: b.version,
+              customerSub: b.phone || '',
+              visitFull: b.visitDriver,
+              vehicleStaff: b.staff,
+              receivedFrom: b.staff,
+              lastUpdated: b.paidAt ? CashBills.time(b.paidAt) : b.sentAt,
               itemsCount: (b.items || []).length,
               amount: Number(b.amount || b.subtotal || 0),
               subtotal: Number(b.subtotal || b.amount || 0),
@@ -722,25 +604,25 @@
                        <span class="block text-[11px] text-slate-400 mt-0.5">Billing is amending</span>`;
         } else {
           badgeHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-semibold bg-amber-50 text-amber-700 border border-amber-200/60">Awaiting payment</span>
-                       <span class="block text-[11px] text-slate-500 mt-0.5">${b.statusSub}</span>`;
+                       <span class="block text-[11px] text-slate-500 mt-0.5">${CashBills.escape(b.statusSub)}</span>`;
         }
 
         tr.innerHTML = `
           <td class="py-3.5 px-3.5">
             <p class="font-bold text-slate-900 font-mono">${b.id}</p>
-            <p class="text-xs text-slate-500">${b.customer}</p>
+            <p class="text-xs text-slate-500">${CashBills.escape(b.customer)}</p>
           </td>
           <td class="py-3.5 px-3.5">
-            <p class="font-semibold text-slate-800">${b.visitText}</p>
-            <p class="text-xs text-slate-500">${b.driverName}</p>
+            <p class="font-semibold text-slate-800">${CashBills.escape(b.visitText)}</p>
+            <p class="text-xs text-slate-500">${CashBills.escape(b.driverName)}</p>
           </td>
           <td class="py-3.5 px-3.5">
-            <p class="font-semibold text-slate-800">${b.receivedTime}</p>
-            <p class="text-[11px] text-slate-400 font-mono">${b.receivedShort}</p>
+            <p class="font-semibold text-slate-800">${CashBills.escape(b.receivedTime)}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${CashBills.escape(b.receivedShort)}</p>
           </td>
           <td class="py-3.5 px-3.5">
             <p class="font-bold text-slate-900 font-mono">₹${b.amount.toLocaleString('en-IN')}</p>
-            <p class="text-[11px] text-slate-400">${b.versionText}</p>
+            <p class="text-[11px] text-slate-400">${CashBills.escape(b.versionText)}</p>
           </td>
           <td class="py-3.5 px-3.5">
             ${badgeHtml}
@@ -885,8 +767,8 @@
           const unitPrice = item.qty > 0 ? (item.amount / item.qty) : item.amount;
           row.innerHTML = `
             <td class="py-2.5 px-3">
-              <p class="font-bold text-slate-800">${item.name}</p>
-              <p class="text-[10px] text-slate-400 font-mono">${item.sku}</p>
+              <p class="font-bold text-slate-800">${CashBills.escape(item.name)}</p>
+              <p class="text-[10px] text-slate-400 font-mono">${CashBills.escape(item.sku)}</p>
             </td>
             <td class="py-2.5 px-3 text-center font-bold font-mono">${item.qty}</td>
             <td class="py-2.5 px-3 text-right font-mono text-slate-600">₹${unitPrice.toLocaleString('en-IN')}</td>
@@ -929,8 +811,17 @@
       showToast('Exported pending payments CSV', 'success');
     }
 
+    async function refreshPendingBills() {
+      sharedBills = (await CashBills.request()).map(bill => ({ ...bill, sentAt: CashBills.time(bill.sentAt) }));
+      renderPendingPaymentsTable();
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       renderPendingPaymentsTable();
+      refreshPendingBills().catch(error => showToast(error.message, 'warning'));
+      setInterval(() => {
+        if (!document.hidden) refreshPendingBills().catch(error => console.warn(error.message));
+      }, 5000);
     });
   </script>
 </body>

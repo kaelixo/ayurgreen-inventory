@@ -264,17 +264,9 @@
 
   <script>
     const ENTRY_DRIVERS_STORAGE_KEY = 'ayurgreen_entry_drivers_v1';
-    const BASE_ENTRY_DRIVERS = [
-      { mobile: '9876500210', name: 'Pradeep Nair', id: 'DR-00136', lastVisit: '18 Oct 2026', vehicle: 'KL 05 MN 4521', vehicleType: 'Sedan' },
-      { mobile: '9847011225', name: 'Rajesh Kumar', id: 'DR-00125', lastVisit: '21 Oct 2026', vehicle: 'KL 06 AB 1234', vehicleType: 'Bus' },
-      { mobile: '9847022110', name: 'Arun Kumar', id: 'DR-00210', lastVisit: '21 Oct 2026', vehicle: 'KL 07 CD 5678', vehicleType: 'Sedan' },
-      { mobile: '9847033141', name: 'Suresh Babu', id: 'DR-00141', lastVisit: '21 Oct 2026', vehicle: 'KL 09 EF 2201', vehicleType: 'Bus' },
-      { mobile: '9847044183', name: 'Niyas Ali', id: 'DR-00183', lastVisit: '21 Oct 2026', vehicle: 'KL 08 GH 9087', vehicleType: 'Van' },
-      { mobile: '9847055197', name: 'Rajan George', id: 'DR-00197', lastVisit: '21 Oct 2026', vehicle: 'KL 10 LM 6630', vehicleType: 'Mini bus' },
-      { mobile: '9847066226', name: 'Sajeev K', id: 'DR-00226', lastVisit: '21 Oct 2026', vehicle: 'KL 04 NP 7231', vehicleType: 'Sedan' }
-    ];
+    const BASE_ENTRY_DRIVERS = [];
 
-    let activeIdentifiedDriver = BASE_ENTRY_DRIVERS[0];
+    let activeIdentifiedDriver = null;
     let regDriverWhatsApp = true;
 
     function getSavedEntryDrivers() {

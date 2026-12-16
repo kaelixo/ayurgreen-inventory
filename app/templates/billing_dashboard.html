@@ -232,6 +232,7 @@
 {% endblock %}
 
 {% block billing_scripts %}
+<script src="/static/js/cash-bills.js"></script>
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
     const heldOnly = getHeldDrafts().filter(d => d.status === 'Held');
@@ -243,6 +244,8 @@
 
     let sentList = [];
     try { sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]'); } catch (e) {}
+    try { sentList = [...await CashBills.request(), ...sentList]; }
+    catch (error) { showToast(error.message, 'warning'); }
     const sentCount = document.getElementById('bd-sent-count');
     if (sentCount) sentCount.innerText = String(sentList.length);
     const sentTotal = sentList.reduce((s, b) => s + Number(b.amount || 0), 0);
@@ -254,12 +257,12 @@
       cashListEl.innerHTML = sentList.slice(0, 4).map(b => `
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 flex items-center justify-between">
           <div>
-            <p class="font-mono font-bold text-slate-900">${b.id}</p>
-            <p class="text-[11px] text-slate-500">${b.customer || 'Walk-in'}</p>
+            <p class="font-mono font-bold text-slate-900">${CashBills.escape(b.id)}</p>
+            <p class="text-[11px] text-slate-500">${CashBills.escape(b.customer || 'Walk-in')}</p>
           </div>
           <div class="text-right">
             <p class="font-mono font-bold text-slate-900">₹${Number(b.amount || 0).toLocaleString('en-IN')}</p>
-            <span class="text-[10px] font-bold text-amber-700">Awaiting</span>
+            <span class="text-[10px] font-bold text-amber-700">${b.status === "Paid" ? "Paid" : "Awaiting"}</span>
           </div>
         </div>
       `).join('');

@@ -29,9 +29,11 @@ python run_dev.py
 * **ReDoc API Reference:** [http://127.0.0.1:8000/redoc](http://127.0.0.1:8000/redoc)
 * **Health Check:** [http://127.0.0.1:8000/health](http://127.0.0.1:8000/health)
 
-### Default Seeded Manager Credentials
-* **Username:** `manager`
-* **Password:** `Manager@Ayurgreen2026`
+### Seeded Accounts
+On first start with an empty database, the app creates the `manager`, `superadmin` and staff accounts.
+Each password comes from `SEED_PASSWORD_<USERNAME>` (for example `SEED_PASSWORD_MANAGER`) if set;
+otherwise a random password is printed once in the server console. Change it after first login.
+Existing accounts are never changed. See `.env.example` for all settings.
 
 ---
 

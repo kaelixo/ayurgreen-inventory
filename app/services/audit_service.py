@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -21,9 +23,8 @@ async def create_audit_session(
     Captures snapshot of current ledger balances across the specified location.
     """
     from datetime import date
-    year = date.today().year
-    count = (await db.execute(select(func.count(AuditSession.id)))).scalar() or 0
-    session_number = f"AUD-{year}-{str(count + 1).zfill(4)}"
+    year = local_today().year
+    session_number = await next_document_number(db, AuditSession.session_number, f"AUD-{year}-")
 
     session = AuditSession(
         session_number=session_number,

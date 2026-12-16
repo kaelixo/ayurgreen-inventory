@@ -1,3 +1,4 @@
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -28,7 +29,7 @@ async def get_product_availability(
     if not product:
         raise ValueError("Product not found")
 
-    today = date.today()
+    today = local_today()
 
     # Query all balances for this product
     balances = (await db.execute(
@@ -110,7 +111,7 @@ async def get_expiry_alerts(
     """
     Returns soon-to-expire batches with physical stock remaining.
     """
-    today = date.today()
+    today = local_today()
     stmt = (
         select(Batch, Product, StockBalance)
         .join(Product, Product.id == Batch.product_id)

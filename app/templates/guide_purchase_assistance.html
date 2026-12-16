@@ -153,40 +153,7 @@
 
   const ASSIST_STORAGE_KEY = 'ayurgreen_guide_assistance_orders_v1';
   const activeAssistVisitCode = new URLSearchParams(window.location.search).get('visit') || '';
-  const DEFAULT_CUSTOMER_ORDERS = [
-    {
-      customerName: 'Customer 01',
-      orderNo: 'ORD-008126',
-      status: 'Draft',
-      statusSub: 'Current order · Not yet sent',
-      items: [
-        { sku: 'AG-SP-001', name: 'Cardamom (80g)', price: 500, qty: 1 },
-        { sku: 'AG-SP-002', name: 'Black Pepper (100g)', price: 300, qty: 1 },
-        { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', price: 200, qty: 1 }
-      ]
-    },
-    {
-      customerName: 'Customer 02',
-      orderNo: 'ORD-008127',
-      status: 'Sent',
-      statusSub: 'ORD-008127 · At billing',
-      items: [
-        { sku: 'AG-TE-004', name: 'Green Tea (100g)', price: 250, qty: 1 },
-        { sku: 'AG-HB-005', name: 'Ashwagandha (100g)', price: 350, qty: 1 }
-      ]
-    },
-    {
-      customerName: 'Customer 03',
-      orderNo: 'ORD-008128',
-      status: 'Paid',
-      statusSub: 'ORD-008128 · Paid',
-      items: [
-        { sku: 'AG-SP-001', name: 'Cardamom (80g)', price: 500, qty: 1 },
-        { sku: 'AG-HB-003', name: 'Turmeric Powder (100g)', price: 200, qty: 1 },
-        { sku: 'AG-SP-002', name: 'Black Pepper (100g)', price: 150, qty: 1 }
-      ]
-    }
-  ];
+  const DEFAULT_CUSTOMER_ORDERS = [];
 
   let customerOrders = [];
   let selectedCustomerIdx = 0;
@@ -233,6 +200,17 @@
     }).join('');
 
     const cur = customerOrders[selectedCustomerIdx] || customerOrders[0];
+    if (!cur) {
+      listEl.innerHTML = `<p class="py-6 text-center text-xs text-slate-400">No customer orders yet. Click + Add customer to start.</p>`;
+      document.getElementById('gpa-basket-heading').textContent = 'No customer selected';
+      document.getElementById('gpa-basket-count-pill').textContent = '0 items';
+      document.getElementById('gpa-sum-items').textContent = '0';
+      document.getElementById('gpa-sum-qty').textContent = '0';
+      document.getElementById('gpa-sum-total').textContent = '₹0';
+      document.getElementById('gpa-footer-meta').textContent = 'Add a customer order to begin';
+      document.getElementById('gpa-basket-items').innerHTML = `<p class="py-8 text-center text-xs text-slate-400">No items added yet. Click + Add customer first.</p>`;
+      return;
+    }
     const totalQty = cur.items.reduce((s, it) => s + it.qty, 0);
     const totalAmt = cur.items.reduce((s, it) => s + (it.price * it.qty), 0);
 

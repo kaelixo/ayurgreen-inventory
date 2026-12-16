@@ -284,3 +284,70 @@ async def test_module_15_batch_availability_and_expiry_block(client: AsyncClient
     # Saleable available is strictly 0 (blocked from sale)
     assert Decimal(e_data["total_saleable_available"]) == Decimal("0")
     assert Decimal(e_data["total_expired"]) == Decimal("30")
+
+
+@pytest.mark.asyncio
+async def test_cash_bill_shared_between_billing_and_cashier(client, db_session):
+    from app.schemas.auth import UserCreate
+    from app.services.auth_service import create_user
+
+    for username, role in (("billing_test", "BILLING_STAFF"), ("cash_test", "CASHIER")):
+        await create_user(db_session, UserCreate(
+            username=username, password="Password123!", full_name=username, role_names=[role]
+        ))
+
+    async def auth(username):
+        return {"Authorization": f"Bearer {await get_auth_token(client, username)}"}
+
+    manager = await auth("manager_test")
+    billing = await auth("billing_test")
+    cash = await auth("cash_test")
+    product, _, _ = await _setup_stock(
+        client, manager, initial_qty="10", expiry_date=(date.today() + timedelta(days=30)).isoformat()
+    )
+    queue = "/api/v1/cash-bills"
+    bill_id = "BILL-" + uuid.uuid4().hex
+    payload = {
+        "id": bill_id, "customer": "Walk-in", "customerName": "Walk-in", "phone": "-",
+        "items": [{"name": product["name"], "sku": product["sku"], "qty": 3, "unitPrice": "55.50"}],
+    }
+    payment = f"{queue}/{bill_id}/payment"
+    balance_url = f"/api/v1/stock/balances/{product['id']}"
+
+    async def balance():
+        response = await client.get(balance_url, headers=manager)
+        return sum(Decimal(row["quantity"]) for row in response.json())
+
+    assert (await client.get(queue)).status_code == 401
+    sent = await client.post(queue, headers=billing, json=payload)
+    assert sent.status_code == 201, sent.text
+    assert sent.json()["amount"] == "166.50"
+    assert (await client.post(queue, headers=billing, json=payload)).status_code == 201
+    pending = (await client.get(queue, headers=cash)).json()
+    assert [(bill["id"], bill["status"]) for bill in pending] == [(bill_id, "Awaiting payment")]
+    assert await balance() == 10
+    assert (await client.post(payment, headers=billing, json={"method": "Cash"})).status_code == 403
+
+    paid = await client.post(payment, headers=cash, json={"method": "Cash"})
+    assert paid.status_code == 200, paid.text
+    assert paid.json()["status"] == "Paid"
+    assert paid.json()["alreadyPaid"] is False
+    assert await balance() == 7
+    retry = (await client.post(payment, headers=cash, json={"method": "Card"})).json()
+    assert retry["alreadyPaid"] is True
+    assert retry["paymentMethod"] == "Cash"
+    assert retry["receiptNo"] == paid.json()["receiptNo"]
+    assert await balance() == 7
+    assert (await client.get(queue, headers=billing)).json()[0]["status"] == "Paid"
+
+    # A multi-line bill that runs out of stock stays pending and rolls back earlier deductions.
+    short_id = "BILL-" + uuid.uuid4().hex
+    payload["id"] = short_id
+    payload["items"].append({**payload["items"][0], "qty": 8})
+    assert (await client.post(queue, headers=billing, json=payload)).status_code == 201
+    failed = await client.post(f"{queue}/{short_id}/payment", headers=cash, json={"method": "Cash"})
+    assert failed.status_code == 409, failed.text
+    await db_session.rollback()  # The fixture shares a session. Production closes it per request.
+    assert await balance() == 7
+    assert next(bill for bill in (await client.get(queue, headers=cash)).json()
+                if bill["id"] == short_id)["status"] == "Awaiting payment"

@@ -224,93 +224,11 @@
 {% endblock %}
 
 {% block billing_scripts %}
+<script src="/static/js/cash-bills.js"></script>
 <script>
-  const DEFAULT_SENT_CASH_BILLS = [
-    {
-      billNo: 'BILL-008126',
-      version: 2,
-      customer: 'Asha Menon',
-      visitDriver: 'B30 · Rajan George',
-      driverSide: 'Rajan George · B30',
-      guide: 'Latha Jose',
-      sentAt: '15:12',
-      staff: 'Neha · B01',
-      amount: 1250,
-      status: 'Awaiting payment',
-      actionLabel: 'View latest revision',
-      counter: 'C01',
-      noticeTitle: 'Latest revision only',
-      noticeBody: 'Version 1 is superseded. Cash must load version 2 before receiving payment.',
-      items: [
-        { name: 'Cardamom (80g)', qty: 1, total: 500 },
-        { name: 'Black Pepper (100g)', qty: 1, total: 300 },
-        { name: 'Green Tea 100g', qty: 1, total: 250 },
-        { name: 'Turmeric Powder (100g)', qty: 1, total: 200 }
-      ]
-    },
-    {
-      billNo: 'BILL-008130',
-      version: 1,
-      customer: 'Customer 01',
-      visitDriver: 'S08 · Arun Kumar',
-      driverSide: 'Arun Kumar · S08',
-      guide: 'Meera Thomas',
-      sentAt: '15:18',
-      staff: 'Neha · B01',
-      amount: 1050,
-      status: 'Awaiting payment',
-      actionLabel: 'View current bill',
-      counter: 'C01',
-      noticeTitle: 'Active payable bill',
-      noticeBody: 'Cash Counter C01 has version 1 ready for payment collection.',
-      items: [
-        { name: 'Neelabringathi 100ml', qty: 2, total: 600 },
-        { name: 'Turmeric Powder (100g)', qty: 1, total: 200 },
-        { name: 'Green Tea 100g', qty: 1, total: 250 }
-      ]
-    },
-    {
-      billNo: 'BILL-008131',
-      version: 1,
-      customer: 'Customer 06',
-      visitDriver: 'B27 · Rajesh Kumar',
-      driverSide: 'Rajesh Kumar · B27',
-      guide: 'Anjali Nair',
-      sentAt: '15:22',
-      staff: 'Neha · B01',
-      amount: 850,
-      status: 'Awaiting payment',
-      actionLabel: 'View current bill',
-      counter: 'C01',
-      noticeTitle: 'Active payable bill',
-      noticeBody: 'Cash Counter C01 has version 1 ready for payment collection.',
-      items: [
-        { name: 'Cardamom (80g)', qty: 1, total: 500 },
-        { name: 'Ashwagandha 100g', qty: 1, total: 350 }
-      ]
-    },
-    {
-      billNo: 'BILL-008123',
-      version: 1,
-      customer: 'Deepa Nair',
-      visitDriver: 'S08 · Arun Kumar',
-      driverSide: 'Arun Kumar · S08',
-      guide: 'Meera Thomas',
-      sentAt: '14:40',
-      staff: 'Neha · B01',
-      amount: 1800,
-      status: 'Paid',
-      actionLabel: 'Receipt printed · UPI',
-      counter: 'C01',
-      noticeTitle: 'Payment confirmed',
-      noticeBody: 'Paid at Cash Counter C01 via UPI. Receipt dispatched.',
-      items: [
-        { name: 'Cardamom (80g)', qty: 2, total: 1000 },
-        { name: 'Black Pepper (100g)', qty: 2, total: 600 },
-        { name: 'Turmeric Powder (100g)', qty: 1, total: 200 }
-      ]
-    }
-  ];
+  const DEFAULT_SENT_CASH_BILLS = [];
+
+  let sharedBills = [];
 
   function loadLiveSentCashBills() {
     let sent = [];
@@ -324,6 +242,7 @@
       const isPaid = forcePaid || paidIds.has(billNo) || b.status === 'Paid';
       return {
         billNo,
+        shared: sharedBills.some(bill => bill.id === billNo),
         version: typeof b.version === 'number' ? b.version : (parseInt(String(b.version || '1').replace(/\D/g, ''), 10) || 1),
         customer: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Walk-in Customer'),
         visitDriver: b.visitDriver || `${b.group || 'COUNTER'} · ${b.driverName || 'Walk-in'}`,
@@ -343,7 +262,7 @@
 
     const combined = [];
     const seen = new Set();
-    (Array.isArray(sent) ? sent : []).forEach(b => {
+    [...sharedBills, ...(Array.isArray(sent) ? sent : [])].forEach(b => {
       const m = mapRecord(b, false);
       if (!seen.has(m.billNo)) { seen.add(m.billNo); combined.push(m); }
     });
@@ -404,15 +323,15 @@
         <div onclick="selectSentCashBill('${b.billNo}')" class="grid grid-cols-[1.25fr_1.35fr_0.9fr_0.95fr_1.35fr] items-center px-4 py-3.5 rounded-xl border ${cardStyle} cursor-pointer transition text-xs">
           <div>
             <p class="font-bold text-slate-900 font-mono">${b.billNo}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">${b.customer}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${CashBills.escape(b.customer)}</p>
           </div>
           <div>
-            <p class="font-bold text-slate-900">${b.visitDriver}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">${b.guide}</p>
+            <p class="font-bold text-slate-900">${CashBills.escape(b.visitDriver)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${CashBills.escape(b.guide)}</p>
           </div>
           <div>
-            <p class="font-bold text-slate-900">${b.sentAt}</p>
-            <p class="text-[11px] text-slate-400 mt-0.5">${b.staff}</p>
+            <p class="font-bold text-slate-900">${CashBills.escape(b.sentAt)}</p>
+            <p class="text-[11px] text-slate-400 mt-0.5">${CashBills.escape(b.staff)}</p>
           </div>
           <div class="text-right pr-2">
             <p class="font-bold text-slate-900 font-mono">₹${b.amount.toLocaleString('en-IN')}</p>
@@ -437,7 +356,7 @@
       const noticeBox = document.getElementById('sc-revision-notice');
       const noticeTitle = document.getElementById('sc-revision-notice-title');
       const noticeBody = document.getElementById('sc-revision-notice-body');
-      noticeTitle.innerHTML = `<i class="fa-solid ${b.status === 'Paid' ? 'fa-circle-check' : 'fa-triangle-exclamation'} text-[11px]"></i><span>${b.noticeTitle}</span>`;
+      noticeTitle.innerHTML = `<i class="fa-solid ${b.status === 'Paid' ? 'fa-circle-check' : 'fa-triangle-exclamation'} text-[11px]"></i><span>${CashBills.escape(b.noticeTitle)}</span>`;
       noticeBody.textContent = b.noticeBody;
       if (b.status === 'Paid') {
         noticeBox.className = 'p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 space-y-1';
@@ -473,7 +392,7 @@
     document.getElementById('sc-modal-items').innerHTML = b.items.map(it => `
       <div class="px-3.5 py-2.5 flex items-center justify-between text-xs">
         <div>
-          <p class="font-semibold text-slate-900">${it.name}</p>
+          <p class="font-semibold text-slate-900">${CashBills.escape(it.name)}</p>
           <p class="text-[11px] text-slate-400">Qty ${it.qty}</p>
         </div>
         <span class="font-mono font-bold text-slate-900">₹${it.total.toLocaleString('en-IN')}</span>
@@ -495,6 +414,10 @@
   function requestSelectedBillChanges() {
     const b = sentCashBills.find(x => x.billNo === selectedSentBillNo) || sentCashBills[0];
     if (!b) return;
+    if (b.shared) {
+      showToast('Amendments are unavailable for bills already sent to Cash.', 'warning');
+      return;
+    }
     window.location.href = `/billing?amend=${encodeURIComponent(b.billNo)}`;
   }
 
@@ -504,7 +427,15 @@
       document.getElementById('sc-status-filter').value = 'ALL';
       document.getElementById('sc-counter-filter').value = 'ALL';
     }
+    async function refreshSentBills() {
+      sharedBills = (await CashBills.request()).map(bill => ({ ...bill, sentAt: CashBills.time(bill.sentAt) }));
+      renderSentCashRecords();
+    }
     renderSentCashRecords();
+    refreshSentBills().catch(error => showToast(error.message, 'warning'));
+    setInterval(() => {
+      if (!document.hidden) refreshSentBills().catch(error => console.warn(error.message));
+    }, 5000);
   });
 </script>
 {% endblock %}

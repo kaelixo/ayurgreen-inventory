@@ -140,6 +140,10 @@
     <!-- Top Global Header Bar -->
     <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
       <div class="flex items-center gap-3 text-xs">
+        <a href="{{ user_home_url | default('/cash') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="font-black text-slate-800 tracking-wider uppercase">AYURGREEN</span>
         <span class="text-slate-300">|</span>
         <span class="text-slate-500 font-medium">Cash Counter</span>
@@ -550,105 +554,7 @@
     // ----------------------------------------------------
     // Initial Dataset matching Figma UI Screenshot 1:1
     // ----------------------------------------------------
-    const initialReceipts = [
-      {
-        receiptId: "RCPT-006218",
-        billId: "BILL-008126",
-        customer: "Asha Menon",
-        phone: "+91 9XXXX XX456",
-        consent: true,
-        visit: "B30",
-        customerRef: "Customer 01",
-        driver: "Rajan George (DR-00197)",
-        vehicle: "KL 10 LM 6630",
-        paymentMethod: "Cash",
-        paymentNote: "Cash · Received ₹1,500",
-        counter: "Counter C01",
-        cashier: "Arun",
-        time: "3:15 PM",
-        amount: 1250,
-        deliveryStatus: "WhatsApp queued",
-        deliveryBadgeClass: "bg-amber-50 text-amber-700 border-amber-200",
-        deliverySubtext: "PDF is waiting to send",
-        history: [
-          { time: "3:15 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
-          { time: "3:15 PM", event: "WhatsApp message queued", color: "bg-amber-500", isError: false }
-        ]
-      },
-      {
-        receiptId: "RCPT-006217",
-        billId: "BILL-008125",
-        customer: "Riya Thomas",
-        phone: "+91 9XXXX XX242",
-        consent: true,
-        visit: "S08",
-        customerRef: "Customer 01",
-        driver: "Arun Kumar (DR-00210)",
-        vehicle: "KL 07 CD 5678",
-        paymentMethod: "UPI",
-        paymentNote: "UPI · Ref: 429188219",
-        counter: "Counter C01",
-        cashier: "Arun",
-        time: "3:10 PM",
-        amount: 600,
-        deliveryStatus: "WhatsApp sent",
-        deliveryBadgeClass: "bg-emerald-50 text-emerald-700 border-emerald-200",
-        deliverySubtext: "Delivered · 3:10 PM",
-        history: [
-          { time: "3:10 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
-          { time: "3:10 PM", event: "WhatsApp message delivered to +91 9XXXX XX242", color: "bg-emerald-500", isError: false }
-        ]
-      },
-      {
-        receiptId: "RCPT-006216",
-        billId: "BILL-008124",
-        customer: "Mohammed Ali",
-        phone: "+91 9XXXX XX118",
-        consent: true,
-        visit: "B27",
-        customerRef: "Customer 05",
-        driver: "Rajesh Kumar (DR-00125)",
-        vehicle: "KL 06 AB 2234",
-        paymentMethod: "Card",
-        paymentNote: "Card · Approved",
-        counter: "Counter C01",
-        cashier: "Arun",
-        time: "3:08 PM",
-        amount: 850,
-        deliveryStatus: "Delivery failed",
-        deliveryBadgeClass: "bg-rose-50 text-rose-700 border-rose-200",
-        deliverySubtext: "Temporary send error",
-        history: [
-          { time: "3:08 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
-          { time: "3:08 PM", event: "WhatsApp message queued", color: "bg-slate-400", isError: false },
-          { time: "3:09 PM", event: "Send failed · Retry available", color: "bg-rose-500", isError: true }
-        ]
-      },
-      {
-        receiptId: "RCPT-006215",
-        billId: "BILL-008123",
-        customer: "Nikhil Das",
-        phone: "Phone not provided",
-        consent: false,
-        visit: "V14",
-        customerRef: "Customer 02",
-        driver: "Niyas Ali (DR-00301)",
-        vehicle: "KL 05 GH 9988",
-        paymentMethod: "Split",
-        paymentNote: "Split · Cash ₹500 + UPI ₹400",
-        counter: "Counter C01",
-        cashier: "Arun",
-        time: "3:05 PM",
-        amount: 900,
-        deliveryStatus: "Printed",
-        deliveryBadgeClass: "bg-sky-50 text-sky-700 border-sky-200",
-        deliverySubtext: "Customer copy issued",
-        history: [
-          { time: "3:05 PM", event: "Paid receipt generated", color: "bg-slate-400", isError: false },
-          { time: "3:05 PM", event: "Customer physical thermal copy printed", color: "bg-sky-500", isError: false }
-        ]
-      }
-    ];
+    const initialReceipts = [];
 
     let receiptsData = [];
     let selectedReceiptId = "RCPT-006216"; // Default selected in Figma

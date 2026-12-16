@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -17,11 +19,8 @@ from app.schemas.batch import (
 
 async def _generate_batch_code(db: AsyncSession, product_sku: str) -> str:
     """Auto-generate batch code like BATCH-CARD80G-2026-001"""
-    year = date.today().year
-    count = (await db.execute(
-        select(func.count(Batch.id))
-    )).scalar() or 0
-    return f"BATCH-{product_sku}-{year}-{str(count + 1).zfill(3)}"
+    year = local_today().year
+    return await next_document_number(db, Batch.batch_code, f"BATCH-{product_sku}-{year}-", width=3)
 
 async def create_batch(
     db: AsyncSession,
@@ -240,7 +239,7 @@ async def resolve_barcode(
         )
 
     # 5. No specific batch — look up all ACTIVE/APPROVED batches for this product
-    today = date.today()
+    today = local_today()
     batches_stmt = select(Batch).where(
         Batch.product_id == product_id,
         Batch.status.in_(["ACTIVE", "APPROVED"])

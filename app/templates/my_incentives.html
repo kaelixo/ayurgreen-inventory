@@ -221,7 +221,7 @@
         const incAmt = rule.enabled
           ? (b.roleIncentives && b.roleIncentives[MY_ROLE] !== undefined
               ? Number(b.roleIncentives[MY_ROLE])
-              : Math.round((amt * Number(rule.ratePct || 0)) / 100))
+              : Math.round(amt * Number(rule.ratePct || 0)) / 100)
           : 0;
 
         myCredits.push({

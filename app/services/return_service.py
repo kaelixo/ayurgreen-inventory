@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -19,8 +21,7 @@ async def create_return_loss_draft(
     user_id: uuid.UUID
 ) -> StockReturnLoss:
     from datetime import date
-    year = date.today().year
-    count = (await db.execute(select(func.count(StockReturnLoss.id)))).scalar() or 0
+    year = local_today().year
     prefix_map = {
         "CUSTOMER_RETURN": "CRET",
         "SUPPLIER_RETURN": "SRET",
@@ -28,7 +29,7 @@ async def create_return_loss_draft(
         "CONDITION_TRANSFER": "COND"
     }
     prefix = prefix_map.get(data.doc_type, "RET")
-    doc_number = f"{prefix}-{year}-{str(count + 1).zfill(4)}"
+    doc_number = await next_document_number(db, StockReturnLoss.document_number, f"{prefix}-{year}-")
 
     header = StockReturnLoss(
         document_number=doc_number,

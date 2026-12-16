@@ -133,6 +133,10 @@
     <!-- Top Universal Header Bar -->
     <header class="bg-white border-b border-slate-200/90 px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
       <div class="flex items-center gap-3 text-sm">
+        <a href="{{ user_home_url | default('/cash') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="font-bold text-slate-900 tracking-wider">AYURGREEN</span>
         <span class="text-slate-400">·</span>
         <span class="text-slate-700 font-semibold">Cash Counter</span>
@@ -452,6 +456,7 @@
   <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- Interactive JavaScript Engine -->
+<script src="/static/js/cash-bills.js"></script>
   <script>
     function showToast(message, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -461,7 +466,7 @@
         type === 'warning' ? 'bg-amber-600 text-white' :
         type === 'error' ? 'bg-rose-700 text-white' : 'bg-slate-900 text-white'
       }`;
-      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-circle-info'}"></i><span>${message}</span>`;
+      toast.innerHTML = `<i class="fa-solid ${type === 'success' ? 'fa-check' : 'fa-circle-info'}"></i><span>${CashBills.escape(message)}</span>`;
       container.appendChild(toast);
       requestAnimationFrame(() => {
         toast.classList.remove('translate-y-2', 'opacity-0');
@@ -474,121 +479,26 @@
 
     let selectedPaidKey = '8126';
 
-    const PAID_BILLS = {
-      '8126': {
-        key: '8126',
-        id: 'BILL-008126',
-        customer: 'Asha Menon',
-        customerSub: 'Customer 01',
-        customerPhone: '+91 9XXXX XX456',
-        group: 'B30',
-        visitText: 'B30 · Customer 01',
-        driverName: 'Rajan George',
-        driverId: 'DR-00197',
-        vehicleNo: 'KL 10 LM 6630',
-        staffName: 'Latha Jose',
-        paymentMethod: 'Cash',
-        paymentMethodSub: 'Counter C01',
-        cashier: 'Arun (C01)',
-        receiptNo: 'RCPT-006218',
-        amount: 1250,
-        paidTime: '3:15 PM',
-        incentiveAmount: 62.50,
-        incentivePercent: '5%',
-        incentiveStatus: 'pending',
-        incentiveBadge: 'Incentive pending',
-        incentiveSub: '₹62.50 · Required',
-        items: [
-          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
-          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 1, amount: 300 },
-          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 1, amount: 200 },
-          { name: 'Green Tea (100g)', sku: 'AG-TE-004', qty: 1, amount: 250 }
-        ]
-      },
-      '8125': {
-        key: '8125',
-        id: 'BILL-008125',
-        customer: 'Riya Thomas',
-        customerSub: 'Customer 01',
-        customerPhone: '+91 9XXXX XX888',
-        group: 'S08',
-        visitText: 'S08 · Customer 01',
-        driverName: 'Arun Kumar',
-        driverId: 'DR-00210',
-        vehicleNo: 'KL 07 CD 5678',
-        staffName: 'Meera Thomas',
-        paymentMethod: 'UPI',
-        paymentMethodSub: 'Verified',
-        cashier: 'Arun (C01)',
-        receiptNo: 'RCPT-006217',
-        amount: 600,
-        paidTime: '3:10 PM',
-        incentiveAmount: 30.00,
-        incentivePercent: '5%',
-        incentiveStatus: 'recorded',
-        incentiveBadge: 'Recorded',
-        incentiveSub: '₹30.00 · Payout pending',
-        items: [
-          { name: 'Turmeric Powder (100g)', sku: 'AG-HB-003', qty: 3, amount: 600 }
-        ]
-      },
-      '8124': {
-        key: '8124',
-        id: 'BILL-008124',
-        customer: 'Mohammed Ali',
-        customerSub: 'Customer 05',
-        customerPhone: '+91 9XXXX XX777',
-        group: 'B27',
-        visitText: 'B27 · Customer 05',
-        driverName: 'Rajesh Kumar',
-        driverId: 'DR-00125',
-        vehicleNo: 'KL 06 AB 1234',
-        staffName: 'Anjali Nair',
-        paymentMethod: 'Card',
-        paymentMethodSub: 'Approved',
-        cashier: 'Arun (C01)',
-        receiptNo: 'RCPT-006216',
-        amount: 850,
-        paidTime: '3:08 PM',
-        incentiveAmount: 85.00,
-        incentivePercent: '10%',
-        incentiveStatus: 'recorded',
-        incentiveBadge: 'Recorded',
-        incentiveSub: '₹85.00 · Payout pending',
-        items: [
-          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
-          { name: 'Ashwagandha (100g)', sku: 'AG-HB-005', qty: 1, amount: 350 }
-        ]
-      },
-      '8123': {
-        key: '8123',
-        id: 'BILL-008123',
-        customer: 'Nikhil Das',
-        customerSub: 'Customer 02',
-        customerPhone: '+91 9XXXX XX666',
-        group: 'V14',
-        visitText: 'V14 · Customer 02',
-        driverName: 'Niyas Ali',
-        driverId: 'DR-00088',
-        vehicleNo: 'KL 08 Z 9999',
-        staffName: 'Suresh Babu',
-        paymentMethod: 'Split',
-        paymentMethodSub: 'All parts verified',
-        cashier: 'Arun (C01)',
-        receiptNo: 'RCPT-006215',
-        amount: 900,
-        paidTime: '3:05 PM',
-        incentiveAmount: 45.00,
-        incentivePercent: '5%',
-        incentiveStatus: 'recorded',
-        incentiveBadge: 'Recorded',
-        incentiveSub: '₹45.00 · Payout pending',
-        items: [
-          { name: 'Cardamom (80g)', sku: 'AG-SP-001', qty: 1, amount: 500 },
-          { name: 'Black Pepper (100g)', sku: 'AG-SP-002', qty: 1, amount: 400 }
-        ]
-      }
-    };
+    const PAID_BILLS = (() => {
+      const out = {};
+      try {
+        const list = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        (Array.isArray(list) ? list : []).forEach(b => {
+          if (!b) return;
+          const k = String(b.billNo || b.id);
+          out[k] = {
+            id: k, receiptNo: b.receiptNo || '-', customer: b.customerName || 'Customer',
+            visit: b.visit || '-', driver: b.driver || '-', driverName: b.driverName || 'Walk-in',
+            driverId: b.driverId || 'WALK-IN', group: b.group || 'COUNTER',
+            itemsCount: (b.items || []).length, amount: Number(b.amount || 0),
+            paymentMethod: b.paymentMethod || 'Cash', paidTime: b.paidTime || 'Today',
+            incentiveAmount: Number(b.driverIncentive || 0), incentiveStatus: (b.incentiveStatus || 'Pending').toLowerCase(),
+            items: b.items || []
+          };
+        });
+      } catch (e) {}
+      return out;
+    })();
 
     function renderPaidBillsTable() {
       let totalPaidBills = 68;
@@ -649,19 +559,19 @@
         tr.innerHTML = `
           <td class="py-3.5 px-3.5">
             <p class="font-bold text-slate-900 font-mono">${b.id}</p>
-            <p class="text-xs text-slate-500">${b.customer}</p>
+            <p class="text-xs text-slate-500">${CashBills.escape(b.customer)}</p>
           </td>
           <td class="py-3.5 px-3.5">
-            <p class="font-semibold text-slate-800">${b.visitText}</p>
-            <p class="text-xs text-slate-500">${b.driverName}</p>
+            <p class="font-semibold text-slate-800">${CashBills.escape(b.visitText)}</p>
+            <p class="text-xs text-slate-500">${CashBills.escape(b.driverName)}</p>
           </td>
           <td class="py-3.5 px-3.5">
             <p class="font-semibold text-slate-800">${b.paymentMethod}</p>
-            <p class="text-[11px] text-slate-400 font-mono">${b.paymentMethodSub}</p>
+            <p class="text-[11px] text-slate-400 font-mono">${CashBills.escape(b.paymentMethodSub)}</p>
           </td>
           <td class="py-3.5 px-3.5">
             <p class="font-bold text-slate-900 font-mono">₹${b.amount.toLocaleString('en-IN')}</p>
-            <p class="text-[11px] text-slate-400">${b.paidTime}</p>
+            <p class="text-[11px] text-slate-400">${CashBills.escape(b.paidTime)}</p>
           </td>
           <td class="py-3.5 px-3.5">
             ${incentiveBadgeHtml}
@@ -843,7 +753,14 @@
       showToast('Exported paid bills CSV', 'success');
     }
 
-    document.addEventListener('DOMContentLoaded', () => {
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        for (const bill of await CashBills.request()) {
+          if (bill.status === 'Paid') PAID_BILLS[bill.id] = CashBills.paidRow(bill);
+        }
+      } catch (error) {
+        showToast(error.message, 'warning');
+      }
       renderPaidBillsTable();
     });
   </script>

@@ -1,3 +1,4 @@
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -161,7 +162,7 @@ async def generate_supplier_report(db: AsyncSession) -> SupplierReportResponse:
 
 async def generate_stock_valuation_report(db: AsyncSession) -> StockValuationReportResponse:
     products = (await db.execute(select(Product).where(Product.is_active == True).order_by(Product.name.asc()))).scalars().all()
-    today = date.today()
+    today = local_today()
 
     items: List[StockValuationItem] = []
     tot_phys = Decimal("0.0000")
@@ -346,7 +347,7 @@ async def generate_dashboard_kpis(db: AsyncSession) -> DashboardResponse:
 
     # 3. Work Queues
     work_queues: List[DashboardWorkQueueItem] = []
-    today = date.today()
+    today = local_today()
 
     # Queue 1: Low Stock (physical < reorder_level)
     low_stock_count = 0

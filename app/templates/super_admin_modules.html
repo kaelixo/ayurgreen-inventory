@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("All Modules · Super Admin - Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  {% include "_super_admin_sidebar.html" %}
+
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+    <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
+      <div class="flex items-center gap-3 text-xs">
+        <a href="{{ user_home_url | default('/super-admin') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
+        <span class="text-slate-400 font-medium">Management</span>
+        <span class="text-slate-300">/</span>
+        <span class="font-bold text-slate-800">All Modules</span>
+      </div>
+
+      <div class="flex items-center gap-4 text-xs">
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[11px]">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </div>
+        <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
+          <div class="w-7 h-7 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center font-bold text-emerald-800 text-xs">
+            {{ (current_user.full_name[:2] | upper) if current_user is defined and current_user else 'SA' }}
+          </div>
+          <a href="/super-admin/logout" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 font-semibold text-xs transition">
+            <i class="fa-solid fa-arrow-right-from-bracket text-[11px]"></i>
+            <span>Sign out</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 p-6 lg:p-8 max-w-7xl w-full mx-auto space-y-6">
+      <div class="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h2 class="text-2xl font-black text-slate-900 tracking-tight">All Modules</h2>
+          <p class="text-sm font-medium text-slate-500 mt-1">Directory of every operational workspace, inventory control, finance, and governance module.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <a href="/super-admin" class="px-4 py-2 bg-white border border-slate-200 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl shadow-2xs transition">Owner Dashboard</a>
+          <a href="/super-admin/users" class="px-4 py-2 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl shadow-xs transition">Manage Users</a>
+        </div>
+      </div>
+
+      <!-- Filter & Search -->
+      <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-2xs flex flex-wrap items-center gap-3">
+        <div class="relative flex-1 min-w-[220px]">
+          <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-2.5 text-slate-400 text-xs"></i>
+          <input id="mod-search" type="text" oninput="renderModules()" placeholder="Search any module, counter, or route..." class="w-full pl-9 pr-3 py-2 text-xs border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-none bg-slate-50/40">
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" onclick="setModCat('ALL')" id="cat-btn-ALL" class="cat-btn px-3.5 py-1.5 rounded-xl bg-[#13382c] text-white font-bold cursor-pointer">All</button>
+          <button type="button" onclick="setModCat('Operations')" id="cat-btn-Operations" class="cat-btn px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer">Operations</button>
+          <button type="button" onclick="setModCat('Inventory')" id="cat-btn-Inventory" class="cat-btn px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer">Inventory &amp; Stock</button>
+          <button type="button" onclick="setModCat('Finance')" id="cat-btn-Finance" class="cat-btn px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer">Finance &amp; Incentives</button>
+          <button type="button" onclick="setModCat('Management')" id="cat-btn-Management" class="cat-btn px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer">Management</button>
+        </div>
+      </div>
+
+      <div id="modules-sections" class="space-y-6"></div>
+    </main>
+  </div>
+
+  <script>
+    const ALL_MODULES = [
+      // Operations
+      { cat: 'Operations', title: 'Entry & Visits', desc: 'Welcome arriving groups, vehicles & driver lookup', href: '/entry-visits', icon: 'fa-user-group' },
+      { cat: 'Operations', title: 'Record New Arrival', desc: 'Register driver arrival or Walk-in / No-driver visit', href: '/entry-visits/new', icon: 'fa-user-plus' },
+      { cat: 'Operations', title: 'Staff Assignment', desc: 'Assign waiting groups to guides & send alerts', href: '/entry-visits/staff', icon: 'fa-user-check' },
+      { cat: 'Operations', title: 'Assigned Staff & Guides', desc: 'Guide visits, tour status & notifications', href: '/assigned-staff', icon: 'fa-person-chalkboard' },
+      { cat: 'Operations', title: 'Garden Tours', desc: 'Manage garden tour progress & completion alerts', href: '/assigned-staff/garden-tours', icon: 'fa-leaf' },
+      { cat: 'Operations', title: 'Purchase Assistance', desc: 'Build customer baskets & send orders to billing', href: '/assigned-staff/purchase-assistance', icon: 'fa-basket-shopping' },
+      { cat: 'Operations', title: 'Billing Counter', desc: 'Select group/customer, scan items & send to cash', href: '/billing', icon: 'fa-cart-shopping' },
+      { cat: 'Operations', title: 'Billing Dashboard', desc: 'Track billing KPIs, held bills & cash queue', href: '/billing/dashboard', icon: 'fa-chart-pie' },
+      { cat: 'Operations', title: 'Cash Counter', desc: 'Collect Cash/UPI/Card payments & trigger stock out', href: '/cash', icon: 'fa-cash-register' },
+      { cat: 'Operations', title: 'Pending Payments', desc: 'Review unpaid bills awaiting collection', href: '/pending-payments', icon: 'fa-clock' },
+      { cat: 'Operations', title: 'Paid Bills & Receipts', desc: 'Inspect settled bills & thermal receipts', href: '/paid-bills', icon: 'fa-circle-check' },
+      { cat: 'Operations', title: 'Daily Closing', desc: 'Cash drawer reconciliation & shift closing', href: '/daily-closing', icon: 'fa-vault' },
+      { cat: 'Operations', title: 'Delivery Counter', desc: 'Prepare paid orders, pack & confirm handover', href: '/delivery', icon: 'fa-box-open' },
+      { cat: 'Operations', title: 'Delivery Ready Queue', desc: 'Orders packed and ready for customer pickup', href: '/delivery/ready', icon: 'fa-truck-fast' },
+
+      // Inventory
+      { cat: 'Inventory', title: 'Inventory Control Centre', desc: 'Live valuation, stock health & work queues', href: '/overview', icon: 'fa-boxes-stacked' },
+      { cat: 'Inventory', title: 'Products & Pricing', desc: 'Manage SKUs, categories, units & duplicate control', href: '/products', icon: 'fa-tags' },
+      { cat: 'Inventory', title: 'Suppliers', desc: 'Vendor directory & purchase terms', href: '/suppliers', icon: 'fa-truck-field' },
+      { cat: 'Inventory', title: 'Purchase Orders', desc: 'Create and track vendor purchase orders', href: '/purchase-orders', icon: 'fa-file-invoice' },
+      { cat: 'Inventory', title: 'Stock In (GRN)', desc: 'Receive batches & post Goods Receipt Notes', href: '/stock-in', icon: 'fa-arrow-down-to-bracket' },
+      { cat: 'Inventory', title: 'Stock Out', desc: 'Manual issues & sales deduction tracking', href: '/stock-out', icon: 'fa-arrow-up-from-bracket' },
+      { cat: 'Inventory', title: 'Barcode Labels', desc: 'Generate & print 50×25mm Code 128 labels', href: '/barcode-labels', icon: 'fa-barcode' },
+      { cat: 'Inventory', title: 'Batches & Expiry', desc: 'Monitor batch availability & expiry alerts', href: '/batches-expiry', icon: 'fa-calendar-xmark' },
+      { cat: 'Inventory', title: 'Returns & Damage', desc: 'Process stock returns, write-offs & condition transfers', href: '/returns-damage', icon: 'fa-rotate-left' },
+      { cat: 'Inventory', title: 'Physical Stock Audit', desc: 'Cycle counts & delta stock adjustments', href: '/stock-audit', icon: 'fa-clipboard-check' },
+      { cat: 'Inventory', title: 'Stock Ledger', desc: 'Immutable movement history across all locations', href: '/stock-ledger', icon: 'fa-book' },
+      { cat: 'Inventory', title: 'Data Cleanup & Migration', desc: 'Opening stock import & duplicate cleanup', href: '/data-cleanup', icon: 'fa-broom' },
+
+      // Finance & Incentives
+      { cat: 'Finance', title: 'Accounts Overview', desc: 'Earned, paid, held & outstanding incentive balances', href: '/accounts', icon: 'fa-wallet' },
+      { cat: 'Finance', title: 'Driver & Staff Ledger', desc: 'Bill-wise incentive credits per recipient', href: '/accounts/ledger', icon: 'fa-users' },
+      { cat: 'Finance', title: 'Payouts (Cash & Bank)', desc: 'Settle incentives via Cash or Bank UTR', href: '/accounts/payouts', icon: 'fa-money-bill-transfer' },
+      { cat: 'Finance', title: 'Payout History', desc: 'Confirmed payout vouchers & reconciliation', href: '/accounts/history', icon: 'fa-receipt' },
+      { cat: 'Finance', title: 'Adjustments & Holds', desc: 'Review refund-linked holds before payout', href: '/accounts/holds', icon: 'fa-triangle-exclamation' },
+      { cat: 'Finance', title: 'Incentive Rules', desc: 'Edit per-role incentive percentages live', href: '/accounts/rules', icon: 'fa-sliders' },
+      { cat: 'Finance', title: 'My Incentives', desc: 'Personal incentive rate, credits & vouchers', href: '/my-incentives', icon: 'fa-award' },
+
+      // Management
+      { cat: 'Management', title: 'Owner Business Overview', desc: 'Live sales, profit bridge & cash reconciliation', href: '/super-admin', icon: 'fa-chart-line' },
+      { cat: 'Management', title: 'User Management', desc: 'Manage staff accounts, status & passwords', href: '/super-admin/users', icon: 'fa-users-gear' },
+      { cat: 'Management', title: 'Create Staff User', desc: 'Provision new staff or manager account', href: '/super-admin/create-user', icon: 'fa-user-plus' },
+      { cat: 'Management', title: 'Roles & Permissions', desc: 'Configure role permission matrix & overrides', href: '/super-admin/permissions', icon: 'fa-shield-halved' },
+      { cat: 'Management', title: 'Reports & Analytics', desc: 'Purchase, valuation & reconciliation reports', href: '/reports', icon: 'fa-chart-column' },
+      { cat: 'Management', title: 'System Settings', desc: 'Branch policies, hardware profiles & backups', href: '/settings', icon: 'fa-gear' }
+    ];
+
+    let activeCat = 'ALL';
+
+    function setModCat(cat) {
+      activeCat = cat;
+      document.querySelectorAll('.cat-btn').forEach(b => {
+        b.className = 'cat-btn px-3.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-700 font-semibold cursor-pointer';
+      });
+      const act = document.getElementById(`cat-btn-${cat}`);
+      if (act) act.className = 'cat-btn px-3.5 py-1.5 rounded-xl bg-[#13382c] text-white font-bold cursor-pointer';
+      renderModules();
+    }
+
+    function renderModules() {
+      const q = (document.getElementById('mod-search')?.value || '').trim().toLowerCase();
+      const filtered = ALL_MODULES.filter(m =>
+        (activeCat === 'ALL' || m.cat === activeCat) &&
+        (!q || m.title.toLowerCase().includes(q) || m.desc.toLowerCase().includes(q) || m.href.toLowerCase().includes(q))
+      );
+
+      const container = document.getElementById('modules-sections');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-400">No modules match your search.</div>`;
+        return;
+      }
+
+      const groups = {};
+      filtered.forEach(m => {
+        if (!groups[m.cat]) groups[m.cat] = [];
+        groups[m.cat].push(m);
+      });
+
+      const titles = {
+        Operations: 'Operations & Store Counters',
+        Inventory: 'Inventory, Purchasing & Stock',
+        Finance: 'Finance, Accounts & Incentives',
+        Management: 'Management & Governance'
+      };
+
+      container.innerHTML = Object.keys(groups).map(cat => `
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">${titles[cat] || cat}</h3>
+            <span class="text-[11px] font-semibold text-slate-400">${groups[cat].length} modules</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+            ${groups[cat].map(m => `
+              <a href="${m.href}" class="group bg-white p-4 rounded-2xl border border-slate-200/90 hover:border-emerald-600 shadow-2xs hover:shadow-md transition flex items-start gap-3.5">
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-100 group-hover:bg-[#13382c] group-hover:text-white transition flex items-center justify-center text-sm shrink-0">
+                  <i class="fa-solid ${m.icon}"></i>
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <p class="text-xs font-bold text-slate-900 group-hover:text-emerald-800">${m.title}</p>
+                    <i class="fa-solid fa-arrow-right text-[10px] text-slate-300 group-hover:text-emerald-700 transition"></i>
+                  </div>
+                  <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${m.desc}</p>
+                  <p class="text-[10px] font-mono text-slate-400 mt-1.5">${m.href}</p>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        </section>
+      `).join('');
+    }
+
+    document.addEventListener('DOMContentLoaded', renderModules);
+  </script>
+</body>
+</html>

@@ -237,7 +237,7 @@
 
         <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
           <div class="flex items-center gap-2">
-            <button onclick="printUnpaidSlip('BILL-008126', 'v1');" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
+            <button onclick="printUnpaidSlip(document.getElementById('state-2-bill-id').innerText, 'v1');" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
               <i class="fa-solid fa-print text-xs"></i> Print Unpaid Bill
             </button>
             <button onclick="transitionToState('state-3-amend-bill');" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition shadow-2xs">
@@ -329,6 +329,7 @@
 {% endblock %}
 
 {% block billing_scripts %}
+<script src="/static/js/cash-bills.js"></script>
 <script>
   const BILLING_ORDERS = {};
   const ENTRY_VISITS_STORAGE_KEY = 'ayurgreen_entry_visits_v1';
@@ -337,6 +338,7 @@
   let currentSelectedGroup = null;
   let currentSelectedOrderId = 'COUNTER-BILL';
   let currentBillItems = [];
+  let sharedBills = [];
   let PRODUCT_CATALOG = [];
 
   function loadReadyOrdersFromGuides(filterGroupCode) {
@@ -347,12 +349,15 @@
     let sentBills = [];
     let heldBills = [];
     try { guideOrders = JSON.parse(localStorage.getItem(GUIDE_ASSIST_ORDERS_KEY) || '[]'); } catch (e) {}
-    try { sentBills = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]'); } catch (e) {}
+    try {
+      const legacy = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+      sentBills = legacy;
+    } catch (e) {}
     try { heldBills = typeof getHeldDrafts === 'function' ? getHeldDrafts() : []; } catch (e) {}
 
     // 1. Add Guide Assistance orders
     (Array.isArray(guideOrders) ? guideOrders : []).forEach(o => {
-      if (!o) return;
+      if (!o || sharedBills.some(bill => bill.orderNo === o.orderNo)) return;
       const gCode = o.groupCode || '';
       if (targetCode && gCode && gCode !== targetCode) return;
       if (!targetCode && o.status === 'Paid') return;
@@ -528,19 +533,23 @@
 
   async function loadBillingCatalog() {
     try {
-      const [prodRes, valRes] = await Promise.all([
+      const [prodRes, valRes, priceRes] = await Promise.all([
         fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' }),
-        fetch('/api/v1/reports/valuation', { credentials: 'same-origin' })
+        fetch('/api/v1/reports/valuation', { credentials: 'same-origin' }),
+        fetch('/api/v1/cash-bills/prices', { credentials: 'same-origin' })
       ]);
       const products = prodRes.ok ? await prodRes.json() : [];
       const valData = valRes.ok ? await valRes.json() : {};
+      // Server price list (approved selling price, else latest cost). The server checks bills against it.
+      const serverPrices = priceRes.ok ? await priceRes.json() : {};
       const valByProd = {};
       (valData.items || []).forEach(v => { valByProd[v.product_id] = v; });
 
       PRODUCT_CATALOG = (products || []).map(p => {
         const val = valByProd[p.id];
         const stock = val ? Number(val.physical_on_hand || 0) : 0;
-        const unitPrice = val ? Number(val.weighted_unit_cost || 0) : 0;
+        const serverPrice = serverPrices[p.sku] && serverPrices[p.sku].price;
+        const unitPrice = serverPrice != null ? Number(serverPrice) : (val ? Number(val.weighted_unit_cost || 0) : 0);
         const netCode = p.net_content_unit?.code || '';
         const packLabel = `${Number(p.pack_size)}${netCode ? ' ' + netCode : ''}`;
         return {
@@ -699,6 +708,7 @@
   }
 
   function clearBillSelection() {
+    dispatchAttempt = undefined;
     currentBillItems = [];
     renderCurrentBillTable();
     showToast('Cleared current bill items. Ready to scan new items.', 'info');
@@ -721,11 +731,12 @@
     showToast('Switched to Walk-in / Direct Counter Bill', 'info');
   }
 
-  function transitionToState(stateId) {
-    document.querySelectorAll('.billing-state').forEach(el => el.classList.add('hidden'));
+  let sendingBill = false;
+  let dispatchAttempt;
+  async function transitionToState(stateId) {
+    if (sendingBill) return;
     const target = document.getElementById(stateId);
     if (!target) return;
-    target.classList.remove('hidden');
 
     if (stateId === 'state-2-sent-to-cash') {
       if (currentBillItems.length === 0) {
@@ -746,16 +757,11 @@
         document.getElementById('state-2-grand-total').innerText = formatted;
       }
 
-      const generatedBillId = 'BILL-' + String(Date.now()).slice(-6);
-      const state2BillIdEl = document.getElementById('state-2-bill-id');
-      if (state2BillIdEl) state2BillIdEl.innerText = generatedBillId;
+      sendingBill = true;
       try {
         const custName = (document.getElementById('cust-name')?.value || '').trim() || 'Walk-in Customer';
         const custPhone = (document.getElementById('cust-phone')?.value || '').trim() || '-';
         const billToCash = {
-          id: generatedBillId,
-          billNo: generatedBillId,
-          version: 'Version 1',
           customer: `${custName} · ${custPhone}`,
           customerName: custName,
           phone: custPhone,
@@ -769,27 +775,40 @@
           guide: currentSelectedGroup && currentSelectedGroup.staff ? currentSelectedGroup.staff : 'Counter B01',
           entry_staffName: currentSelectedGroup && currentSelectedGroup.entryStaff ? currentSelectedGroup.entryStaff : '',
           billing_staffName: "{{ current_user.full_name if current_user is defined and current_user else 'Counter B01' }}",
-          staff: 'Counter B01',
-          counter: 'C01',
-          status: 'Awaiting payment',
-          sentAt: new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: false }),
           orderNo: currentSelectedOrderId && currentSelectedOrderId !== 'COUNTER-BILL' ? currentSelectedOrderId : null,
-          amount: subtotal,
-          subtotal: subtotal,
-          driverIncentive: 0,
-          items: currentBillItems.map(i => ({ name: i.name, sku: i.sku, qty: i.qty, unitPrice: i.unitPrice, amount: i.qty * i.unitPrice, total: i.qty * i.unitPrice }))
+          items: currentBillItems.map(i => ({ name: i.name, sku: i.sku, qty: i.qty, unitPrice: Number(Number(i.unitPrice).toFixed(4)) }))
         };
-        const sentList = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
-        sentList.unshift(billToCash);
-        localStorage.setItem('ayurgreen_sent_to_cash_bills', JSON.stringify(sentList));
-      } catch (e) {}
-
-      showToast(`${generatedBillId} dispatched to Cash Counter C01`, 'success');
+        const fingerprint = JSON.stringify(billToCash);
+        if (dispatchAttempt?.fingerprint !== fingerprint) {
+          dispatchAttempt = { fingerprint, id: CashBills.newId() };
+        }
+        const bill = await CashBills.request('', { ...billToCash, id: dispatchAttempt.id });
+        sharedBills = [bill, ...sharedBills.filter(saved => saved.id !== bill.id)];
+        document.getElementById('state-2-bill-id').innerText = bill.id;
+        const total = `₹${Number(bill.amount).toLocaleString('en-IN')}`;
+        for (const id of ['state-2-header-total', 'state-2-subtotal', 'state-2-grand-total']) {
+          document.getElementById(id).innerText = total;
+        }
+        showToast(`${bill.id} dispatched to Cash Counter C01`, 'success');
+      } catch (error) {
+        showToast(error.message, 'warning');
+        return;
+      } finally {
+        sendingBill = false;
+      }
     } else if (stateId === 'state-3-amend-bill') {
+      if (dispatchAttempt) {
+        showToast('Amendments are unavailable for bills already sent to Cash.', 'warning');
+        return;
+      }
       showToast('Cash Counter C01 locked: Revising bill items', 'warning');
     } else if (stateId === 'state-4-revised-sent-to-cash') {
       showToast('BILL-008126 (v2) updated at Cash Counter C01: ₹1,250', 'success');
+    } else if (stateId === 'state-5-next-customer') {
+      clearBillSelection();
     }
+    document.querySelectorAll('.billing-state').forEach(el => el.classList.add('hidden'));
+    target.classList.remove('hidden');
   }
 
   function handleHoldBillAction() {
@@ -922,6 +941,8 @@
 
   document.addEventListener('DOMContentLoaded', async () => {
     loadActiveCustomerGroups();
+    try { sharedBills = await CashBills.request(); }
+    catch (error) { showToast(error.message, 'warning'); }
     loadReadyOrdersFromGuides();
     await loadBillingCatalog();
     renderCurrentBillTable();

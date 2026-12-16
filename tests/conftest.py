@@ -5,7 +5,8 @@ from sqlalchemy.ext.asyncio import create_async_engine, async_sessionmaker, Asyn
 
 from app.core.config import settings
 from app.models.base import Base
-from app.core.database import get_db
+from app.core.database import get_db, configure_sqlite
+from app.core import login_limiter
 from app.main import app
 from app.services.auth_service import seed_roles_and_permissions, create_user
 from app.models.unit import UnitMaster
@@ -16,6 +17,8 @@ TEST_DATABASE_URL = "sqlite+aiosqlite:///:memory:"
 @pytest_asyncio.fixture(scope="function")
 async def db_session():
     test_engine = create_async_engine(TEST_DATABASE_URL, echo=False)
+    configure_sqlite(test_engine)  # Same foreign-key rules as the real database.
+    login_limiter.reset()
     
     async with test_engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)

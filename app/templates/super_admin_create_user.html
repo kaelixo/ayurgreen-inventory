@@ -175,6 +175,10 @@
     <!-- Top Global Header Bar -->
     <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
       <div class="flex items-center gap-3 text-xs">
+        <a href="{{ user_home_url | default('/super-admin') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="text-slate-400 font-medium">Management</span>
         <span class="text-slate-300">/</span>
         <span class="font-bold text-slate-800">Super Admin</span>

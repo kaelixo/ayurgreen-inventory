@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -14,11 +16,8 @@ from app.schemas.purchase_order import PurchaseOrderCreate, POApproveRequest
 async def _generate_po_number(db: AsyncSession) -> str:
     """Auto-generate sequential PO number like PO-2026-0001"""
     from datetime import date
-    year = date.today().year
-    count = (await db.execute(
-        select(func.count(PurchaseOrder.id))
-    )).scalar() or 0
-    return f"PO-{year}-{str(count + 1).zfill(4)}"
+    year = local_today().year
+    return await next_document_number(db, PurchaseOrder.po_number, f"PO-{year}-")
 
 async def create_purchase_order(
     db: AsyncSession,

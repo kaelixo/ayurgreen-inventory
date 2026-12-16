@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import List, Optional
@@ -16,9 +18,8 @@ from app.services.ledger_service import post_stock_movement, enqueue_outbox_even
 
 async def _generate_grn_number(db: AsyncSession) -> str:
     from datetime import date
-    year = date.today().year
-    count = (await db.execute(select(func.count(GoodsReceiptNote.id)))).scalar() or 0
-    return f"GRN-{year}-{str(count + 1).zfill(4)}"
+    year = local_today().year
+    return await next_document_number(db, GoodsReceiptNote.grn_number, f"GRN-{year}-")
 
 
 class GRNLineInput:

@@ -1,0 +1,19 @@
+# Keep local data, secrets and dev files out of the image
+.git
+.venv
+venv
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite3
+.env
+.secret_key
+*.png
+!app/static/**/*.png
+tests/

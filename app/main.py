@@ -1,4 +1,6 @@
+import logging
 import os
+import secrets
 from urllib.parse import quote
 from contextlib import asynccontextmanager
 from fastapi import Depends, FastAPI, Request
@@ -18,6 +20,7 @@ from app.core.rbac import (
     get_access_scope_label,
     can_access_path,
     get_permitted_sessions,
+    get_role_home_url,
 )
 from app.models.base import Base
 from app.models.auth import User, Role, UserProfile
@@ -31,6 +34,25 @@ from app.api.dependencies import (
 from app.api.v1.router import api_router
 from app.services.auth_service import seed_roles_and_permissions, create_user, get_role_matrix, get_user_extra_modules
 from app.schemas.auth import UserCreate
+
+logger = logging.getLogger("ayurgreen.seed")
+
+
+def _seed_password(username: str) -> str:
+    """Password for a seeded account: SEED_PASSWORD_<USERNAME> from the environment,
+    otherwise a random one printed once to the server console."""
+    env_value = os.environ.get(f"SEED_PASSWORD_{username.upper()}", "").strip()
+    if env_value:
+        return env_value
+    generated = secrets.token_urlsafe(12)
+    message = (
+        f"Created seed account '{username}' with a one-time random password: {generated} "
+        f"(set SEED_PASSWORD_{username.upper()} to choose it). Change it after first login."
+    )
+    logger.warning(message)
+    print(message, flush=True)
+    return generated
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -63,7 +85,7 @@ async def lifespan(app: FastAPI):
                 session,
                 UserCreate(
                     username="manager",
-                    password="Manager@Ayurgreen2026",
+                    password=_seed_password("manager"),
                     full_name="Branch Manager",
                     email="manager@ayurgreen.com",
                     role_names=["MANAGER"],
@@ -78,7 +100,7 @@ async def lifespan(app: FastAPI):
                 session,
                 UserCreate(
                     username="superadmin",
-                    password="SuperAdmin@Ayurgreen2026",
+                    password=_seed_password("superadmin"),
                     full_name="Super Admin",
                     email="superadmin@ayurgreen.com",
                     role_names=["SUPER_ADMIN"],
@@ -88,22 +110,22 @@ async def lifespan(app: FastAPI):
 
         # Seed standard staff accounts idempotently if not present
         staff_seeds = [
-            ("neha", "Neha@Ayurgreen2026", "Neha Thomas", "neha.thomas@ayurgreen.com", "BILLING_STAFF", True, "+91 98765 43210", "EMP-0101"),
-            ("arun", "Arun@Ayurgreen2026", "Arun Kumar", "arun.kumar@ayurgreen.com", "CASHIER", True, "+91 98765 43211", "EMP-0102"),
-            ("anjali", "Anjali@Ayurgreen2026", "Anjali Nair", "anjali.nair@ayurgreen.com", "GUIDE", True, "+91 98765 43212", "EMP-0103"),
-            ("latha", "Latha@Ayurgreen2026", "Latha Jose", "latha.jose@ayurgreen.com", "INVENTORY_MANAGER", True, "+91 98765 43213", "EMP-0104"),
-            ("ahana", "Ahana@Ayurgreen2026", "Dr Ahana Salim", "ahana.salim@ayurgreen.com", "DOCTOR", True, "+91 98765 43214", "EMP-0105"),
-            ("riya", "Riya@Ayurgreen2026", "Riya Joseph", "riya.jose@ayurgreen.com", "ENTRY_STAFF", False, "+91 98765 43215", "EMP-0106"),
-            ("anitha", "Anitha@Ayurgreen2026", "Anitha", "anitha.accounts@ayurgreen.com", "ACCOUNTS", True, "+91 98765 43216", "EMP-0107"),
+            ("neha", "Neha Thomas", "neha.thomas@ayurgreen.com", "BILLING_STAFF", True, "+91 98765 43210", "EMP-0101"),
+            ("arun", "Arun Kumar", "arun.kumar@ayurgreen.com", "CASHIER", True, "+91 98765 43211", "EMP-0102"),
+            ("anjali", "Anjali Nair", "anjali.nair@ayurgreen.com", "GUIDE", True, "+91 98765 43212", "EMP-0103"),
+            ("latha", "Latha Jose", "latha.jose@ayurgreen.com", "INVENTORY_MANAGER", True, "+91 98765 43213", "EMP-0104"),
+            ("ahana", "Dr Ahana Salim", "ahana.salim@ayurgreen.com", "DOCTOR", True, "+91 98765 43214", "EMP-0105"),
+            ("riya", "Riya Joseph", "riya.jose@ayurgreen.com", "ENTRY_STAFF", False, "+91 98765 43215", "EMP-0106"),
+            ("anitha", "Anitha", "anitha.accounts@ayurgreen.com", "ACCOUNTS", True, "+91 98765 43216", "EMP-0107"),
         ]
-        for uname, pwd, fname, email, rcode, active, phone, sref in staff_seeds:
+        for uname, fname, email, rcode, active, phone, sref in staff_seeds:
             existing_staff = (await session.execute(select(User).where(User.username == uname))).scalar_one_or_none()
             if not existing_staff:
                 created = await create_user(
                     session,
                     UserCreate(
                         username=uname,
-                        password=pwd,
+                        password=_seed_password(uname),
                         full_name=fname,
                         email=email,
                         role_names=[rcode],
@@ -123,13 +145,16 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     lifespan=lifespan,
-    description="Backend API for Ayurgreen Spices & Herbals Inventory Management System"
+    description="Backend API for Ayurgreen Spices & Herbals Inventory Management System",
+    docs_url="/docs" if settings.api_docs_enabled else None,
+    redoc_url="/redoc" if settings.api_docs_enabled else None,
+    openapi_url="/openapi.json" if settings.api_docs_enabled else None,
 )
 
-# CORS
+# CORS: only the configured origins may call the API with cookies.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -232,7 +257,7 @@ async def _render_manager_page(
         "permitted_sessions": permitted_sessions,
         "can_access": lambda path: can_access_path(role_code, matrix_rows, path, extra_modules),
         "is_manager_or_admin": role_code in ("MANAGER", "SUPER_ADMIN"),
-        "user_home_url": "/dashboard",
+        "user_home_url": get_role_home_url(role_code, matrix_rows, extra_modules),
         "logout_url": "/logout",
     }
     if extra_context:
@@ -374,6 +399,7 @@ async def serve_assigned_staff_logout():
 async def serve_manager_logout():
     response = RedirectResponse(url="/login", status_code=302)
     response.delete_cookie(key=MANAGER_COOKIE_NAME, path="/")
+    response.delete_cookie(key=SUPER_ADMIN_COOKIE_NAME, path="/")
     return response
 
 @app.get("/", include_in_schema=False)
@@ -745,6 +771,7 @@ async def serve_super_admin_login(
 async def serve_super_admin_logout():
     response = RedirectResponse(url="/super-admin/login", status_code=302)
     response.delete_cookie(key=SUPER_ADMIN_COOKIE_NAME, path="/")
+    response.delete_cookie(key=MANAGER_COOKIE_NAME, path="/")
     return response
 
 @app.get("/super-admin", include_in_schema=False)
@@ -768,6 +795,16 @@ async def serve_super_admin_users(request: Request, db: AsyncSession = Depends(g
         "super_admin_users.html",
         "super-admin-users",
         "User Management - Super Admin - Ayurgreen Spices & Herbals"
+    )
+
+@app.get("/super-admin/modules", include_in_schema=False)
+async def serve_super_admin_modules(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "super_admin_modules.html",
+        "super-admin-modules",
+        "All Modules - Super Admin - Ayurgreen Spices & Herbals"
     )
 
 @app.get("/admin/users/create", include_in_schema=False)
@@ -853,27 +890,27 @@ async def serve_reports(request: Request, db: AsyncSession = Depends(get_db)):
 @app.get("/driver-incentives", include_in_schema=False)
 @app.get("/super-admin/driver-incentives", include_in_schema=False)
 async def serve_accounts_overview(request: Request, db: AsyncSession = Depends(get_db)):
-    return await _render_manager_page(request, db, "accounts_dashboard.html", "overview", "Driver Incentives · Accounts - Ayurgreen Spices & Herbals")
+    return await _render_manager_page(request, db, "accounts_overview.html", "overview", "Driver Incentives · Accounts - Ayurgreen Spices & Herbals")
 
 @app.get("/accounts/ledger", include_in_schema=False)
 async def serve_accounts_ledger(request: Request, db: AsyncSession = Depends(get_db)):
-    return await _render_manager_page(request, db, "accounts_dashboard.html", "ledger", "Driver Ledger · Accounts - Ayurgreen Spices & Herbals")
+    return await _render_manager_page(request, db, "accounts_ledger.html", "ledger", "Driver Ledger · Accounts - Ayurgreen Spices & Herbals")
 
 @app.get("/accounts/payouts", include_in_schema=False)
 async def serve_accounts_payouts(request: Request, db: AsyncSession = Depends(get_db)):
-    return await _render_manager_page(request, db, "accounts_dashboard.html", "payouts", "Payouts · Accounts - Ayurgreen Spices & Herbals")
+    return await _render_manager_page(request, db, "accounts_payouts.html", "payouts", "Payouts · Accounts - Ayurgreen Spices & Herbals")
 
 @app.get("/accounts/history", include_in_schema=False)
 async def serve_accounts_history(request: Request, db: AsyncSession = Depends(get_db)):
-    return await _render_manager_page(request, db, "accounts_dashboard.html", "history", "Payout History · Accounts - Ayurgreen Spices & Herbals")
+    return await _render_manager_page(request, db, "accounts_history.html", "history", "Payout History · Accounts - Ayurgreen Spices & Herbals")
 
 @app.get("/accounts/holds", include_in_schema=False)
 async def serve_accounts_holds(request: Request, db: AsyncSession = Depends(get_db)):
-    return await _render_manager_page(request, db, "accounts_dashboard.html", "holds", "Adjustments & Holds · Accounts - Ayurgreen Spices & Herbals")
+    return await _render_manager_page(request, db, "accounts_holds.html", "holds", "Adjustments & Holds · Accounts - Ayurgreen Spices & Herbals")
 
 @app.get("/accounts/rules", include_in_schema=False)
 async def serve_accounts_rules(request: Request, db: AsyncSession = Depends(get_db)):
-    return await _render_manager_page(request, db, "accounts_dashboard.html", "rules", "Incentive Rules · Accounts - Ayurgreen Spices & Herbals")
+    return await _render_manager_page(request, db, "accounts_rules.html", "rules", "Incentive Rules · Accounts - Ayurgreen Spices & Herbals")
 
 @app.get("/my-incentives", include_in_schema=False)
 @app.get("/entry-visits/my-incentives", include_in_schema=False)

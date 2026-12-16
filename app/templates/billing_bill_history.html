@@ -192,79 +192,42 @@
 
 {% block billing_scripts %}
 <script>
-  const billHistoryRecords = [
-    {
-      billNo: 'BILL-008126',
-      revision: 'Version 2',
-      versionNum: 2,
-      isLatest: true,
-      customer: 'Asha Menon',
-      phone: '9876540456',
-      visitDriver: 'B30 · Rajan George',
-      guide: 'Latha Jose',
-      preparedAt: '15:12',
-      staff: 'Neha · B01',
-      amount: 1250,
-      amountSub: 'Version 2',
-      status: 'Awaiting payment',
-      tone: 'amber',
-      actionNote: 'View latest revision'
-    },
-    {
-      billNo: 'BILL-008125',
-      revision: 'Version 1',
-      versionNum: 1,
-      isLatest: true,
-      customer: 'Customer 02',
-      phone: '9847011223',
-      visitDriver: 'B27 · Rajesh Kumar',
-      guide: 'Anjali Nair',
-      preparedAt: '14:58',
-      staff: 'Neha · B01',
-      amount: 2100,
-      amountSub: 'Version 1',
-      status: 'Paid',
-      tone: 'emerald',
-      actionNote: 'View immutable record'
-    },
-    {
-      billNo: 'BILL-008120',
-      revision: 'Version 1',
-      versionNum: 1,
-      isLatest: true,
-      customer: 'Customer 04',
-      phone: '9847022334',
-      visitDriver: 'B27 · Rajesh Kumar',
-      guide: 'Anjali Nair',
-      preparedAt: '14:45',
-      staff: 'Neha · B01',
-      amount: 1250,
-      amountSub: 'Cancelled value',
-      status: 'Cancelled',
-      tone: 'amber',
-      actionNote: 'Reason recorded'
-    },
-    {
-      billNo: 'BILL-008126 (V1)',
-      linkBillNo: 'BILL-008126',
-      revision: 'Version 1 (Superseded)',
-      versionNum: 1,
-      isLatest: false,
-      customer: 'Asha Menon',
-      phone: '9876540456',
-      visitDriver: 'B30 · Rajan George',
-      guide: 'Latha Jose',
-      preparedAt: '15:05',
-      staff: 'Neha · B01',
-      amount: 1000,
-      amountSub: 'Superseded',
-      status: 'Cancelled',
-      tone: 'slate',
-      actionNote: 'Replaced by Version 2'
-    }
-  ];
+  const billHistoryRecords = (() => {
+    const out = [];
+    const seen = new Set();
+    try {
+      const sent = JSON.parse(localStorage.getItem('ayurgreen_sent_to_cash_bills') || '[]');
+      const paid = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+      const paidIds = new Set((Array.isArray(paid) ? paid : []).map(p => p.billNo || p.id));
+      [...(Array.isArray(paid) ? paid : []), ...(Array.isArray(sent) ? sent : [])].forEach(b => {
+        if (!b) return;
+        const bNo = b.billNo || b.id;
+        if (!bNo || seen.has(bNo)) return;
+        seen.add(bNo);
+        const isPaid = paidIds.has(bNo) || b.status === 'Paid';
+        out.push({
+          billNo: bNo,
+          revision: b.version || 'Version 1',
+          versionNum: 1,
+          isLatest: true,
+          customer: b.customerName || (b.customer ? b.customer.split('·')[0].trim() : 'Customer'),
+          phone: b.phone || '-',
+          visitDriver: b.visitDriver || `${b.group || 'COUNTER'} · ${b.driverName || 'Walk-in'}`,
+          guide: b.guide || 'Counter B01',
+          preparedAt: b.sentAt || b.paidTime || 'Today',
+          staff: b.staff || 'Counter B01',
+          amount: Number(b.amount || 0),
+          amountSub: b.version || 'Version 1',
+          status: isPaid ? 'Paid' : 'Awaiting payment',
+          tone: isPaid ? 'emerald' : 'amber',
+          actionNote: isPaid ? 'View immutable record' : 'Awaiting cash settlement'
+        });
+      });
+    } catch (e) {}
+    return out;
+  })();
 
-  let selectedHistoryBillNo = 'BILL-008126';
+  let selectedHistoryBillNo = billHistoryRecords[0] ? billHistoryRecords[0].billNo : '';
 
   function renderBillHistoryRecords() {
     const query = (document.getElementById('bh-search-input')?.value || '').trim().toLowerCase();

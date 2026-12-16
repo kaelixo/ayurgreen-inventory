@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 from app.api.v1.endpoints import auth, categories, units, products
-from app.api.v1.endpoints import suppliers, purchase_orders
+from app.api.v1.endpoints import suppliers, purchase_orders, cash_bills
 from app.api.v1.endpoints.batches import router as batches_router, barcode_router
 from app.api.v1.endpoints.receipts import router as receipts_router, stock_router
 from app.api.v1.endpoints.stock_controls import router as stock_controls_router
@@ -9,6 +9,7 @@ from app.api.v1.endpoints.reports import router as reports_router
 from app.api.v1.endpoints.operations import router as operations_router
 
 api_router = APIRouter()
+api_router.include_router(cash_bills.router)
 
 # Gate A — Foundation
 api_router.include_router(auth.router)

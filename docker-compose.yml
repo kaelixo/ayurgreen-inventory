@@ -5,6 +5,16 @@ services:
     restart: unless-stopped
     ports:
       - "8001:8000"
+    # Put SECRET_KEY, CORS_ORIGINS and SEED_PASSWORD_* in a .env file next to this one
+    # (see .env.example). The app refuses to start in production without SECRET_KEY.
+    env_file:
+      - .env
     environment:
       - PORT=8000
       - ENVIRONMENT=production
+    volumes:
+      # Keeps the database when the container is rebuilt or replaced.
+      - ayurgreen-data:/data
+
+volumes:
+  ayurgreen-data:

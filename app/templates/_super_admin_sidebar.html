@@ -33,8 +33,8 @@
             <i class="fa-solid fa-table-cells-large w-4 text-center text-slate-400"></i>
             <span>Owner dashboard</span>
           </a>
-          <a href="/overview" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
-            <i class="fa-solid fa-cubes w-4 text-center text-slate-400"></i>
+          <a href="/super-admin/modules" class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'super-admin-modules' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+            <i class="fa-solid fa-cubes w-4 text-center {{ 'text-emerald-400' if active_tab == 'super-admin-modules' else 'text-slate-400' }}"></i>
             <span>All modules</span>
           </a>
           <a href="/entry-visits" class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'super-admin-entry-visits' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">

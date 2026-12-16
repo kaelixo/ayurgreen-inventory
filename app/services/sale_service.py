@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import Optional, List
@@ -16,7 +18,9 @@ from app.services.ledger_service import post_stock_movement
 async def process_sale_event(
     db: AsyncSession,
     data: SaleEventCreate,
-    user_id: uuid.UUID
+    user_id: uuid.UUID,
+    *,
+    commit: bool = True,
 ) -> SaleEvent:
     """
     MODULE 12 — Process Sale Event
@@ -53,8 +57,9 @@ async def process_sale_event(
                 user_id=user_id
             )
             existing.status = "POSTED"
-            await db.commit()
-            await db.refresh(existing)
+            if commit:
+                await db.commit()
+                await db.refresh(existing)
         return existing
 
     # 2. Verify product and batch
@@ -97,8 +102,9 @@ async def process_sale_event(
         )
         sale_ev.status = "POSTED"
 
-    await db.commit()
-    await db.refresh(sale_ev)
+    if commit:
+        await db.commit()
+        await db.refresh(sale_ev)
     return sale_ev
 
 async def create_manual_issue(
@@ -107,9 +113,8 @@ async def create_manual_issue(
     user_id: uuid.UUID
 ) -> ManualStockIssue:
     from datetime import date
-    year = date.today().year
-    count = (await db.execute(select(func.count(ManualStockIssue.id)))).scalar() or 0
-    issue_number = f"ISS-{year}-{str(count + 1).zfill(4)}"
+    year = local_today().year
+    issue_number = await next_document_number(db, ManualStockIssue.issue_number, f"ISS-{year}-")
 
     issue = ManualStockIssue(
         issue_number=issue_number,

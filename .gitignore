@@ -33,3 +33,9 @@ table2.png
 turn2_*.png
 user_app.png
 user_shot*.png
+
+# SQLite WAL side files and the local dev secret key
+*.db-wal
+*.db-shm
+*.db-journal
+.secret_key

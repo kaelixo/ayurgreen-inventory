@@ -175,6 +175,10 @@
     <!-- Top Global Header Bar -->
     <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
       <div class="flex items-center gap-3 text-xs">
+        <a href="{{ user_home_url | default('/super-admin') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="text-slate-400 font-medium">Management</span>
         <span class="text-slate-300">/</span>
         <span class="font-bold text-slate-800">Super Admin</span>
@@ -534,74 +538,7 @@
   <!-- JAVASCRIPT: DATA & INTERACTION                           -->
   <!-- ======================================================== -->
   <script>
-    const initialStaffUsers = [
-      {
-        id: "USR-001",
-        name: "Neha Thomas",
-        role: "Billing staff",
-        access: "Billing counter",
-        lastActivity: "16:28 today",
-        status: "Active",
-        phone: "+91 98765 43210",
-        email: "neha.thomas@ayurgreen.com",
-        staffRef: "EMP-0101"
-      },
-      {
-        id: "USR-002",
-        name: "Arun Kumar",
-        role: "Cashier",
-        access: "Cash counter",
-        lastActivity: "16:30 today",
-        status: "Active",
-        phone: "+91 98765 43211",
-        email: "arun.kumar@ayurgreen.com",
-        staffRef: "EMP-0102"
-      },
-      {
-        id: "USR-003",
-        name: "Anjali Nair",
-        role: "Guide",
-        access: "Assigned visits",
-        lastActivity: "16:22 today",
-        status: "Active",
-        phone: "+91 98765 43212",
-        email: "anjali.nair@ayurgreen.com",
-        staffRef: "EMP-0103"
-      },
-      {
-        id: "USR-004",
-        name: "Latha Jose",
-        role: "Inventory manager",
-        access: "Stock & purchasing",
-        lastActivity: "16:15 today",
-        status: "Active",
-        phone: "+91 98765 43213",
-        email: "latha.jose@ayurgreen.com",
-        staffRef: "EMP-0104"
-      },
-      {
-        id: "USR-005",
-        name: "Dr Ahana Salim",
-        role: "Doctor",
-        access: "Own referrals / ledger",
-        lastActivity: "15:50 today",
-        status: "Active",
-        phone: "+91 98765 43214",
-        email: "ahana.salim@ayurgreen.com",
-        staffRef: "EMP-0105"
-      },
-      {
-        id: "USR-006",
-        name: "Riya Joseph",
-        role: "Entry staff",
-        access: "Entry & visits",
-        lastActivity: "23 Oct 2026",
-        status: "Deactivated",
-        phone: "+91 98765 43215",
-        email: "riya.joseph@ayurgreen.com",
-        staffRef: "EMP-0106"
-      }
-    ];
+    const initialStaffUsers = [];
 
     let staffUsers = [];
     let selectedEditingUserId = null;

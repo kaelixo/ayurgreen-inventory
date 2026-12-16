@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title | default("Driver Incentives · Accounts - Ayurgreen Spices & Herbals") }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="flex min-h-screen bg-[#f4f7f5] font-sans text-slate-800 antialiased selection:bg-emerald-200 selection:text-emerald-900">
+
+  <div id="acc-sidebar-backdrop" onclick="toggleAccSidebar(false)" class="hidden fixed inset-0 bg-slate-900/50 z-40 lg:hidden"></div>
+
+  <!-- ACCOUNTS LEFT SIDEBAR -->
+  <aside id="acc-sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 w-64 bg-[#123b2c] text-white flex flex-col justify-between shrink-0 h-screen overflow-y-auto px-3 py-5 -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div>
+      <div class="px-3 mb-5 flex items-center justify-between gap-2">
+        <a href="/accounts" class="block">
+          <div class="px-2 py-1.5 flex items-center">
+            <img src="/static/logo.png" alt="Ayurgreen Spices &amp; Herbals" class="w-36 lg:w-40 h-auto object-contain">
+          </div>
+        </a>
+        <button type="button" onclick="toggleAccSidebar(false)" class="lg:hidden w-8 h-8 rounded-lg text-slate-300 hover:bg-[#1a4939] hover:text-white flex items-center justify-center cursor-pointer" aria-label="Close menu">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="mx-2 mb-5 p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 shadow-inner">
+        <p class="text-xs font-bold text-white tracking-wide">Accounts A01</p>
+        <p class="text-[11px] text-slate-300 font-medium mt-0.5">{{ current_user.full_name if current_user is defined and current_user else 'Anitha' }} · {{ user_role_label | default('Accounts') }}</p>
+      </div>
+
+      <nav class="space-y-1 text-xs font-medium px-1">
+        <a href="/accounts" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'overview' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-table-cells-large w-4 text-center {{ 'text-emerald-400' if active_tab == 'overview' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Overview</span>
+        </a>
+        <a href="/accounts/ledger" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'ledger' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-users w-4 text-center {{ 'text-emerald-400' if active_tab == 'ledger' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Driver ledger</span>
+        </a>
+        <a href="/accounts/payouts" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'payouts' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-wallet w-4 text-center {{ 'text-emerald-400' if active_tab == 'payouts' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Payouts</span>
+        </a>
+        <a href="/accounts/history" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'history' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-regular fa-file-lines w-4 text-center {{ 'text-emerald-400' if active_tab == 'history' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Payout history</span>
+        </a>
+        <a href="/accounts/holds" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'holds' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-triangle-exclamation w-4 text-center {{ 'text-emerald-400' if active_tab == 'holds' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Adjustments &amp; holds</span>
+        </a>
+        <a href="/accounts/rules" class="flex items-center gap-3 px-3 py-2.5 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'rules' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white group' }}">
+          <i class="fa-solid fa-gear w-4 text-center {{ 'text-emerald-400' if active_tab == 'rules' else 'text-slate-400 group-hover:text-emerald-400' }}"></i>
+          <span>Incentive rules</span>
+        </a>
+      </nav>
+    </div>
+
+    <div class="px-2 pt-4 space-y-2">
+      <div class="p-3 rounded-xl bg-[#0d271f] border border-emerald-950/70 text-[11px] leading-relaxed">
+        <p class="font-bold text-white">Review. Pay. Reconcile.</p>
+        <p class="text-slate-300 mt-0.5">Credit once per bill. Record every driver payout.</p>
+      </div>
+      <a href="{{ user_home_url | default('/dashboard') }}" class="flex items-center gap-2 px-3 py-2 rounded-xl text-[11px] font-semibold text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
+        <i class="fa-solid fa-arrow-left text-[10px]"></i>
+        <span>Main Dashboard</span>
+      </a>
+      <p class="px-3 text-[9px] font-bold tracking-widest text-slate-400 uppercase">AYURGREEN ONE CORE</p>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="flex-1 flex flex-col min-w-0 bg-[#f4f7f5]">
+    <header class="bg-white border-b border-slate-200/90 px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between shrink-0 sticky top-0 z-30 shadow-xs">
+      <div class="flex items-center gap-2.5 text-xs">
+        <button type="button" onclick="toggleAccSidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+        <a href="{{ user_home_url | default('/dashboard') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
+        <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
+        <span class="text-slate-400 font-medium">{% block acc_breadcrumb %}Driver Incentives{% endblock %}</span>
+      </div>
+
+      <div class="flex items-center gap-3 sm:gap-4 text-xs">
+        <span class="text-slate-500 font-medium hidden md:inline" id="acc-header-date">Today · Accounts A01</span>
+        <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Connected</span>
+        </span>
+        <button type="button" onclick="showToast('Driver settlement alerts active')" class="text-slate-400 hover:text-slate-600 transition cursor-pointer" aria-label="Notifications">
+          <i class="fa-regular fa-bell text-sm"></i>
+        </button>
+        <div class="flex items-center gap-2.5 pl-3 border-l border-slate-200">
+          <div class="w-8 h-8 rounded-full bg-emerald-50 text-emerald-800 font-bold text-xs flex items-center justify-center border border-emerald-200">
+            {{ (current_user.full_name[:1] | upper) if current_user is defined and current_user else 'A' }}
+          </div>
+          <a href="{{ logout_url | default('/logout') }}" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-700 border border-slate-200 hover:border-rose-200 font-semibold text-[11px] transition">
+            Sign out
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 px-4 sm:px-6 lg:px-8 py-5 sm:py-6 pb-20 lg:pb-8 w-full space-y-5">
+      {% block acc_content %}{% endblock %}
+    </main>
+  </div>
+
+  <div id="acc-toast" class="hidden fixed bottom-20 lg:bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-xl"></div>
+
+  <script>
+    const PAYOUTS_STORAGE_KEY = 'ayurgreen_driver_payouts_v1';
+    const HOLDS_STORAGE_KEY = 'ayurgreen_driver_holds_v1';
+    const RULES_STORAGE_KEY = 'ayurgreen_incentive_rules_v1';
+
+    const DEFAULT_ROLE_RATES = {
+      DRIVER: { label: 'Driver', enabled: true, ratePct: 5, basis: 'Eligible paid bill amount' },
+      GUIDE: { label: 'Assigned Staff / Guide', enabled: true, ratePct: 2, basis: 'Assigned visit paid bills' },
+      DOCTOR: { label: 'Doctor', enabled: true, ratePct: 5, basis: 'Consultation / referral bills' },
+      BILLING_STAFF: { label: 'Billing Staff', enabled: false, ratePct: 0, basis: 'Counter billed sales' },
+      CASHIER: { label: 'Cashier', enabled: false, ratePct: 0, basis: 'Cash counter collections' },
+      ENTRY_STAFF: { label: 'Entry Staff', enabled: false, ratePct: 0, basis: 'Registered visit arrivals' },
+      DELIVERY_STAFF: { label: 'Delivery Staff', enabled: false, ratePct: 0, basis: 'Handed over orders' }
+    };
+
+    function toggleAccSidebar(open) {
+      const aside = document.getElementById('acc-sidebar');
+      const backdrop = document.getElementById('acc-sidebar-backdrop');
+      if (!aside || !backdrop) return;
+      aside.classList.toggle('-translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('acc-toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2800);
+    }
+
+    function fmtINR(n) { return '₹' + Number(n || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+    function fmtINRShort(n) { return '₹' + Math.round(Number(n || 0)).toLocaleString('en-IN'); }
+
+    function getRules() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(RULES_STORAGE_KEY) || '{}');
+        const mergedRoles = {};
+        Object.keys(DEFAULT_ROLE_RATES).forEach(k => {
+          const def = DEFAULT_ROLE_RATES[k];
+          const saved = parsed.roleRates && parsed.roleRates[k] ? parsed.roleRates[k] : {};
+          mergedRoles[k] = {
+            ...def,
+            enabled: saved.enabled !== undefined ? Boolean(saved.enabled) : def.enabled,
+            ratePct: saved.ratePct !== undefined ? Number(saved.ratePct) : (k === 'DRIVER' && parsed.ratePct !== undefined ? Number(parsed.ratePct) : def.ratePct)
+          };
+        });
+        return {
+          ratePct: mergedRoles.DRIVER.ratePct,
+          altRatePct: Number(parsed.altRatePct ?? 10),
+          roleRates: mergedRoles
+        };
+      } catch (e) {
+        return { ratePct: 5, altRatePct: 10, roleRates: JSON.parse(JSON.stringify(DEFAULT_ROLE_RATES)) };
+      }
+    }
+
+    function getRecordedPayouts() {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(PAYOUTS_STORAGE_KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) { return []; }
+    }
+
+    function getHolds() {
+      const { ratePct } = getRules();
+      let savedHolds = [];
+      try {
+        const raw = localStorage.getItem(HOLDS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) savedHolds = parsed;
+        }
+      } catch (e) {}
+
+      const releasedIds = new Set(savedHolds.filter(h => h && h.status === 'Released').map(h => h.holdId));
+      const liveHolds = [...savedHolds.filter(h => h && h.status !== 'Released')];
+      try {
+        const returns = JSON.parse(localStorage.getItem('ayurgreen_billing_returns') || '[]');
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(returns)) {
+          returns.filter(r => r && r.status !== 'Completed').forEach(r => {
+            const holdId = `HOLD-${r.id}`;
+            if (releasedIds.has(holdId) || liveHolds.some(h => h.holdId === holdId)) return;
+            const linkedBill = Array.isArray(paidBills) ? paidBills.find(b => (b.billNo || b.id) === r.billNo) : null;
+            if (!linkedBill || !linkedBill.driverId || linkedBill.driverId === 'WALK-IN' || linkedBill.driverId === '-') return;
+            const billInc = linkedBill.driverIncentive ? Number(linkedBill.driverIncentive) : Math.round(Number(linkedBill.amount || 0) * ratePct) / 100;
+            const refundAmt = Number(r.amount || 0);
+            liveHolds.push({
+              holdId,
+              billNo: r.billNo || '-',
+              incId: `INC-${String(r.billNo || '').replace(/\D/g, '') || '001'}`,
+              driverId: linkedBill.driverId,
+              driver: linkedBill.driverName || 'Driver',
+              visit: linkedBill.visit || '-',
+              refundRef: r.id,
+              refundAmt,
+              heldAmt: billInc,
+              proposedRed: Math.round(refundAmt * ratePct) / 100,
+              status: 'Awaiting approval',
+              reason: r.reason || 'Customer return / refund review'
+            });
+          });
+        }
+      } catch (e) {}
+      return liveHolds;
+    }
+
+    function buildDriverSummaries() {
+      const map = {};
+      const { ratePct, roleRates } = getRules();
+      const savedDrivers = (() => {
+        try { return JSON.parse(localStorage.getItem('ayurgreen_entry_drivers_v1') || '[]'); } catch (e) { return []; }
+      })();
+
+      const ensureMember = (id, name, roleCode, roleLabel, mobile, latestVisit, vehicle, staff) => {
+        if (!map[id]) {
+          map[id] = {
+            driverId: id, name: name || 'Staff', roleCode: roleCode || 'DRIVER', roleLabel: roleLabel || 'Driver',
+            mobile: mobile || '-', latestVisit: latestVisit || '-', vehicle: vehicle || '-', staff: staff || '-',
+            earned: 0, paid: 0, held: 0, billsCount: 0, status: 'Settled', note: 'Active · Awaiting paid bills'
+          };
+        }
+        return map[id];
+      };
+
+      try {
+        const visits = JSON.parse(localStorage.getItem('ayurgreen_entry_visits_v1') || '[]');
+        if (Array.isArray(visits)) {
+          visits.forEach(v => {
+            if (!v) return;
+            if (!v.isWalkIn && v.driverId && v.driverId !== 'WALK-IN') {
+              const drvMeta = Array.isArray(savedDrivers) ? savedDrivers.find(d => d.id === v.driverId) : null;
+              ensureMember(v.driverId, v.driver || (drvMeta ? drvMeta.name : 'Driver'), 'DRIVER', 'Driver', v.mobile || (drvMeta ? drvMeta.mobile : '-'), `${v.code} · ${v.guests || 1} passengers`, v.vehicle || '-', v.staff || 'Unassigned');
+            }
+            if (v.staff && roleRates.GUIDE && roleRates.GUIDE.enabled) {
+              const gId = 'GUIDE-' + v.staff.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              ensureMember(gId, v.staff, 'GUIDE', 'Guide', '-', `${v.code} · ${v.guests || 1} passengers`, v.vehicle || '-', v.staff);
+            }
+          });
+        }
+      } catch (e) {}
+
+      try {
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(paidBills)) {
+          paidBills.forEach(b => {
+            if (!b) return;
+            const amt = Number(b.amount || 0);
+            if (b.driverId && b.driverId !== 'WALK-IN' && b.driverId !== '-' && roleRates.DRIVER.enabled) {
+              const inc = b.driverIncentive !== undefined ? Number(b.driverIncentive) : Math.round(amt * ratePct) / 100;
+              const d = ensureMember(b.driverId, b.driverName || 'Driver', 'DRIVER', 'Driver', '-', b.visit || '-', '-', '-');
+              d.earned += inc; d.billsCount += 1; d.note = `${d.billsCount} paid bill(s) · ${ratePct}%`;
+            }
+            if (b.guide && b.guide !== 'Counter B01' && b.guide !== 'Walk-in' && roleRates.GUIDE && roleRates.GUIDE.enabled && roleRates.GUIDE.ratePct > 0) {
+              const gId = 'GUIDE-' + b.guide.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              const gRate = Number(roleRates.GUIDE.ratePct || 0);
+              const gInc = b.roleIncentives && b.roleIncentives.GUIDE !== undefined ? Number(b.roleIncentives.GUIDE) : Math.round(amt * gRate) / 100;
+              const g = ensureMember(gId, b.guide, 'GUIDE', 'Guide', '-', b.visit || '-', '-', b.guide);
+              g.earned += gInc; g.billsCount += 1; g.note = `${g.billsCount} paid bill(s) · ${gRate}%`;
+            }
+            if (b.doctorName && roleRates.DOCTOR && roleRates.DOCTOR.enabled && roleRates.DOCTOR.ratePct > 0) {
+              const docId = 'DOC-' + b.doctorName.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              const docRate = Number(roleRates.DOCTOR.ratePct || 0);
+              const docInc = b.roleIncentives && b.roleIncentives.DOCTOR !== undefined ? Number(b.roleIncentives.DOCTOR) : Math.round(amt * docRate) / 100;
+              const doc = ensureMember(docId, b.doctorName, 'DOCTOR', 'Doctor', '-', b.visit || '-', '-', '-');
+              doc.earned += docInc; doc.billsCount += 1; doc.note = `${doc.billsCount} paid bill(s) · ${docRate}%`;
+            }
+            ['BILLING_STAFF', 'CASHIER', 'ENTRY_STAFF', 'DELIVERY_STAFF'].forEach(rk => {
+              const rr = roleRates[rk];
+              const sName = b[rk.toLowerCase() + 'Name'] || (rk === 'BILLING_STAFF' ? (b.staff || '') : '');
+              if (rr && rr.enabled && rr.ratePct > 0 && sName) {
+                const sid = `${rk}-${sName.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`;
+                const sInc = b.roleIncentives && b.roleIncentives[rk] !== undefined ? Number(b.roleIncentives[rk]) : Math.round(amt * Number(rr.ratePct)) / 100;
+                const sm = ensureMember(sid, sName, rk, rr.label, '-', b.visit || '-', '-', '-');
+                sm.earned += sInc; sm.billsCount += 1; sm.note = `${sm.billsCount} paid bill(s) · ${rr.ratePct}%`;
+              }
+            });
+          });
+        }
+      } catch (e) {}
+
+      const holds = getHolds();
+      Object.values(map).forEach(d => {
+        d.held = holds.filter(h => h.driverId === d.driverId && h.status !== 'Released').reduce((s, h) => s + Number(h.heldAmt || 0), 0);
+      });
+
+      const payouts = getRecordedPayouts();
+      payouts.forEach(p => { if (p && p.driverId && map[p.driverId]) map[p.driverId].paid += Number(p.amount || 0); });
+
+      return Object.values(map).map(d => {
+        const available = Math.max(0, Number(d.earned) - Number(d.paid) - Number(d.held));
+        const status = d.held > 0 && available === 0 ? 'On hold' : (available > 0 ? 'Ready to pay' : 'Settled');
+        return { ...d, available, status };
+      });
+    }
+
+    function getCreditsForDriver(driverId) {
+      const { ratePct, roleRates } = getRules();
+      const payouts = getRecordedPayouts().filter(p => p.driverId === driverId);
+      const totalNewPaid = payouts.reduce((s, p) => s + Number(p.amount || 0), 0);
+      const list = [];
+
+      try {
+        const paidBills = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+        if (Array.isArray(paidBills)) {
+          paidBills.forEach((b, idx) => {
+            if (!b) return;
+            const amtBasis = Number(b.amount || 0);
+            let matched = false;
+            let roleRate = ratePct;
+            let incAmt = 0;
+            let recipientName = b.driverName || 'Driver';
+
+            if (b.driverId === driverId) {
+              matched = true; roleRate = ratePct;
+              incAmt = b.driverIncentive !== undefined ? Number(b.driverIncentive) : Math.round(amtBasis * ratePct) / 100;
+            } else if (driverId.startsWith('GUIDE-') && b.guide) {
+              const gId = 'GUIDE-' + b.guide.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              if (gId === driverId) {
+                matched = true; roleRate = Number(roleRates.GUIDE?.ratePct || 0);
+                incAmt = b.roleIncentives && b.roleIncentives.GUIDE !== undefined ? Number(b.roleIncentives.GUIDE) : Math.round(amtBasis * roleRate) / 100;
+                recipientName = b.guide;
+              }
+            } else if (driverId.startsWith('DOC-') && b.doctorName) {
+              const docId = 'DOC-' + b.doctorName.toUpperCase().replace(/[^A-Z0-9]+/g, '-');
+              if (docId === driverId) {
+                matched = true; roleRate = Number(roleRates.DOCTOR?.ratePct || 0);
+                incAmt = b.roleIncentives && b.roleIncentives.DOCTOR !== undefined ? Number(b.roleIncentives.DOCTOR) : Math.round(amtBasis * roleRate) / 100;
+                recipientName = b.doctorName;
+              }
+            }
+            if (!matched) return;
+
+            const isPaidOut = b.incentiveStatus === 'Paid' || totalNewPaid > 0;
+            list.push({
+              billNo: b.billNo || b.id, customer: b.customerName || 'Customer', visit: b.visit || '-',
+              driverId, driver: recipientName, rate: `${roleRate}%`, basis: amtBasis,
+              incId: `INC-${String(b.billNo || b.id || idx + 1).replace(/\D/g, '') || idx + 1}`,
+              amount: incAmt, status: isPaidOut ? 'Paid' : 'Available',
+              meta: isPaidOut ? `${b.payoutVoucherId || 'Settled'} · Paid` : `Recorded · ${b.paidTime || 'Today'}`
+            });
+          });
+        }
+      } catch (e) {}
+      return list;
+    }
+
+    function exportDriverBalancesCsv() {
+      const drivers = buildDriverSummaries();
+      const rows = [['ID', 'Name', 'Role', 'Latest Visit', 'Earned', 'Paid', 'Held', 'Available', 'Status']];
+      drivers.forEach(d => rows.push([d.driverId, `"${d.name}"`, `"${d.roleLabel}"`, `"${d.latestVisit}"`, d.earned, d.paid, d.held, d.available, `"${d.status}"`]));
+      const blob = new Blob([rows.map(r => r.join(',')).join('\n')], { type: 'text/csv' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'Ayurgreen_Incentives.csv';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Exported Incentives CSV');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const todayStr = new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+      const hd = document.getElementById('acc-header-date');
+      if (hd) hd.textContent = `${todayStr} · Accounts A01`;
+      document.querySelectorAll('.acc-today-label').forEach(el => { el.textContent = todayStr; });
+    });
+  </script>
+  {% block acc_scripts %}{% endblock %}
+</body>
+</html>

@@ -2,7 +2,7 @@ import json
 import uuid
 from datetime import timedelta
 from typing import List, Optional
-from fastapi import APIRouter, Depends, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, delete
@@ -10,6 +10,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.config import settings
 from app.core.database import get_db
+from app.core import login_limiter
 from app.core.security import create_access_token, get_password_hash
 from app.core.rbac import (
     get_primary_role_code,
@@ -55,17 +56,33 @@ from app.schemas.auth import UserLogin
 
 router = APIRouter(prefix="/auth", tags=["Authentication & Access"])
 
+
+async def _authenticate_limited(request: Request, db: AsyncSession, creds: UserLogin) -> User:
+    """authenticate_user with a per IP + username limit on failed attempts."""
+    client_ip = request.client.host if request.client else "unknown"
+    login_limiter.check_allowed(client_ip, creds.username)
+    try:
+        user = await authenticate_user(db, creds)
+    except HTTPException as exc:
+        if exc.status_code == status.HTTP_401_UNAUTHORIZED:
+            login_limiter.record_failure(client_ip, creds.username)
+        raise
+    login_limiter.record_success(client_ip, creds.username)
+    return user
+
 @router.post("/login", response_model=TokenResponse)
 async def login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: AsyncSession = Depends(get_db)
 ):
     creds = UserLogin(username=form_data.username, password=form_data.password)
-    user = await authenticate_user(db, creds)
+    user = await _authenticate_limited(request, db, creds)
     access_token = create_access_token(data={"sub": user.username, "user_id": str(user.id)})
     return TokenResponse(access_token=access_token)
 
 async def _issue_portal_session(
+    request: Request,
     payload: PortalLoginRequest,
     response: Response,
     db: AsyncSession,
@@ -75,7 +92,7 @@ async def _issue_portal_session(
     denied_message: str,
 ) -> PortalLoginResponse:
     """Authenticate a portal user, check role membership, and set an HttpOnly JWT cookie."""
-    user = await authenticate_user(db, UserLogin(username=payload.username, password=payload.password))
+    user = await _authenticate_limited(request, db, UserLogin(username=payload.username, password=payload.password))
     if allowed_roles is not None and not user_has_any_role(user, allowed_roles):
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=denied_message)
 
@@ -89,6 +106,7 @@ async def _issue_portal_session(
         key=cookie_name,
         value=access_token,
         httponly=True,
+        secure=settings.cookie_secure,
         samesite="lax",
         max_age=int(expires_delta.total_seconds()),
         path="/"
@@ -102,6 +120,7 @@ async def _issue_portal_session(
             key=SUPER_ADMIN_COOKIE_NAME,
             value=sa_token,
             httponly=True,
+            secure=settings.cookie_secure,
             samesite="lax",
             max_age=int(expires_delta.total_seconds()),
             path="/"
@@ -110,12 +129,14 @@ async def _issue_portal_session(
 
 @router.post("/super-admin/login", response_model=PortalLoginResponse)
 async def super_admin_login(
+    request: Request,
     payload: PortalLoginRequest,
     response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     """Authenticate a Super Admin user and set an HttpOnly session cookie."""
     return await _issue_portal_session(
+        request,
         payload,
         response,
         db,
@@ -129,17 +150,20 @@ async def super_admin_login(
 async def super_admin_logout(response: Response):
     """Clear the Super Admin session cookie."""
     response.delete_cookie(key=SUPER_ADMIN_COOKIE_NAME, path="/")
+    response.delete_cookie(key=MANAGER_COOKIE_NAME, path="/")
     return {"status": "logged_out"}
 
 @router.post("/manager/login", response_model=PortalLoginResponse)
 @router.post("/portal/login", response_model=PortalLoginResponse)
 async def workspace_login(
+    request: Request,
     payload: PortalLoginRequest,
     response: Response,
     db: AsyncSession = Depends(get_db)
 ):
     """Authenticate any active user (manager or staff) into their role-permitted workspace."""
     return await _issue_portal_session(
+        request,
         payload,
         response,
         db,
@@ -154,6 +178,7 @@ async def workspace_login(
 async def workspace_logout(response: Response):
     """Clear the workspace session cookie."""
     response.delete_cookie(key=MANAGER_COOKIE_NAME, path="/")
+    response.delete_cookie(key=SUPER_ADMIN_COOKIE_NAME, path="/")
     return {"status": "logged_out"}
 
 def _format_user_summary(

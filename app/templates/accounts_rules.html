@@ -1,0 +1,130 @@
+{% extends "accounts_base.html" %}
+{% block acc_content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Incentive Rules</h2>
+    <p class="text-sm font-medium text-slate-500 mt-1">Management-controlled editable rates per role and payout safeguards.</p>
+  </div>
+  <span class="text-xs font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200 shrink-0">Editable Policy</span>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Default rate</p><p id="rul-kpi-default" class="text-3xl font-black text-slate-900 mt-1.5">5%</p><p class="text-[11px] text-slate-400 mt-1">Eligible bill amount</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Alternate rate</p><p id="rul-kpi-alt" class="text-3xl font-black text-slate-900 mt-1.5">10%</p><p class="text-[11px] text-slate-400 mt-1">Approved override</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Active branch</p><p class="text-3xl font-black text-slate-900 mt-1.5">1</p><p class="text-[11px] text-slate-400 mt-1">Ayurgreen</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Policy version</p><p class="text-3xl font-black text-slate-900 mt-1.5">V3</p><p class="text-[11px] text-slate-400 mt-1">Effective 01 Oct 2026</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4 text-xs">
+    <h3 class="text-sm font-bold text-slate-900">Earning rules · Policy V3</h3>
+    <div class="p-4 rounded-xl border border-slate-200 space-y-2.5">
+      <div class="flex justify-between"><span class="text-slate-500">Default driver rate</span><span id="rul-tbl-default" class="font-bold text-slate-900">5%</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Approved alternate rate</span><span id="rul-tbl-alt" class="font-bold text-slate-900">10%</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Walk-in / No-driver rate</span><span class="font-bold text-slate-900">0% (Excluded)</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Calculation basis</span><span class="font-bold text-slate-900">Eligible paid bill amount</span></div>
+      <div class="flex justify-between"><span class="text-slate-500">Applies to</span><span class="font-bold text-slate-900">New eligible paid bills</span></div>
+    </div>
+
+    <div class="space-y-2">
+      <div class="flex items-center justify-between">
+        <h4 class="text-xs font-bold text-slate-900">Role-wise Editable Incentive Percentages</h4>
+        <span class="text-[11px] text-slate-400">Toggle &amp; edit % per role</span>
+      </div>
+      <div id="rul-role-matrix-list" class="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-white"></div>
+    </div>
+
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <p class="font-bold text-slate-900"><i class="fa-regular fa-circle-check text-emerald-700 mr-1"></i>Bill policy is stored with the credit</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Each earned entry retains its applied rate, eligible amount and policy version. A future rule change does not recalculate old credits.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4 text-xs">
+    <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+      <p class="font-bold text-slate-900">Policy access</p>
+      <p class="text-[11px] text-slate-500 mt-0.5">Anitha · Accounts A01 · Management-controlled policy</p>
+    </div>
+    <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-amber-900">
+      <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-700"></i>Rate configuration</p>
+      <p class="text-[11px] mt-0.5">Changes apply to future paid bills only.</p>
+    </div>
+    <div><label class="block font-bold text-slate-700 mb-1">Default driver rate (%)</label><input id="acc-rule-rate" type="number" step="0.1" min="0" max="100" value="5" oninput="const d=document.getElementById('rul-role-pct-DRIVER'); if(d) d.value=this.value;" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold text-slate-900"></div>
+    <div><label class="block font-bold text-slate-700 mb-1">Alternate approved rate (%)</label><input id="acc-rule-alt-rate" type="number" step="0.1" min="0" max="100" value="10" class="w-full px-3.5 py-2 border border-slate-200 rounded-xl font-bold text-slate-900"></div>
+    <button type="button" onclick="saveIncentiveRules()" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">
+      <i class="fa-solid fa-gear mr-1.5"></i>Save Incentive Rules
+    </button>
+  </div>
+</div>
+{% endblock %}
+
+{% block acc_scripts %}
+<script>
+  function renderRulesTab() {
+    const { ratePct, altRatePct, roleRates } = getRules();
+    document.getElementById('acc-rule-rate').value = ratePct;
+    document.getElementById('acc-rule-alt-rate').value = altRatePct;
+    document.getElementById('rul-kpi-default').textContent = `${ratePct}%`;
+    document.getElementById('rul-kpi-alt').textContent = `${altRatePct}%`;
+    document.getElementById('rul-tbl-default').textContent = `${ratePct}%`;
+    document.getElementById('rul-tbl-alt').textContent = `${altRatePct}%`;
+
+    const matrixEl = document.getElementById('rul-role-matrix-list');
+    if (matrixEl) {
+      matrixEl.innerHTML = Object.keys(roleRates).map(rk => {
+        const r = roleRates[rk];
+        return `
+          <div class="grid grid-cols-12 items-center gap-2 px-3.5 py-2.5 text-xs">
+            <div class="col-span-5">
+              <label class="flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="rul-role-en-${rk}" ${r.enabled ? 'checked' : ''} class="rounded text-emerald-600">
+                <span class="font-bold text-slate-900">${r.label}</span>
+              </label>
+              <p class="text-[10px] text-slate-400 pl-6">${r.basis}</p>
+            </div>
+            <div class="col-span-4 text-[11px] font-semibold ${r.enabled ? 'text-emerald-700' : 'text-slate-400'}">
+              ${r.enabled ? 'Active' : 'Disabled'}
+            </div>
+            <div class="col-span-3 flex items-center justify-end gap-1.5">
+              <input id="rul-role-pct-${rk}" type="number" step="0.1" min="0" max="100" value="${r.ratePct}" oninput="if ('${rk}'==='DRIVER') document.getElementById('acc-rule-rate').value = this.value;" class="w-20 px-2.5 py-1.5 text-right border border-slate-200 rounded-lg font-bold text-slate-900">
+              <span class="font-bold text-slate-500">%</span>
+            </div>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  function saveIncentiveRules() {
+    const current = getRules();
+    const updatedRoleRates = {};
+    Object.keys(current.roleRates).forEach(rk => {
+      const enEl = document.getElementById(`rul-role-en-${rk}`);
+      const pctEl = document.getElementById(`rul-role-pct-${rk}`);
+      updatedRoleRates[rk] = {
+        ...current.roleRates[rk],
+        enabled: enEl ? enEl.checked : current.roleRates[rk].enabled,
+        ratePct: pctEl ? Math.max(0, Number(pctEl.value || 0)) : current.roleRates[rk].ratePct
+      };
+    });
+    const ratePct = updatedRoleRates.DRIVER ? updatedRoleRates.DRIVER.ratePct : Number(document.getElementById('acc-rule-rate')?.value || 5);
+    const altRatePct = Number(document.getElementById('acc-rule-alt-rate')?.value || 10);
+    localStorage.setItem(RULES_STORAGE_KEY, JSON.stringify({ ratePct, altRatePct, roleRates: updatedRoleRates }));
+    showToast('Saved editable role-wise incentive rules');
+    renderRulesTab();
+  }
+
+  document.addEventListener('DOMContentLoaded', renderRulesTab);
+</script>
+{% endblock %}

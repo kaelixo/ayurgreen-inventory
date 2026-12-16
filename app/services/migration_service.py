@@ -1,3 +1,5 @@
+from app.services.numbering import next_document_number
+from app.core.clock import local_today
 import uuid
 import hashlib
 import json
@@ -45,9 +47,8 @@ async def create_migration_job(
 
     # 3. Generate sequential Job Number
     from datetime import date
-    year = date.today().year
-    count = (await db.execute(select(func.count(MigrationImportJob.id)))).scalar() or 0
-    job_number = f"MIG-{year}-{str(count + 1).zfill(4)}"
+    year = local_today().year
+    job_number = await next_document_number(db, MigrationImportJob.job_number, f"MIG-{year}-")
 
     job = MigrationImportJob(
         job_number=job_number,

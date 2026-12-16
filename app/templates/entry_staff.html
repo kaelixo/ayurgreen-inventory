@@ -22,6 +22,10 @@
         <button type="button" onclick="toggleEntrySidebar(true)" class="lg:hidden w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center cursor-pointer" aria-label="Open menu">
           <i class="fa-solid fa-bars"></i>
         </button>
+        <a href="{{ user_home_url | default('/entry-visits') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="font-black text-slate-900 tracking-wider uppercase">AYURGREEN</span>
         <span class="text-slate-300 hidden sm:inline">·</span>
         <span class="text-slate-600 font-semibold hidden sm:inline">Entry &amp; Visit Staff</span>
@@ -240,14 +244,7 @@
 
   <script>
     const ENTRY_VISITS_STORAGE_KEY = 'ayurgreen_entry_visits_v1';
-    const DEFAULT_VISIT_RECORDS = [
-      { code: 'B27', arrival: '1:10 PM', driver: 'Rajesh Kumar', driverId: 'DR-00125', mobile: '9847011225', vehicle: 'KL 06 AB 1234', vehicleType: 'Bus', guests: 45, service: 'Garden + purchase', staff: 'Anjali Nair', status: 'Shopping', tone: 'emerald' },
-      { code: 'S08', arrival: '1:25 PM', driver: 'Arun Kumar', driverId: 'DR-00210', mobile: '9847022110', vehicle: 'KL 07 CD 5678', vehicleType: 'Sedan', guests: 2, service: 'Purchase only', staff: 'Meera Thomas', status: 'At cash', tone: 'amber' },
-      { code: 'B28', arrival: '1:40 PM', driver: 'Suresh Babu', driverId: 'DR-00141', mobile: '9847033141', vehicle: 'KL 09 EF 2201', vehicleType: 'Bus', guests: 32, service: 'Garden + purchase', staff: 'Vishnu Raj', status: 'Tour ongoing', tone: 'sky' },
-      { code: 'V14', arrival: '2:05 PM', driver: 'Niyas Ali', driverId: 'DR-00183', mobile: '9847044183', vehicle: 'KL 08 GH 9087', vehicleType: 'Van', guests: 7, service: 'Purchase only', staff: 'Fathima P', status: 'Shopping', tone: 'emerald' },
-      { code: 'B30', arrival: '2:35 PM', driver: 'Rajan George', driverId: 'DR-00197', mobile: '9847055197', vehicle: 'KL 10 LM 6630', vehicleType: 'Mini bus', guests: 18, service: 'Garden + purchase', staff: '', status: 'Awaiting staff', tone: 'amber' },
-      { code: 'S09', arrival: '2:38 PM', driver: 'Sajeev K', driverId: 'DR-00226', mobile: '9847066226', vehicle: 'KL 04 NP 7231', vehicleType: 'Sedan', guests: 3, service: 'Purchase only', staff: '', status: 'Awaiting staff', tone: 'amber' }
-    ];
+    const DEFAULT_VISIT_RECORDS = [];
 
     const staffRoster = [
       { id: 'STAFF-006', initials: 'LJ', name: 'Latha Jose', activeGroups: 0, status: 'Available', role: 'Garden tour & purchase' },

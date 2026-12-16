@@ -1,0 +1,122 @@
+{% extends "accounts_base.html" %}
+{% block acc_content %}
+<div class="flex items-start justify-between gap-4">
+  <div>
+    <h2 class="text-2xl font-black text-slate-900 tracking-tight">Adjustments &amp; Holds</h2>
+    <p class="text-sm font-medium text-slate-500 mt-1">Review refund-linked adjustments before releasing held incentives.</p>
+  </div>
+  <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 shrink-0">Accounts A01</span>
+</div>
+
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Held credit</p><p id="hld-kpi-held" class="text-3xl font-black text-slate-900 mt-1.5">₹0.00</p><p class="text-[11px] text-slate-400 mt-1">Credit on hold</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Proposed reduction</p><p id="hld-kpi-red" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Refund-linked adjustment</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Available outside hold</p><p id="hld-kpi-outside" class="text-3xl font-black text-slate-900 mt-1.5">₹0</p><p class="text-[11px] text-slate-400 mt-1">Separate bills remain eligible</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+  <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs flex items-start justify-between">
+    <div><p class="text-xs font-medium text-slate-500">Review requests</p><p id="hld-kpi-count" class="text-3xl font-black text-slate-900 mt-1.5">0</p><p class="text-[11px] text-slate-400 mt-1">Awaiting review</p></div>
+    <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-100 flex items-center justify-center text-sm shrink-0"><i class="fa-solid fa-wallet"></i></div>
+  </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+  <div class="lg:col-span-8 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+    <h3 class="text-sm font-bold text-slate-900">Refund-linked review</h3>
+    <div id="acc-holds-list" class="space-y-3"></div>
+    <div class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200 text-xs text-amber-900">
+      <p class="font-bold"><i class="fa-solid fa-triangle-exclamation mr-1 text-amber-700"></i>Full credit held during review</p>
+      <p class="text-[11px] mt-0.5">Held amounts are excluded from payouts until the refund and incentive adjustment are resolved.</p>
+    </div>
+  </div>
+
+  <div class="lg:col-span-4 bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs space-y-4">
+    <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200 space-y-2">
+      <div class="flex justify-between"><h4 id="hld-ins-driver" class="text-sm font-bold text-slate-900">-</h4><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">Held</span></div>
+      <p id="hld-ins-id" class="text-[11px] text-slate-500 font-mono">-</p>
+      <p id="hld-ins-amt" class="text-2xl font-black text-slate-900 font-mono pt-1">₹0.00</p>
+      <p class="text-xs font-bold text-slate-800">Credit held for review</p>
+    </div>
+    <div class="space-y-2 text-xs">
+      <div class="flex justify-between"><span class="text-slate-500">Proposed reduction</span><span id="hld-ins-red" class="font-bold font-mono text-slate-900">₹0.00</span></div>
+    </div>
+    <button type="button" id="hld-approve-btn" onclick="approveAndReleaseSelectedHold()" class="w-full py-2.5 px-4 bg-[#13382c] hover:bg-[#1a4939] text-white text-xs font-bold rounded-xl cursor-pointer">
+      Approve &amp; Release Hold
+    </button>
+    <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200 text-[11px] text-amber-900">
+      <p class="font-bold">Approval required</p>
+      <p class="mt-0.5">Accounts cannot overwrite earned credits. Completed refunds produce a linked adjustment.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block acc_scripts %}
+<script>
+  let selectedHoldId = null;
+
+  function renderHolds() {
+    const holds = getHolds().filter(h => h.status !== 'Released');
+    const totalHeld = holds.reduce((s, h) => s + Number(h.heldAmt || 0), 0);
+    const totalRed = holds.reduce((s, h) => s + Number(h.proposedRed || 0), 0);
+    document.getElementById('hld-kpi-held').textContent = fmtINR(totalHeld);
+    document.getElementById('hld-kpi-red').textContent = fmtINRShort(totalRed);
+    document.getElementById('hld-kpi-count').textContent = String(holds.length);
+
+    if (!selectedHoldId && holds[0]) selectedHoldId = holds[0].holdId;
+    const box = document.getElementById('acc-holds-list');
+    box.innerHTML = holds.length === 0
+      ? `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-xl">No incentives currently on hold.</div>`
+      : holds.map(h => `
+        <div onclick="selectedHoldId='${h.holdId}'; renderHolds();" class="p-4 rounded-xl border border-emerald-600 bg-emerald-50/30 cursor-pointer space-y-2 text-xs">
+          <div class="grid grid-cols-12 items-center gap-2">
+            <div class="col-span-3"><p class="font-bold font-mono text-slate-900">${h.billNo}</p><p class="text-[11px] text-slate-400">${h.incId}</p></div>
+            <div class="col-span-3"><p class="font-bold text-slate-900">${h.driver}</p><p class="text-[11px] text-slate-400">${h.driverId} · ${h.visit}</p></div>
+            <div class="col-span-2"><p class="font-bold text-slate-900">₹${h.refundAmt} refund</p><p class="text-[11px] text-slate-400">${h.refundRef}</p></div>
+            <div class="col-span-2"><p class="font-bold font-mono text-rose-700">-${fmtINR(h.proposedRed)}</p></div>
+            <div class="col-span-2 text-right"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">${h.status}</span></div>
+          </div>
+          <p class="text-[11px] text-slate-600 pt-1 border-t border-slate-200/70"><strong>Reason:</strong> ${h.reason}</p>
+        </div>`).join('');
+
+    const ins = holds.find(h => h.holdId === selectedHoldId) || holds[0];
+    if (ins) {
+      document.getElementById('hld-ins-driver').textContent = ins.driver;
+      document.getElementById('hld-ins-id').textContent = `${ins.driverId} · ${ins.holdId}`;
+      document.getElementById('hld-ins-amt').textContent = fmtINR(ins.heldAmt);
+      document.getElementById('hld-ins-red').textContent = fmtINR(ins.proposedRed);
+      document.getElementById('hld-approve-btn').disabled = false;
+    } else {
+      document.getElementById('hld-ins-driver').textContent = 'No active holds';
+      document.getElementById('hld-ins-id').textContent = '-';
+      document.getElementById('hld-ins-amt').textContent = '₹0.00';
+      document.getElementById('hld-ins-red').textContent = '₹0.00';
+      document.getElementById('hld-approve-btn').disabled = true;
+    }
+  }
+
+  function approveAndReleaseSelectedHold() {
+    const holds = getHolds();
+    const target = holds.find(h => h.holdId === selectedHoldId) || holds[0];
+    if (!target) return;
+    let saved = [];
+    try { saved = JSON.parse(localStorage.getItem(HOLDS_STORAGE_KEY) || '[]'); } catch (e) {}
+    if (!Array.isArray(saved)) saved = [];
+    const existing = saved.find(h => h.holdId === target.holdId);
+    if (existing) existing.status = 'Released';
+    else saved.push({ ...target, status: 'Released' });
+    localStorage.setItem(HOLDS_STORAGE_KEY, JSON.stringify(saved));
+    showToast('Hold approved and released to balance');
+    renderHolds();
+  }
+
+  document.addEventListener('DOMContentLoaded', renderHolds);
+</script>
+{% endblock %}

@@ -366,7 +366,7 @@ def can_access_path(
     if clean in ("/assigned-staff", "/assigned-staff/garden-tours", "/assigned-staff/purchase-assistance", "/assigned-staff/order-sent", "/assigned-staff/my-orders", "/assigned-staff/notifications"):
         return code == "GUIDE"
     if clean == "/driver-incentives" or clean == "/accounts" or clean.startswith("/accounts/"):
-        return _is_permitted_value(inc.get("view"))
+        return inc.get("view") == "Allowed"
     if clean == "/my-incentives" or clean.endswith("/my-incentives"):
         return True
 
@@ -402,3 +402,30 @@ def get_permitted_sessions(
         if can_access_path(role_code, matrix_rows, path, extra_modules):
             sessions.append({"href": path, "title": title, "desc": desc, "icon": icon})
     return sessions
+
+
+def get_role_home_url(
+    role_code: str,
+    matrix_rows: List[Dict[str, str]],
+    extra_modules: Optional[List[str]] = None,
+) -> str:
+    """Return the primary permitted home URL for the signed-in role."""
+    code = normalize_role_code(role_code)
+    preferred = {
+        "SUPER_ADMIN": "/super-admin",
+        "MANAGER": "/dashboard",
+        "ACCOUNTS": "/accounts",
+        "ENTRY_STAFF": "/entry-visits",
+        "GUIDE": "/assigned-staff",
+        "BILLING_STAFF": "/billing",
+        "CASHIER": "/cash",
+        "DELIVERY_STAFF": "/delivery",
+        "INVENTORY_MANAGER": "/overview",
+    }
+    target = preferred.get(code, "/dashboard")
+    if can_access_path(code, matrix_rows, target, extra_modules):
+        return target
+    sessions = get_permitted_sessions(code, matrix_rows, extra_modules)
+    if sessions:
+        return sessions[0]["href"]
+    return "/dashboard"

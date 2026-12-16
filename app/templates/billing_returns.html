@@ -314,107 +314,22 @@
 
 {% block billing_scripts %}
 <script>
-  const PAID_BILLS_CATALOG = [
-    {
-      billNo: 'BILL-008126',
-      receiptNo: 'RCPT-006218',
-      paymentMode: 'Cash',
-      customerVisit: 'Asha Menon · B30',
-      driver: 'Rajan George',
-      total: 1250,
-      items: [
-        { name: 'Black Pepper (100g)', unitPrice: 300, soldQty: 1, returnedQty: 1 },
-        { name: 'Cardamom (80g)', unitPrice: 500, soldQty: 1, returnedQty: 0 },
-        { name: 'Green Tea 100g', unitPrice: 250, soldQty: 1, returnedQty: 0 },
-        { name: 'Turmeric Powder (100g)', unitPrice: 200, soldQty: 1, returnedQty: 0 }
-      ]
-    },
-    {
-      billNo: 'BILL-008118',
-      receiptNo: 'RCPT-006211',
-      paymentMode: 'UPI',
-      customerVisit: 'Customer 02 · B27',
-      driver: 'Rajesh Kumar',
-      total: 950,
-      items: [
-        { name: 'Turmeric Powder (100g)', unitPrice: 200, soldQty: 2, returnedQty: 1 },
-        { name: 'Cardamom (80g)', unitPrice: 550, soldQty: 1, returnedQty: 0 }
-      ]
-    },
-    {
-      billNo: 'BILL-008101',
-      receiptNo: 'RCPT-006198',
-      paymentMode: 'Cash',
-      customerVisit: 'Customer 01 · S08',
-      driver: 'Arun Kumar',
-      total: 650,
-      items: [
-        { name: 'Ginger Candy (150g)', unitPrice: 150, soldQty: 2, returnedQty: 1 },
-        { name: 'Ashwagandha 100g', unitPrice: 350, soldQty: 1, returnedQty: 0 }
-      ]
-    },
-    {
-      billNo: 'BILL-008123',
-      receiptNo: 'RCPT-006214',
-      paymentMode: 'UPI',
-      customerVisit: 'Deepa Nair · S08',
-      driver: 'Arun Kumar',
-      total: 1800,
-      items: [
-        { name: 'Cardamom (80g)', unitPrice: 500, soldQty: 2, returnedQty: 0 },
-        { name: 'Black Pepper (100g)', unitPrice: 300, soldQty: 2, returnedQty: 0 },
-        { name: 'Turmeric Powder (100g)', unitPrice: 200, soldQty: 1, returnedQty: 0 }
-      ]
-    }
-  ];
+  const PAID_BILLS_CATALOG = (() => {
+    try {
+      const paid = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+      return (Array.isArray(paid) ? paid : []).map(b => ({
+        billNo: b.billNo || b.id,
+        receiptNo: b.receiptNo || '-',
+        paymentMode: b.paymentMethod || 'Cash',
+        customerVisit: `${b.customerName || 'Customer'} · ${b.group || 'COUNTER'}`,
+        driver: b.driverName || 'Walk-in',
+        total: Number(b.amount || 0),
+        items: (b.items || []).map(it => ({ name: it.name, unitPrice: Number(it.unitPrice || it.amount || 0), soldQty: Number(it.qty || 1), returnedQty: 0 }))
+      }));
+    } catch (e) { return []; }
+  })();
 
-  const DEFAULT_RETURN_RECORDS = [
-    {
-      requestId: 'RF-00124',
-      billNo: 'BILL-008126',
-      customerVisit: 'Asha Menon · B30',
-      driver: 'Rajan George',
-      requestedAt: '15:35',
-      staff: 'Neha · B01',
-      date: '27 Nov 2026',
-      amount: 300,
-      itemsCount: 1,
-      itemName: 'Black Pepper (100g)',
-      reason: 'Sealed item returned',
-      status: 'Pending approval',
-      actionLabel: 'Review request'
-    },
-    {
-      requestId: 'RF-00125',
-      billNo: 'BILL-008118',
-      customerVisit: 'Customer 02 · B27',
-      driver: 'Rajesh Kumar',
-      requestedAt: '14:20',
-      staff: 'Neha · B01',
-      date: '27 Nov 2026',
-      amount: 200,
-      itemsCount: 1,
-      itemName: 'Turmeric Powder (100g)',
-      reason: 'Damaged outer seal',
-      status: 'Inspection pending',
-      actionLabel: 'Inventory review'
-    },
-    {
-      requestId: 'RF-00126',
-      billNo: 'BILL-008101',
-      customerVisit: 'Customer 01 · S08',
-      driver: 'Arun Kumar',
-      requestedAt: '13:40',
-      staff: 'Neha · B01',
-      date: '27 Nov 2026',
-      amount: 150,
-      itemsCount: 1,
-      itemName: 'Ginger Candy (150g)',
-      reason: 'Exchanged for spice pack',
-      status: 'Completed',
-      actionLabel: 'View audit trail'
-    }
-  ];
+  const DEFAULT_RETURN_RECORDS = [];
 
   let selectedReturnId = 'RF-00124';
 

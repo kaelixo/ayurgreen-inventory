@@ -266,7 +266,7 @@
           <!-- Date Filter Button -->
           <div class="px-3.5 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-700 shadow-2xs flex items-center gap-2 cursor-pointer hover:bg-slate-50 transition">
             <i class="fa-regular fa-calendar text-slate-500 text-xs"></i>
-            <span>Today · 21 Oct 2026</span>
+            <span id="dash-date-label">Today</span>
           </div>
 
           <!-- Export Button -->
@@ -291,8 +291,8 @@
         <div class="bg-[#13382c] p-5 rounded-2xl shadow-xs text-white flex items-center justify-between border border-emerald-900/60">
           <div>
             <p class="text-xs font-medium text-emerald-300">Today's collections</p>
-            <p class="text-3xl font-black text-white mt-1.5 font-mono">₹84,500</p>
-            <p class="text-xs font-medium text-emerald-400 mt-1">68 paid bills</p>
+            <p id="dash-collections-total" class="text-3xl font-black text-white mt-1.5 font-mono">₹0</p>
+            <p id="dash-collections-count" class="text-xs font-medium text-emerald-400 mt-1">0 paid bills</p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-emerald-900/60 text-emerald-400 border border-emerald-700/50 flex items-center justify-center text-xl shadow-xs">
             <i class="fa-solid fa-wallet"></i>
@@ -303,8 +303,8 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Customers arrived</p>
-            <p class="text-3xl font-black text-slate-900 mt-1.5 font-mono">146</p>
-            <p class="text-xs font-medium text-slate-400 mt-1">11 groups · 9 drivers</p>
+            <p id="dash-customers-total" class="text-3xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+            <p id="dash-customers-meta" class="text-xs font-medium text-slate-400 mt-1">0 groups · 0 drivers</p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
             <i class="fa-solid fa-users"></i>
@@ -315,8 +315,8 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Awaiting payment</p>
-            <p class="text-3xl font-black text-slate-900 mt-1.5 font-mono">8</p>
-            <p class="text-xs font-medium text-slate-400 mt-1">₹9,600 across saved bills</p>
+            <p id="dash-awaiting-count" class="text-3xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+            <p id="dash-awaiting-meta" class="text-xs font-medium text-slate-400 mt-1">₹0 across saved bills</p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shadow-xs">
             <i class="fa-regular fa-file-lines"></i>
@@ -327,8 +327,8 @@
         <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs flex items-center justify-between">
           <div>
             <p class="text-xs font-bold text-slate-500 uppercase tracking-wider">Driver incentives</p>
-            <p class="text-3xl font-black text-slate-900 mt-1.5 font-mono">₹4,225</p>
-            <p class="text-xs font-medium text-slate-400 mt-1">₹2,425 awaiting payout</p>
+            <p id="dash-incentives-total" class="text-3xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p id="dash-incentives-meta" class="text-xs font-medium text-slate-400 mt-1">₹0 awaiting payout</p>
           </div>
           <div class="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
             <i class="fa-solid fa-circle-dollar-to-slot"></i>
@@ -353,7 +353,7 @@
           </div>
           <div>
             <p class="text-xs text-slate-400 font-medium">Garden tours</p>
-            <p class="text-sm font-bold text-slate-900">4 groups</p>
+            <p id="dash-activity-tours" class="text-sm font-bold text-slate-900">0 groups</p>
           </div>
         </div>
 
@@ -364,7 +364,7 @@
           </div>
           <div>
             <p class="text-xs text-slate-400 font-medium">Purchase assistance</p>
-            <p class="text-sm font-bold text-slate-900">7 groups</p>
+            <p id="dash-activity-shopping" class="text-sm font-bold text-slate-900">0 groups</p>
           </div>
         </div>
 
@@ -375,7 +375,7 @@
           </div>
           <div>
             <p class="text-xs text-slate-400 font-medium">Ready for billing</p>
-            <p class="text-sm font-bold text-slate-900">6 orders</p>
+            <p id="dash-activity-billing" class="text-sm font-bold text-slate-900">0 orders</p>
           </div>
         </div>
 
@@ -386,7 +386,7 @@
           </div>
           <div>
             <p class="text-xs text-slate-400 font-medium">Ready for handover</p>
-            <p class="text-sm font-bold text-slate-900">9 orders</p>
+            <p id="dash-activity-handover" class="text-sm font-bold text-slate-900">0 orders</p>
           </div>
         </div>
       </div>
@@ -416,47 +416,9 @@
 
           <!-- Bar Chart Visualization -->
           <div class="pt-6 pb-2">
-            <div class="h-44 flex items-end justify-between gap-4 px-6 border-b border-slate-100">
-              <!-- 9 AM -->
-              <div class="flex flex-col items-center flex-1 group">
-                <span class="text-[11px] font-bold text-slate-500 mb-1.5 font-mono opacity-80 group-hover:opacity-100">₹8.5k</span>
-                <div class="w-12 bg-[#184737] rounded-t-lg transition-all duration-300 hover:bg-[#13382c] shadow-2xs" style="height: 52px;"></div>
-                <span class="text-xs font-medium text-slate-400 mt-2">9 AM</span>
-              </div>
-
-              <!-- 10 AM -->
-              <div class="flex flex-col items-center flex-1 group">
-                <span class="text-[11px] font-bold text-slate-500 mb-1.5 font-mono opacity-80 group-hover:opacity-100">₹12k</span>
-                <div class="w-12 bg-[#184737] rounded-t-lg transition-all duration-300 hover:bg-[#13382c] shadow-2xs" style="height: 74px;"></div>
-                <span class="text-xs font-medium text-slate-400 mt-2">10 AM</span>
-              </div>
-
-              <!-- 11 AM (Peak) -->
-              <div class="flex flex-col items-center flex-1 group">
-                <span class="text-[11px] font-bold text-slate-500 mb-1.5 font-mono opacity-80 group-hover:opacity-100">₹18k</span>
-                <div class="w-12 bg-[#184737] rounded-t-lg transition-all duration-300 hover:bg-[#13382c] shadow-2xs" style="height: 110px;"></div>
-                <span class="text-xs font-medium text-slate-400 mt-2">11 AM</span>
-              </div>
-
-              <!-- 12 PM -->
-              <div class="flex flex-col items-center flex-1 group">
-                <span class="text-[11px] font-bold text-slate-500 mb-1.5 font-mono opacity-80 group-hover:opacity-100">₹16k</span>
-                <div class="w-12 bg-[#184737] rounded-t-lg transition-all duration-300 hover:bg-[#13382c] shadow-2xs" style="height: 98px;"></div>
-                <span class="text-xs font-medium text-slate-400 mt-2">12 PM</span>
-              </div>
-
-              <!-- 1 PM -->
-              <div class="flex flex-col items-center flex-1 group">
-                <span class="text-[11px] font-bold text-slate-500 mb-1.5 font-mono opacity-80 group-hover:opacity-100">₹14k</span>
-                <div class="w-12 bg-[#184737] rounded-t-lg transition-all duration-300 hover:bg-[#13382c] shadow-2xs" style="height: 86px;"></div>
-                <span class="text-xs font-medium text-slate-400 mt-2">1 PM</span>
-              </div>
-
-              <!-- 2 PM (Current hour with ochre/gold highlight) -->
-              <div class="flex flex-col items-center flex-1 group">
-                <span class="text-[11px] font-bold text-[#b58334] mb-1.5 font-mono opacity-90 group-hover:opacity-100">₹16k</span>
-                <div class="w-12 bg-[#d4a359] rounded-t-lg transition-all duration-300 hover:bg-[#b58334] shadow-2xs" style="height: 98px;"></div>
-                <span class="text-xs font-bold text-slate-700 mt-2">2 PM</span>
+            <div id="dash-hourly-bars" class="h-44 flex items-end justify-between gap-4 px-6 border-b border-slate-100">
+              <div class="w-full h-full flex items-center justify-center text-xs text-slate-400 font-medium">
+                No paid bills recorded yet today
               </div>
             </div>
           </div>
@@ -465,17 +427,17 @@
           <div class="flex items-center gap-6 pt-1 text-xs font-medium text-slate-600">
             <div class="flex items-center gap-2">
               <span class="text-slate-400">Cash</span>
-              <span class="font-bold text-slate-900 font-mono">₹28,500</span>
+              <span id="dash-mix-cash" class="font-bold text-slate-900 font-mono">₹0</span>
             </div>
             <span class="text-slate-300">•</span>
             <div class="flex items-center gap-2">
               <span class="text-slate-400">UPI</span>
-              <span class="font-bold text-slate-900 font-mono">₹42,000</span>
+              <span id="dash-mix-upi" class="font-bold text-slate-900 font-mono">₹0</span>
             </div>
             <span class="text-slate-300">•</span>
             <div class="flex items-center gap-2">
               <span class="text-slate-400">Card</span>
-              <span class="font-bold text-slate-900 font-mono">₹14,000</span>
+              <span id="dash-mix-card" class="font-bold text-slate-900 font-mono">₹0</span>
             </div>
           </div>
         </div>
@@ -484,27 +446,27 @@
         <div class="col-span-4 bg-white p-6 rounded-2xl border border-slate-200/90 shadow-xs space-y-4">
           <div class="flex items-center justify-between pb-2 border-b border-slate-100">
             <h3 class="text-base font-bold text-slate-900 tracking-tight">Needs attention</h3>
-            <span class="text-xs font-semibold text-slate-400">4 queues</span>
+            <span id="dash-needs-queues-count" class="text-xs font-semibold text-slate-400">0 active</span>
           </div>
 
           <!-- Queue 1: Awaiting payment -->
-          <div class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer">
+          <a href="/cash" class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm shadow-2xs">
                 <i class="fa-regular fa-file-lines"></i>
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-900">Awaiting payment</p>
-                <p class="text-[11px] text-slate-400">₹9,600 in saved bills</p>
+                <p id="dash-needs-awaiting-meta" class="text-[11px] text-slate-400">₹0 in saved bills</p>
               </div>
             </div>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-              8 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span id="dash-needs-awaiting-badge" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+              0 <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </span>
-          </div>
+          </a>
 
           <!-- Queue 2: Driver incentive not posted -->
-          <div class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer">
+          <a href="/accounts" class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200 cursor-pointer">
             <div class="flex items-center gap-3">
               <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center text-sm shadow-2xs">
                 <i class="fa-solid fa-circle-dollar-to-slot"></i>
@@ -514,10 +476,10 @@
                 <p class="text-[11px] text-slate-400">Complete paid bills at cash counter</p>
               </div>
             </div>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-              3 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span id="dash-needs-unposted-badge" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+              0 <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </span>
-          </div>
+          </a>
 
           <!-- Queue 3: Low-stock products (Links to Inventory) -->
           <a href="/products" class="flex items-center justify-between p-3 rounded-xl hover:bg-slate-50 transition border border-transparent hover:border-slate-200">
@@ -530,8 +492,8 @@
                 <p class="text-[11px] text-slate-400">Review available quantities</p>
               </div>
             </div>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-              12 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span id="dash-needs-lowstock-badge" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+              0 <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </span>
           </a>
 
@@ -543,11 +505,11 @@
               </div>
               <div>
                 <p class="text-xs font-bold text-slate-900">Expiring within 30 days</p>
-                <p class="text-[11px] text-slate-400">Check 8 stock batches</p>
+                <p id="dash-needs-expiry-meta" class="text-[11px] text-slate-400">Check 0 stock batches</p>
               </div>
             </div>
-            <span class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
-              8 <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            <span id="dash-needs-expiry-badge" class="inline-flex items-center gap-1 text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200">
+              0 <i class="fa-solid fa-chevron-right text-[10px]"></i>
             </span>
           </a>
         </div>
@@ -563,11 +525,11 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2.5">
               <h3 class="text-base font-bold text-slate-900 tracking-tight">Active customer visits</h3>
-              <span class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">11</span>
+              <span id="dash-visits-count" class="text-xs font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0</span>
             </div>
-            <button onclick="showToast('Loading full visits directory...');" class="text-xs font-bold text-slate-700 hover:text-emerald-800 transition flex items-center gap-1">
+            <a href="/entry-visits" class="text-xs font-bold text-slate-700 hover:text-emerald-800 transition flex items-center gap-1">
               View all visits <i class="fa-solid fa-arrow-right text-[10px]"></i>
-            </button>
+            </a>
           </div>
 
           <!-- Table of Active Visits -->
@@ -583,88 +545,18 @@
                   <th class="py-3 px-4">Status</th>
                 </tr>
               </thead>
-              <tbody class="divide-y divide-slate-100">
-                <!-- Row 1: B27 -->
-                <tr class="hover:bg-slate-50/80 transition">
-                  <td class="py-3 px-4 font-mono font-bold text-slate-900">
-                    <span class="px-2 py-1 bg-slate-100 rounded text-xs">B27</span>
-                  </td>
-                  <td class="py-3 px-4">
-                    <span class="font-bold text-slate-900 block text-xs">Rajesh Kumar</span>
-                    <span class="text-[11px] font-mono text-slate-400">KL 06 AB 1234</span>
-                  </td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-800">Anjali Nair</td>
-                  <td class="py-3 px-4 font-bold font-mono text-xs">45</td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-600">Tour & purchase</td>
-                  <td class="py-3 px-4">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                      Shopping
-                    </span>
-                  </td>
-                </tr>
-
-                <!-- Row 2: S08 -->
-                <tr class="hover:bg-slate-50/80 transition">
-                  <td class="py-3 px-4 font-mono font-bold text-slate-900">
-                    <span class="px-2 py-1 bg-slate-100 rounded text-xs">S08</span>
-                  </td>
-                  <td class="py-3 px-4">
-                    <span class="font-bold text-slate-900 block text-xs">Arun Kumar</span>
-                    <span class="text-[11px] font-mono text-slate-400">KL 07 CD 5678</span>
-                  </td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-800">Meera Thomas</td>
-                  <td class="py-3 px-4 font-bold font-mono text-xs">2</td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-600">Purchase only</td>
-                  <td class="py-3 px-4">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800">
-                      At cash
-                    </span>
-                  </td>
-                </tr>
-
-                <!-- Row 3: B28 -->
-                <tr class="hover:bg-slate-50/80 transition">
-                  <td class="py-3 px-4 font-mono font-bold text-slate-900">
-                    <span class="px-2 py-1 bg-slate-100 rounded text-xs">B28</span>
-                  </td>
-                  <td class="py-3 px-4">
-                    <span class="font-bold text-slate-900 block text-xs">Suresh Babu</span>
-                    <span class="text-[11px] font-mono text-slate-400">KL 09 EF 2201</span>
-                  </td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-800">Vishnu Raj</td>
-                  <td class="py-3 px-4 font-bold font-mono text-xs">32</td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-600">Tour & purchase</td>
-                  <td class="py-3 px-4">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-blue-100 text-blue-800">
-                      Garden tour
-                    </span>
-                  </td>
-                </tr>
-
-                <!-- Row 4: V14 -->
-                <tr class="hover:bg-slate-50/80 transition">
-                  <td class="py-3 px-4 font-mono font-bold text-slate-900">
-                    <span class="px-2 py-1 bg-slate-100 rounded text-xs">V14</span>
-                  </td>
-                  <td class="py-3 px-4">
-                    <span class="font-bold text-slate-900 block text-xs">Niyas Ali</span>
-                    <span class="text-[11px] font-mono text-slate-400">KL 08 GH 9087</span>
-                  </td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-800">Fathima P</td>
-                  <td class="py-3 px-4 font-bold font-mono text-xs">7</td>
-                  <td class="py-3 px-4 text-xs font-medium text-slate-600">Purchase only</td>
-                  <td class="py-3 px-4">
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                      Shopping
-                    </span>
+              <tbody id="dash-visits-tbody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400 font-medium">
+                    No active customer visits yet. Register a visit at Entry &amp; Visits.
                   </td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          <p class="text-xs text-slate-400 font-medium">
-            Showing 4 of 11 active visits · Vehicles are linked per visit
+          <p id="dash-visits-footer" class="text-xs text-slate-400 font-medium">
+            Showing 0 active visits · Vehicles are linked per visit
           </p>
         </div>
 
@@ -676,18 +568,18 @@
               <h4 class="text-sm font-bold text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-box-open text-emerald-700 text-xs"></i> Order handover
               </h4>
-              <button onclick="showToast('Loading orders queue...');" class="text-xs font-bold text-slate-700 hover:text-emerald-800 transition">
+              <a href="/delivery" class="text-xs font-bold text-slate-700 hover:text-emerald-800 transition">
                 View orders
-              </button>
+              </a>
             </div>
 
             <div class="grid grid-cols-2 gap-4 pt-1">
               <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-100">
-                <p class="text-2xl font-black text-slate-900 font-mono">9</p>
+                <p id="dash-handover-ready" class="text-2xl font-black text-slate-900 font-mono">0</p>
                 <p class="text-[11px] text-slate-500 font-medium mt-0.5">Ready for handover</p>
               </div>
               <div class="bg-slate-50/80 p-3 rounded-xl border border-slate-100">
-                <p class="text-2xl font-black text-slate-900 font-mono">4</p>
+                <p id="dash-handover-prep" class="text-2xl font-black text-slate-900 font-mono">0</p>
                 <p class="text-[11px] text-slate-500 font-medium mt-0.5">In preparation</p>
               </div>
             </div>
@@ -704,15 +596,15 @@
             </h4>
 
             <div class="pt-1">
-              <p class="text-2xl font-black text-slate-900 font-mono">₹2,425</p>
-              <p class="text-xs text-slate-400 font-medium mt-0.5">Awaiting payout · 6 drivers</p>
+              <p id="dash-payout-awaiting" class="text-2xl font-black text-slate-900 font-mono">₹0</p>
+              <p id="dash-payout-drivers" class="text-xs text-slate-400 font-medium mt-0.5">Awaiting payout · 0 drivers</p>
             </div>
 
             <div class="pt-3 border-t border-slate-100 flex items-center justify-between">
-              <span class="text-xs font-medium text-slate-500">₹1,800 paid today</span>
-              <button onclick="showToast('Driver incentive accounts opened');" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg transition shadow-2xs">
+              <span id="dash-payout-paid" class="text-xs font-medium text-slate-500">₹0 paid today</span>
+              <a href="/accounts" class="px-3 py-1.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-lg transition shadow-2xs">
                 Open accounts
-              </button>
+              </a>
             </div>
           </div>
         </div>
@@ -722,7 +614,7 @@
 
       <!-- Bottom Status & System Footer -->
       <div class="pt-4 flex items-center justify-between text-xs text-slate-400 font-medium border-t border-slate-200/60">
-        <p>Updated today at 2:42 PM</p>
+        <p id="dash-updated-at">Updated just now</p>
         <p>Ayurgreen One Core · Management</p>
       </div>
 
@@ -753,8 +645,209 @@
     }
 
     function openNewVisitModal() {
-      showToast('Opening New Visit registration modal...', 'success');
+      window.location.href = '/entry-visits';
     }
+
+    function readJsonList(key) {
+      try {
+        const raw = localStorage.getItem(key);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function formatInr(val) {
+      const num = Number(val || 0);
+      return '₹' + num.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function setText(id, text) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = text;
+    }
+
+    async function loadLiveMainDashboard() {
+      const now = new Date();
+      setText('dash-date-label', 'Today · ' + now.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }));
+      setText('dash-updated-at', 'Updated today at ' + now.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }));
+
+      if (!document.getElementById('dash-collections-total')) return;
+
+      const visits = readJsonList('ayurgreen_entry_visits_v1');
+      const assistOrders = readJsonList('ayurgreen_guide_assistance_orders_v1');
+      const sentBills = readJsonList('ayurgreen_sent_to_cash_bills');
+      const paidBills = readJsonList('ayurgreen_paid_bills');
+      const payouts = readJsonList('ayurgreen_driver_payouts_v1');
+      const deliveryOrders = readJsonList('ayurgreen_delivery_orders_v1');
+
+      // 1. Collections summary
+      const totalCollected = paidBills.reduce((s, b) => s + Number(b.amount || 0), 0);
+      setText('dash-collections-total', formatInr(totalCollected));
+      setText('dash-collections-count', `${paidBills.length} paid ${paidBills.length === 1 ? 'bill' : 'bills'}`);
+
+      // 2. Customers arrived
+      const totalGuests = visits.reduce((s, v) => s + Number(v.guests || 0), 0);
+      const uniqueDrivers = new Set(visits.map(v => v.driver || v.driverId).filter(d => d && d !== 'Walk-in' && d !== 'WALK-IN'));
+      setText('dash-customers-total', String(totalGuests));
+      setText('dash-customers-meta', `${visits.length} groups · ${uniqueDrivers.size} drivers`);
+
+      // 3. Awaiting payment
+      const awaitingBills = sentBills.filter(b => b.status !== 'Paid');
+      const awaitingAmount = awaitingBills.reduce((s, b) => s + Number(b.amount || 0), 0);
+      setText('dash-awaiting-count', String(awaitingBills.length));
+      setText('dash-awaiting-meta', `${formatInr(awaitingAmount)} across saved bills`);
+
+      // 4. Driver incentives
+      const totalIncentives = paidBills.reduce((s, b) => s + Number(b.driverIncentive || 0), 0);
+      const paidOutIncentives = payouts
+        .filter(p => p.status === 'Paid')
+        .reduce((s, p) => s + Number(p.amount || 0), 0);
+      const awaitingPayoutBills = paidBills.filter(b => Number(b.driverIncentive || 0) > 0 && b.incentiveStatus !== 'Paid');
+      const awaitingPayoutAmt = awaitingPayoutBills.reduce((s, b) => s + Number(b.driverIncentive || 0), 0);
+      const awaitingDrivers = new Set(awaitingPayoutBills.map(b => b.driver || b.driverId).filter(Boolean));
+      setText('dash-incentives-total', formatInr(totalIncentives));
+      setText('dash-incentives-meta', `${formatInr(awaitingPayoutAmt)} awaiting payout`);
+
+      // Row 2: Store activity
+      const toursCount = visits.filter(v => (v.status || '').toLowerCase().includes('tour')).length;
+      const shoppingCount = visits.filter(v => (v.status || '').toLowerCase().includes('shopping')).length;
+      const readyBillingCount = assistOrders.filter(o => o.status !== 'Paid').length;
+      const readyHandoverOrders = deliveryOrders.filter(o => !['Handed Over', 'Completed', 'Delivered'].includes(o.status));
+      const prepHandoverOrders = deliveryOrders.filter(o => ['Preparing', 'In preparation'].includes(o.status));
+      setText('dash-activity-tours', `${toursCount} ${toursCount === 1 ? 'group' : 'groups'}`);
+      setText('dash-activity-shopping', `${shoppingCount} ${shoppingCount === 1 ? 'group' : 'groups'}`);
+      setText('dash-activity-billing', `${readyBillingCount} ${readyBillingCount === 1 ? 'order' : 'orders'}`);
+      setText('dash-activity-handover', `${readyHandoverOrders.length} ${readyHandoverOrders.length === 1 ? 'order' : 'orders'}`);
+
+      // Row 3: Collections overview (hourly + mix)
+      let cashSum = 0, upiSum = 0, cardSum = 0;
+      const hourBuckets = {};
+      paidBills.forEach(b => {
+        const amt = Number(b.amount || 0);
+        const method = String(b.method || b.paymentMethod || 'Cash').toLowerCase();
+        if (method.includes('upi')) upiSum += amt;
+        else if (method.includes('card')) cardSum += amt;
+        else cashSum += amt;
+
+        const dt = b.paidAt ? new Date(b.paidAt) : now;
+        const h = Number.isNaN(dt.getTime()) ? now.getHours() : dt.getHours();
+        hourBuckets[h] = (hourBuckets[h] || 0) + amt;
+      });
+      setText('dash-mix-cash', formatInr(cashSum));
+      setText('dash-mix-upi', formatInr(upiSum));
+      setText('dash-mix-card', formatInr(cardSum));
+
+      const barsEl = document.getElementById('dash-hourly-bars');
+      if (barsEl) {
+        const currentHour = now.getHours();
+        const hours = Object.keys(hourBuckets).map(Number).sort((a, b) => a - b);
+        if (hours.length === 0) {
+          barsEl.innerHTML = `<div class="w-full h-full flex items-center justify-center text-xs text-slate-400 font-medium">No paid bills recorded yet today</div>`;
+        } else {
+          const maxVal = Math.max(...hours.map(h => hourBuckets[h]), 1);
+          barsEl.innerHTML = hours.map(h => {
+            const val = hourBuckets[h];
+            const px = Math.max(16, Math.round((val / maxVal) * 110));
+            const label12 = `${h % 12 === 0 ? 12 : h % 12} ${h >= 12 ? 'PM' : 'AM'}`;
+            const isCurr = h === currentHour;
+            return `
+              <div class="flex flex-col items-center flex-1 group">
+                <span class="text-[11px] font-bold ${isCurr ? 'text-[#b58334]' : 'text-slate-500'} mb-1.5 font-mono opacity-90">${formatInr(val)}</span>
+                <div class="w-12 ${isCurr ? 'bg-[#d4a359] hover:bg-[#b58334]' : 'bg-[#184737] hover:bg-[#13382c]'} rounded-t-lg transition-all duration-300 shadow-2xs" style="height: ${px}px;"></div>
+                <span class="text-xs ${isCurr ? 'font-bold text-slate-700' : 'font-medium text-slate-400'} mt-2">${label12}</span>
+              </div>
+            `;
+          }).join('');
+        }
+      }
+
+      // Needs attention
+      const unpostedCount = paidBills.filter(b => b.incentiveStatus === 'Pending').length;
+      setText('dash-needs-awaiting-meta', `${formatInr(awaitingAmount)} in saved bills`);
+      const awaitingBadge = document.getElementById('dash-needs-awaiting-badge');
+      if (awaitingBadge) awaitingBadge.innerHTML = `${awaitingBills.length} <i class="fa-solid fa-chevron-right text-[10px]"></i>`;
+      const unpostedBadge = document.getElementById('dash-needs-unposted-badge');
+      if (unpostedBadge) unpostedBadge.innerHTML = `${unpostedCount} <i class="fa-solid fa-chevron-right text-[10px]"></i>`;
+
+      let lowStockCount = 0;
+      let expiryCount = 0;
+      try {
+        const res = await fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' });
+        if (res.ok) {
+          const data = await res.json();
+          const queues = Array.isArray(data.work_queues) ? data.work_queues : [];
+          const lowQ = queues.find(q => q.queue_name === 'LOW_STOCK');
+          const expQ = queues.find(q => q.queue_name === 'EXPIRY_RISK');
+          lowStockCount = lowQ ? Number(lowQ.count || 0) : 0;
+          expiryCount = expQ ? Number(expQ.count || 0) : 0;
+        }
+      } catch (_) {}
+
+      const lowBadge = document.getElementById('dash-needs-lowstock-badge');
+      if (lowBadge) lowBadge.innerHTML = `${lowStockCount} <i class="fa-solid fa-chevron-right text-[10px]"></i>`;
+      setText('dash-needs-expiry-meta', `Check ${expiryCount} stock ${expiryCount === 1 ? 'batch' : 'batches'}`);
+      const expBadge = document.getElementById('dash-needs-expiry-badge');
+      if (expBadge) expBadge.innerHTML = `${expiryCount} <i class="fa-solid fa-chevron-right text-[10px]"></i>`;
+
+      const activeQueueCount = [awaitingBills.length, unpostedCount, lowStockCount, expiryCount].filter(c => c > 0).length;
+      setText('dash-needs-queues-count', `${activeQueueCount} active`);
+
+      // Row 4: Active customer visits table
+      setText('dash-visits-count', String(visits.length));
+      const tbody = document.getElementById('dash-visits-tbody');
+      if (tbody) {
+        if (visits.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-6 px-4 text-center text-xs text-slate-400 font-medium">
+                No active customer visits yet. Register a visit at Entry &amp; Visits.
+              </td>
+            </tr>
+          `;
+        } else {
+          tbody.innerHTML = visits.slice(0, 5).map(v => `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3 px-4 font-mono font-bold text-slate-900">
+                <span class="px-2 py-1 bg-slate-100 rounded text-xs">${escapeHtml(v.code || v.id || '—')}</span>
+              </td>
+              <td class="py-3 px-4">
+                <span class="font-bold text-slate-900 block text-xs">${escapeHtml(v.driver || 'Walk-in')}</span>
+                <span class="text-[11px] font-mono text-slate-400">${escapeHtml(v.vehicle || 'Direct customer')}</span>
+              </td>
+              <td class="py-3 px-4 text-xs font-medium text-slate-800">${escapeHtml(v.staff || 'Unassigned')}</td>
+              <td class="py-3 px-4 font-bold font-mono text-xs">${Number(v.guests || 0)}</td>
+              <td class="py-3 px-4 text-xs font-medium text-slate-600">${escapeHtml(v.service || 'Purchase')}</td>
+              <td class="py-3 px-4">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
+                  ${escapeHtml(v.status || 'Active')}
+                </span>
+              </td>
+            </tr>
+          `).join('');
+        }
+      }
+      setText('dash-visits-footer', `Showing ${Math.min(visits.length, 5)} of ${visits.length} active visits · Vehicles are linked per visit`);
+
+      // Row 4 Right: Order handover & Driver payouts
+      setText('dash-handover-ready', String(readyHandoverOrders.length));
+      setText('dash-handover-prep', String(prepHandoverOrders.length));
+      setText('dash-payout-awaiting', formatInr(awaitingPayoutAmt));
+      setText('dash-payout-drivers', `Awaiting payout · ${awaitingDrivers.size} ${awaitingDrivers.size === 1 ? 'driver' : 'drivers'}`);
+      setText('dash-payout-paid', `${formatInr(paidOutIncentives)} paid today`);
+    }
+
+    document.addEventListener('DOMContentLoaded', loadLiveMainDashboard);
+    window.addEventListener('storage', loadLiveMainDashboard);
   </script>
 </body>
 </html>

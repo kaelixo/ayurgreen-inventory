@@ -133,6 +133,10 @@
     <!-- Top Global Header Bar -->
     <header class="bg-white border-b border-slate-200 px-8 py-3.5 flex items-center justify-between sticky top-0 z-10 shadow-xs">
       <div class="flex items-center gap-3 text-xs">
+        <a href="{{ user_home_url | default('/cash') }}" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] transition">
+          <i class="fa-solid fa-arrow-left text-[10px]"></i>
+          <span>Back</span>
+        </a>
         <span class="font-black text-slate-800 tracking-wider uppercase">AYURGREEN</span>
         <span class="text-slate-300">|</span>
         <span class="text-slate-500 font-medium">Cash Counter</span>
@@ -459,100 +463,7 @@
   <!-- JAVASCRIPT: DATA & INTERACTION                           -->
   <!-- ======================================================== -->
   <script>
-    const initialRefunds = [
-      {
-        requestId: "RF-00124",
-        billId: "BILL-008126",
-        rcptId: "RCPT-006218",
-        customer: "Asha Menon",
-        visit: "B30",
-        customerRef: "Customer 01",
-        driver: "Rajan George · DR-00197",
-        reason: "Sealed item returned",
-        itemDesc: "Black Pepper (100g) · 1 × ₹300",
-        time: "3:20 PM",
-        cashier: "Arun · C01",
-        refundAmount: 300,
-        refundType: "Partial refund",
-        origPayment: "Cash · ₹1,250",
-        origAmount: 1250,
-        prevRefunded: 0,
-        availRefund: 1250,
-        status: "Draft",
-        statusSubtext: "Ready to submit",
-        incentiveReduction: 15,
-        stockStatus: "Awaiting inventory inspection."
-      },
-      {
-        requestId: "RF-00123",
-        billId: "BILL-008125",
-        rcptId: "RCPT-006217",
-        customer: "Riya Thomas",
-        visit: "S08",
-        customerRef: "Customer 01",
-        driver: "Arun Kumar · DR-00210",
-        reason: "Incorrect item",
-        itemDesc: "Green Tea (250g) · 1 × ₹200",
-        time: "3:18 PM",
-        cashier: "Arun · C01",
-        refundAmount: 200,
-        refundType: "Partial refund",
-        origPayment: "UPI · ₹600",
-        origAmount: 600,
-        prevRefunded: 0,
-        availRefund: 600,
-        status: "Awaiting approval",
-        statusSubtext: "Manager review pending",
-        incentiveReduction: 10,
-        stockStatus: "Item returned to counter."
-      },
-      {
-        requestId: "RF-00122",
-        billId: "BILL-008124",
-        rcptId: "RCPT-006216",
-        customer: "Mohammed Ali",
-        visit: "B27",
-        customerRef: "Customer 05",
-        driver: "Rajesh Kumar · DR-00125",
-        reason: "Damaged packaging",
-        itemDesc: "Cardamom (50g) · 1 × ₹500",
-        time: "3:16 PM",
-        cashier: "Arun · C01",
-        refundAmount: 500,
-        refundType: "Card refund",
-        origPayment: "Card · ₹850",
-        origAmount: 850,
-        prevRefunded: 0,
-        availRefund: 350,
-        status: "Processed",
-        statusSubtext: "Refund reference saved",
-        incentiveReduction: 25,
-        stockStatus: "Written off as damaged packaging."
-      },
-      {
-        requestId: "RF-00121",
-        billId: "BILL-008123",
-        rcptId: "RCPT-006215",
-        customer: "Nikhil Das",
-        visit: "V14",
-        customerRef: "Customer 02",
-        driver: "Niyas Ali · DR-00301",
-        reason: "Duplicate request",
-        itemDesc: "Turmeric (100g) · 1 × ₹100",
-        time: "3:12 PM",
-        cashier: "Arun · C01",
-        refundAmount: 100,
-        refundType: "Not refunded",
-        origPayment: "Split · ₹900",
-        origAmount: 900,
-        prevRefunded: 0,
-        availRefund: 900,
-        status: "Rejected",
-        statusSubtext: "View reviewer remarks",
-        incentiveReduction: 0,
-        stockStatus: "Cancelled · No goods returned."
-      }
-    ];
+    const initialRefunds = [];
 
     let refundsData = [];
     let selectedRequestId = "RF-00124";

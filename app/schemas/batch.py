@@ -1,3 +1,4 @@
+from app.core.clock import local_today
 import uuid
 from decimal import Decimal
 from typing import Optional, List
@@ -19,7 +20,7 @@ class BatchCreate(BaseModel):
 
     @model_validator(mode="after")
     def validate_expiry(self) -> "BatchCreate":
-        if self.expiry_date and self.expiry_date < date.today() and not self.allow_past_expiry:
+        if self.expiry_date and self.expiry_date < local_today() and not self.allow_past_expiry:
             raise ValueError("Expiry date cannot be in the past unless allow_past_expiry is True")
         return self
 
