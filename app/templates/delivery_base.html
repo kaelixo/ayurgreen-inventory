@@ -198,6 +198,78 @@
       if (!o) return;
       showToast(`Packing label queued for ${o.orderId} (${o.customer} · ${o.visitCode})`);
     }
+
+    async function syncSpecialOrdersToDelivery() {
+      try {
+        const [smpRes, cmpRes] = await Promise.all([
+          fetch('/api/v1/stock-controls/samples/issues', { credentials: 'same-origin' }),
+          fetch('/api/v1/stock-controls/complimentary/issues', { credentials: 'same-origin' })
+        ]);
+        const list = getDeliveryOrders();
+        let changed = false;
+        const addIfMissing = (billNo, customer, label, visitCode, careOrStaff, item) => {
+          const billRef = `${billNo} · V1`;
+          if (list.some(d => d.billNo === billRef || d.receiptLookupRef === `${billNo}-V1`)) return;
+          list.unshift({
+            orderId: 'DO-' + String(billNo).replace(/[^A-Za-z0-9]/g, '').slice(-6),
+            billNo: billRef,
+            receiptLookupRef: `${billNo}-V1`,
+            receiptNo: 'RCPT-' + String(billNo).replace(/[^A-Za-z0-9]/g, '').slice(-6),
+            customer,
+            customerLabel: `${label} · ₹0 Free`,
+            visitCode,
+            driver: careOrStaff,
+            driverShort: careOrStaff,
+            vehicle: label,
+            assignedStaff: careOrStaff,
+            phone: '-',
+            paymentMethod: `${label} · ₹0`,
+            paidAmount: 0,
+            paidAt: 'Today',
+            packages: 1,
+            status: 'To prepare',
+            statusNote: `Auto-created from ${label}`,
+            readyAt: 'Today',
+            handedOverAt: '',
+            handedOverBy: 'Sreejith · D01',
+            items: [item],
+          });
+          changed = true;
+        };
+        if (cmpRes.ok) {
+          const cmpList = await cmpRes.json();
+          (Array.isArray(cmpList) ? cmpList : []).forEach(c => {
+            addIfMissing(
+              c.bill_number,
+              `${c.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'}: ${c.recipient_name}`,
+              'Complimentary Gift',
+              'GIFT',
+              `C/O ${c.care_of_staff_name}`,
+              { name: c.product_name, sku: c.sku, qty: Number(c.quantity || 1), unitPrice: 0 }
+            );
+          });
+        }
+        if (smpRes.ok) {
+          const smpList = await smpRes.json();
+          (Array.isArray(smpList) ? smpList : []).forEach(s => {
+            addIfMissing(
+              s.bill_number,
+              s.staff_name,
+              'Sample Product',
+              'SAMPLE',
+              'Staff Sample',
+              { name: s.product_name, sku: s.sku, qty: Number(s.quantity || 1), unitPrice: 0 }
+            );
+          });
+        }
+        if (changed) {
+          saveDeliveryOrders(list);
+          if (typeof renderDeliveryPage === 'function') renderDeliveryPage();
+          if (typeof loadDeliveryOrders === 'function') loadDeliveryOrders();
+        }
+      } catch (e) {}
+    }
+    document.addEventListener('DOMContentLoaded', syncSpecialOrdersToDelivery);
   </script>
   {% block delivery_scripts %}{% endblock %}
 </body>

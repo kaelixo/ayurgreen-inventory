@@ -2179,6 +2179,52 @@
           delete PENDING_BILLS[bill.id];
           PAID_BILLS[bill.id] ||= CashBills.paidRow(bill);
         }
+        try {
+          const [smpRes, cmpRes] = await Promise.all([
+            fetch('/api/v1/stock-controls/samples/issues', { credentials: 'same-origin' }),
+            fetch('/api/v1/stock-controls/complimentary/issues', { credentials: 'same-origin' })
+          ]);
+          if (smpRes.ok) {
+            const smpList = await smpRes.json();
+            (Array.isArray(smpList) ? smpList : []).forEach(s => {
+              PAID_BILLS[s.bill_number] ||= {
+                id: s.bill_number,
+                customer: `${s.staff_name} (Sample Product)`,
+                visit: `${s.product_name} × ${Number(s.quantity || 1)}`,
+                driverName: 'Sample Product',
+                driverId: 'FREE-0',
+                amount: 0,
+                paymentMethod: 'Sample (₹0)',
+                receiptNo: 'RCPT-' + String(s.bill_number).slice(-6),
+                paidTime: s.created_at ? new Date(s.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : '-',
+                incentiveAmount: 0,
+                incentiveStatus: 'none',
+                incentiveBadge: 'Sample · ₹0',
+                incentiveSub: 'No charge · Stocked out',
+              };
+            });
+          }
+          if (cmpRes.ok) {
+            const cmpList = await cmpRes.json();
+            (Array.isArray(cmpList) ? cmpList : []).forEach(c => {
+              PAID_BILLS[c.bill_number] ||= {
+                id: c.bill_number,
+                customer: `${c.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'}: ${c.recipient_name}`,
+                visit: `C/O ${c.care_of_staff_name} · ${c.product_name} × ${Number(c.quantity || 1)}`,
+                driverName: 'Complimentary Gift',
+                driverId: 'FREE-0',
+                amount: 0,
+                paymentMethod: 'Complimentary (₹0)',
+                receiptNo: 'RCPT-' + String(c.bill_number).slice(-6),
+                paidTime: c.created_at ? new Date(c.created_at).toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit', hour12: true }) : '-',
+                incentiveAmount: 0,
+                incentiveStatus: 'none',
+                incentiveBadge: 'Free Gift · ₹0',
+                incentiveSub: `C/O ${c.care_of_staff_name}`,
+              };
+            });
+          }
+        } catch (e) {}
         loadStoredBills();
         renderPendingPaymentsTable();
         renderPaidBillsTable();

@@ -1274,6 +1274,62 @@
     badge.textContent = `Taken: ${staff.samples_taken} / Limit: ${staff.sample_limit} · Remaining: ${staff.samples_remaining}`;
   }
 
+  function pushSampleOrComplimentaryToCashAndDelivery({ billNo, label, recipient, careOrStaff, items }) {
+    try {
+      const nowTime = new Date().toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit', hour12: true });
+      const receiptNo = 'RCPT-' + String(billNo || '').replace(/[^A-Za-z0-9]/g, '').slice(-6);
+      const paidList = JSON.parse(localStorage.getItem('ayurgreen_paid_bills') || '[]');
+      if (Array.isArray(paidList) && !paidList.some(p => (p.id || p.billNo) === billNo)) {
+        paidList.unshift({
+          id: billNo,
+          billNo,
+          customer: `${recipient} (${label})`,
+          visit: careOrStaff,
+          driver: label,
+          driverId: 'FREE-0',
+          amount: 0,
+          method: `${label} (₹0 Free)`,
+          paymentMethod: `${label} (₹0 Free)`,
+          paidAt: nowTime,
+          receiptNo,
+          driverIncentive: 0,
+          incentiveStatus: 'None',
+          items: (items || []).map(i => ({ name: i.name, sku: i.sku, qty: i.qty, amount: 0 })),
+        });
+        localStorage.setItem('ayurgreen_paid_bills', JSON.stringify(paidList));
+      }
+      const deliveryOrders = JSON.parse(localStorage.getItem('ayurgreen_delivery_orders_v1') || '[]');
+      const billRef = `${billNo} · V1`;
+      if (Array.isArray(deliveryOrders) && !deliveryOrders.some(d => d.billNo === billRef)) {
+        deliveryOrders.unshift({
+          orderId: 'DO-' + String(Date.now()).slice(-6),
+          billNo: billRef,
+          receiptLookupRef: `${billNo}-V1`,
+          receiptNo,
+          customer: recipient,
+          customerLabel: `${label} · ₹0 Free`,
+          visitCode: label === 'Complimentary Gift' ? 'GIFT' : 'SAMPLE',
+          driver: careOrStaff,
+          driverShort: careOrStaff,
+          vehicle: label,
+          assignedStaff: careOrStaff,
+          phone: '-',
+          paymentMethod: `${label} · ₹0`,
+          paidAmount: 0,
+          paidAt: nowTime,
+          packages: 1,
+          status: 'To prepare',
+          statusNote: `Auto-created from ${label}`,
+          readyAt: nowTime,
+          handedOverAt: '',
+          handedOverBy: 'Sreejith · D01',
+          items: (items || []).map(i => ({ name: i.name, sku: i.sku, qty: Number(i.qty || 1), unitPrice: 0 })),
+        });
+        localStorage.setItem('ayurgreen_delivery_orders_v1', JSON.stringify(deliveryOrders));
+      }
+    } catch (e) {}
+  }
+
   function toggleSampleBillingMode(forceState) {
     isSampleBillingMode = typeof forceState === 'boolean' ? forceState : !isSampleBillingMode;
     if (isSampleBillingMode) isComplimentaryMode = false;
@@ -1371,6 +1427,13 @@
           `Complimentary Gift ${data.bill_number} (₹0 Free) issued to ${data.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'} ${data.recipient_name} C/O ${data.care_of_staff_name} & stocked out!`,
           'success'
         );
+        pushSampleOrComplimentaryToCashAndDelivery({
+          billNo: data.bill_number,
+          label: 'Complimentary Gift',
+          recipient: `${data.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'}: ${data.recipient_name}`,
+          careOrStaff: `C/O ${data.care_of_staff_name}`,
+          items: currentBillItems,
+        });
         currentBillItems = [];
         if (typeof renderCurrentBillTable === 'function') renderCurrentBillTable();
         await loadSampleQuotasForBilling();
@@ -1421,6 +1484,13 @@
         `Sample Bill ${data.bill_number} issued to ${data.staff_name} (${data.samples_taken}/${data.sample_limit} used) & marked in Stock Out!`,
         'success'
       );
+      pushSampleOrComplimentaryToCashAndDelivery({
+        billNo: data.bill_number,
+        label: 'Sample Product',
+        recipient: data.staff_name,
+        careOrStaff: 'Staff Sample',
+        items: currentBillItems,
+      });
       currentBillItems = [];
       if (typeof renderCurrentBillTable === 'function') renderCurrentBillTable();
       await loadSampleQuotasForBilling();
