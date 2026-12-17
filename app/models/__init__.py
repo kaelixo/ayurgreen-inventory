@@ -18,6 +18,8 @@ from app.models.stock_control import (
     AuditSessionLine,
 )
 from app.models.migration import MigrationImportJob, MigrationStagingRow
+from app.models.sample import StaffSampleQuota, StaffSampleIssue
+from app.models.complimentary import ComplimentaryGiftIssue
 from app.models.operations import (
     BranchSetting,
     InventoryPolicy,
@@ -46,6 +48,9 @@ __all__ = [
     "AuditSessionLine",
     "MigrationImportJob",
     "MigrationStagingRow",
+    "StaffSampleQuota",
+    "StaffSampleIssue",
+    "ComplimentaryGiftIssue",
     "BranchSetting",
     "InventoryPolicy",
     "DeviceProfile",

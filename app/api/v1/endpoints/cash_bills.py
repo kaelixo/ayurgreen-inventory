@@ -48,6 +48,8 @@ class CashBillCreate(BaseModel):
     guide: BillText = ""
     entry_staffName: BillText = ""
     orderNo: BillText | None = None
+    discountType: Literal["NONE", "PERCENT", "CASH"] = "NONE"
+    discountValue: Decimal = Field(default=Decimal("0"), ge=0, max_digits=12, decimal_places=2)
     items: list[CashBillLine] = Field(min_length=1, max_length=100)
 
 
@@ -182,10 +184,27 @@ async def send_cash_bill(
     for line in data.items:
         amount = (line.qty * line.unitPrice).quantize(Decimal("0.01"))
         items.append({**line.model_dump(mode="json"), "amount": str(amount), "total": str(amount)})
-    total = sum(Decimal(item["amount"]) for item in items)
+    subtotal = sum(Decimal(item["amount"]) for item in items)
+    discount_amount = Decimal("0.00")
+    if data.discountType == "PERCENT":
+        if data.discountValue > Decimal("100"):
+            raise HTTPException(422, "Percentage discount cannot exceed 100%.")
+        discount_amount = (subtotal * data.discountValue / Decimal("100")).quantize(Decimal("0.01"))
+    elif data.discountType == "CASH":
+        if data.discountValue > subtotal:
+            raise HTTPException(422, "Cash discount cannot exceed bill subtotal.")
+        discount_amount = data.discountValue.quantize(Decimal("0.01"))
+    total = (subtotal - discount_amount).quantize(Decimal("0.01"))
     if total <= 0:
-        raise HTTPException(422, "Bill total must be greater than zero.")
-    details.update(items=items, amount=str(total), subtotal=str(total))
+        raise HTTPException(422, "Bill total after discount must be greater than zero.")
+    details.update(
+        items=items,
+        subtotal=str(subtotal),
+        discount=str(discount_amount),
+        discountType=data.discountType,
+        discountValue=str(data.discountValue),
+        amount=str(total),
+    )
     bill = await db.get(CashBill, data.id)
     if bill is None:
         bill = CashBill(id=data.id, details=details)

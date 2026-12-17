@@ -9,7 +9,7 @@
       <h2 class="text-2xl font-black text-slate-900 tracking-tight">Billing Counter</h2>
       <p class="text-sm font-medium text-slate-500 mt-1">Prepare customer bills · Payments at Cash Counter C01</p>
     </div>
-    <div class="flex items-center gap-4 text-xs font-bold">
+    <div class="flex items-center gap-3 text-xs font-bold flex-wrap">
       <a href="/billing/active-groups" class="text-slate-600 hover:text-emerald-800 transition">
         Active groups <span id="top-active-groups-count" class="text-slate-900">0</span>
       </a>
@@ -17,6 +17,13 @@
       <a href="/billing/held-bills" class="text-amber-700 hover:text-amber-800 transition">
         Held bills <span id="top-held-count" class="text-amber-800">0</span>
       </a>
+      <span class="text-slate-300">•</span>
+      <button id="top-sample-mode-btn" type="button" onclick="openSampleBillingFromTop()" class="px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-300 hover:bg-purple-100 text-purple-900 text-xs font-bold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-flask text-[11px]"></i> Sample Product (Staff) <span id="top-sample-count" class="px-1.5 py-0.2 rounded bg-purple-200 text-purple-950 font-mono text-[10px]">0</span>
+      </button>
+      <button id="top-complimentary-mode-btn" type="button" onclick="openComplimentaryFromTop()" class="px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold transition flex items-center gap-1.5">
+        <i class="fa-solid fa-gift text-[11px]"></i> Complimentary Gift <span id="top-complimentary-count" class="px-1.5 py-0.2 rounded bg-amber-200 text-amber-950 font-mono text-[10px]">0</span>
+      </button>
     </div>
   </div>
 
@@ -160,20 +167,116 @@
           </table>
         </div>
 
-        <div class="space-y-1.5 pt-2 text-xs border-t border-slate-100">
-          <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="bill-subtotal" class="font-mono font-semibold">₹1,000</span></div>
-          <div class="flex justify-between text-slate-500"><span>Discount</span><span id="bill-discount" class="font-mono">₹0</span></div>
+        <div class="space-y-2 pt-2 text-xs border-t border-slate-100">
+          <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="bill-subtotal" class="font-mono font-semibold">₹0</span></div>
+          <div class="flex items-center justify-between gap-3 py-1.5 px-2.5 rounded-xl bg-slate-50 border border-slate-200/80">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="font-bold text-slate-700">Discount</span>
+              <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                <button id="disc-mode-percent" type="button" onclick="setDiscountMode('PERCENT')" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#184737] text-white transition">% Percent</button>
+                <button id="disc-mode-cash" type="button" onclick="setDiscountMode('CASH')" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">₹ Cash</button>
+              </div>
+              <div class="inline-flex items-center gap-1">
+                <input id="bill-discount-input" type="number" min="0" step="0.01" value="0" oninput="renderCurrentBillTable()" placeholder="0" class="w-20 px-2 py-1 text-right text-xs font-mono border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <button type="button" onclick="clearBillDiscount()" title="Clear discount" class="px-1.5 py-1 text-[11px] text-slate-400 hover:text-rose-600 font-bold">×</button>
+              </div>
+            </div>
+            <span id="bill-discount" class="font-mono font-bold text-rose-700">-₹0</span>
+          </div>
           <div class="flex justify-between text-slate-500"><span>Tax</span><span class="text-[11px] text-slate-400">Included as configured</span></div>
           <div class="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">
             <span>Grand total</span>
-            <span id="bill-grand-total" class="font-mono text-lg text-emerald-900">₹1,000</span>
+            <span id="bill-grand-total" class="font-mono text-lg text-emerald-900">₹0</span>
+          </div>
+        </div>
+
+        <!-- Staff Sample Product Banner (Shown when Sample Mode is active) -->
+        <div id="sample-staff-panel" class="hidden p-4 rounded-xl bg-purple-50/70 border border-purple-200 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-purple-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-flask text-purple-700"></i> Sample Product Billing (Staff Stock Issue)
+              </p>
+              <p class="text-[11px] text-purple-800 mt-0.5">Billed as ₹0 Sample Product and automatically marked as Sample Product in Stock Out.</p>
+            </div>
+            <span id="sample-quota-badge" class="px-2.5 py-1 rounded-lg bg-white border border-purple-200 text-[11px] font-bold text-purple-900 shrink-0">
+              Taken: 0 / Limit: 5 · Remaining: 5
+            </span>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Select Staff Member</label>
+              <select id="sample-staff-select" onchange="updateSampleStaffBadge()" class="w-full px-3 py-2 text-xs font-semibold border border-purple-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+                <option value="">Loading staff...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-purple-900 uppercase mb-1">Sample Note (Optional)</label>
+              <input id="sample-staff-note" type="text" placeholder="e.g. Staff tasting / product demo" class="w-full px-3 py-2 text-xs border border-purple-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-purple-500">
+            </div>
+          </div>
+          <div id="recent-sample-bills-wrap" class="pt-2 border-t border-purple-200/80 space-y-1">
+            <p class="text-[10px] font-bold text-purple-900 uppercase">Recent Sample Bills (Marked in Stock Out)</p>
+            <div id="recent-sample-bills-list" class="text-[11px] text-purple-900 space-y-1">No sample bills yet.</div>
+          </div>
+        </div>
+
+        <!-- Complimentary Gift Banner (Shown when Complimentary Mode is active) -->
+        <div id="complimentary-gift-panel" class="hidden p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-gift text-amber-700"></i> Complimentary Gift Billing (Free · ₹0)
+              </p>
+              <p class="text-[11px] text-amber-900 mt-0.5">No charge from recipient. Stocked out as Complimentary Gift C/O selected staff.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-amber-200 text-[11px] font-bold text-amber-900 shrink-0">
+              ₹0 · Free Gift
+            </span>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-bold text-amber-900 uppercase">Recipient Type:</span>
+            <div class="inline-flex rounded-lg border border-amber-200 bg-white p-0.5">
+              <button id="comp-type-customer" type="button" onclick="setCompRecipientType('CUSTOMER')" class="px-3 py-1 rounded-md text-[11px] font-bold bg-[#184737] text-white transition">Customer</button>
+              <button id="comp-type-driver" type="button" onclick="setCompRecipientType('DRIVER')" class="px-3 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition">Driver</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 uppercase mb-1">Recipient Name *</label>
+              <input id="comp-recipient-name" type="text" placeholder="Customer or Driver name" class="w-full px-3 py-2 text-xs font-semibold border border-amber-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 uppercase mb-1">Phone / Driver ID / Vehicle</label>
+              <input id="comp-recipient-ref" type="text" placeholder="Optional phone or DR-ID" class="w-full px-3 py-2 text-xs border border-amber-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 uppercase mb-1">Care Of (Staff) *</label>
+              <select id="comp-care-of-staff" class="w-full px-3 py-2 text-xs font-semibold border border-amber-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="">Loading staff...</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] font-bold text-amber-900 uppercase mb-1">Gift Note (Optional)</label>
+              <input id="comp-note" type="text" placeholder="e.g. Festival / VIP courtesy gift" class="w-full px-3 py-2 text-xs border border-amber-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            </div>
+          </div>
+
+          <div id="recent-complimentary-wrap" class="pt-2 border-t border-amber-200/80 space-y-1">
+            <p class="text-[10px] font-bold text-amber-900 uppercase">Recent Complimentary Gifts (Marked in Stock Out)</p>
+            <div id="recent-complimentary-list" class="text-[11px] text-amber-900 space-y-1">No complimentary gifts yet.</div>
           </div>
         </div>
 
         <p class="text-[11px] text-slate-400">Paid bill is sent on WhatsApp only after payment confirmation.</p>
 
-        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
-          <div class="flex items-center gap-2">
+        <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 flex-wrap">
+          <div class="flex items-center gap-2 flex-wrap">
             <button onclick="handleHoldBillAction()" class="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl transition shadow-2xs">
               Hold Bill
             </button>
@@ -183,9 +286,15 @@
             <button onclick="resetToDirectWalkIn();" class="px-3.5 py-2 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-xl transition shadow-2xs">
               Walk-in / No driver
             </button>
+            <button id="btn-sample-mode" type="button" onclick="toggleSampleBillingMode()" class="px-3.5 py-2 bg-purple-50 border border-purple-300 hover:bg-purple-100 text-purple-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
+              <i class="fa-solid fa-flask text-[11px]"></i> Sample Product (Staff)
+            </button>
+            <button id="btn-complimentary-mode" type="button" onclick="toggleComplimentaryMode()" class="px-3.5 py-2 bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
+              <i class="fa-solid fa-gift text-[11px]"></i> Complimentary Gift
+            </button>
           </div>
-          <button onclick="transitionToState('state-2-sent-to-cash');" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2">
-            <span>→ Save &amp; Send to Cash Section</span>
+          <button id="btn-send-or-sample" onclick="handlePrimaryBillingAction();" class="px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2">
+            <span id="btn-send-or-sample-label">→ Save &amp; Send to Cash Section</span>
           </button>
         </div>
       </div>
@@ -228,10 +337,11 @@
         </div>
 
         <div class="space-y-1 text-xs border-t border-slate-100 pt-2">
-          <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="state-2-subtotal" class="font-mono">₹1,000</span></div>
+          <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="state-2-subtotal" class="font-mono">₹0</span></div>
+          <div class="flex justify-between text-slate-500"><span>Discount</span><span id="state-2-discount" class="font-mono text-rose-700">-₹0</span></div>
           <div class="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
             <span>Grand total</span>
-            <span id="state-2-grand-total" class="font-mono text-lg text-emerald-900">₹1,000</span>
+            <span id="state-2-grand-total" class="font-mono text-lg text-emerald-900">₹0</span>
           </div>
         </div>
 
@@ -751,16 +861,21 @@
           subtotal += amount;
           return `<tr><td class="py-2 px-3 font-semibold text-slate-900">${item.name}<span class="block text-[10px] text-slate-400 font-mono">${item.sku}</span></td><td class="py-2 px-3 text-center font-bold">${item.qty}</td><td class="py-2 px-3 text-right font-mono">₹${item.unitPrice.toLocaleString('en-IN')}</td><td class="py-2 px-3 text-right font-mono font-bold text-slate-900">₹${amount.toLocaleString('en-IN')}</td></tr>`;
         }).join('');
-        const formatted = `₹${subtotal.toLocaleString('en-IN')}`;
-        document.getElementById('state-2-header-total').innerText = formatted;
-        document.getElementById('state-2-subtotal').innerText = formatted;
-        document.getElementById('state-2-grand-total').innerText = formatted;
+        const disc = computeBillDiscount(subtotal);
+        if (disc.error) {
+          showToast(disc.error, 'warning');
+          return;
+        }
+        document.getElementById('state-2-header-total').innerText = `₹${disc.grandTotal.toLocaleString('en-IN')}`;
+        document.getElementById('state-2-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+        document.getElementById('state-2-grand-total').innerText = `₹${disc.grandTotal.toLocaleString('en-IN')}`;
       }
 
       sendingBill = true;
       try {
         const custName = (document.getElementById('cust-name')?.value || '').trim() || 'Walk-in Customer';
         const custPhone = (document.getElementById('cust-phone')?.value || '').trim() || '-';
+        const disc = computeBillDiscount(subtotal);
         const billToCash = {
           customer: `${custName} · ${custPhone}`,
           customerName: custName,
@@ -773,6 +888,8 @@
           driverId: currentSelectedGroup ? (currentSelectedGroup.driverId || '-') : 'WALK-IN',
           group: currentSelectedGroup ? currentSelectedGroup.code : 'COUNTER',
           guide: currentSelectedGroup && currentSelectedGroup.staff ? currentSelectedGroup.staff : 'Counter B01',
+          discountType: disc.discountValue > 0 ? disc.mode : 'NONE',
+          discountValue: disc.discountValue,
           entry_staffName: currentSelectedGroup && currentSelectedGroup.entryStaff ? currentSelectedGroup.entryStaff : '',
           billing_staffName: "{{ current_user.full_name if current_user is defined and current_user else 'Counter B01' }}",
           orderNo: currentSelectedOrderId && currentSelectedOrderId !== 'COUNTER-BILL' ? currentSelectedOrderId : null,
@@ -786,9 +903,13 @@
         sharedBills = [bill, ...sharedBills.filter(saved => saved.id !== bill.id)];
         document.getElementById('state-2-bill-id').innerText = bill.id;
         const total = `₹${Number(bill.amount).toLocaleString('en-IN')}`;
-        for (const id of ['state-2-header-total', 'state-2-subtotal', 'state-2-grand-total']) {
-          document.getElementById(id).innerText = total;
-        }
+        const sub = `₹${Number(bill.subtotal || bill.amount).toLocaleString('en-IN')}`;
+        const discTxt = Number(bill.discount || 0) > 0 ? `-₹${Number(bill.discount).toLocaleString('en-IN')}` : '-₹0';
+        document.getElementById('state-2-header-total').innerText = total;
+        document.getElementById('state-2-subtotal').innerText = sub;
+        const s2Disc = document.getElementById('state-2-discount');
+        if (s2Disc) s2Disc.innerText = discTxt;
+        document.getElementById('state-2-grand-total').innerText = total;
         showToast(`${bill.id} dispatched to Cash Counter C01`, 'success');
       } catch (error) {
         showToast(error.message, 'warning');
@@ -843,12 +964,54 @@
     setTimeout(() => { window.location.href = '/billing/held-bills'; }, 500);
   }
 
+  let billingDiscountMode = 'PERCENT';
+
+  function setDiscountMode(mode) {
+    billingDiscountMode = mode === 'CASH' ? 'CASH' : 'PERCENT';
+    const pctBtn = document.getElementById('disc-mode-percent');
+    const cashBtn = document.getElementById('disc-mode-cash');
+    if (pctBtn && cashBtn) {
+      if (billingDiscountMode === 'PERCENT') {
+        pctBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#184737] text-white transition';
+        cashBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        cashBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-[#184737] text-white transition';
+        pctBtn.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+    renderCurrentBillTable();
+  }
+
+  function clearBillDiscount() {
+    const inp = document.getElementById('bill-discount-input');
+    if (inp) inp.value = '0';
+    renderCurrentBillTable();
+  }
+
+  function computeBillDiscount(subtotal) {
+    const raw = parseFloat(document.getElementById('bill-discount-input')?.value || '0');
+    const val = Number.isFinite(raw) && raw > 0 ? raw : 0;
+    if (billingDiscountMode === 'PERCENT') {
+      if (val > 100) {
+        return { mode: 'PERCENT', discountValue: val, discountAmount: subtotal, grandTotal: 0, error: 'Percentage discount cannot exceed 100%.' };
+      }
+      const amt = Math.round(subtotal * val) / 100;
+      return { mode: 'PERCENT', discountValue: val, discountAmount: amt, grandTotal: Math.max(0, Math.round((subtotal - amt) * 100) / 100), error: null };
+    }
+    if (val > subtotal && subtotal > 0) {
+      return { mode: 'CASH', discountValue: val, discountAmount: subtotal, grandTotal: 0, error: 'Cash discount cannot exceed subtotal.' };
+    }
+    const amt = Math.min(subtotal, Math.round(val * 100) / 100);
+    return { mode: 'CASH', discountValue: val, discountAmount: amt, grandTotal: Math.max(0, Math.round((subtotal - amt) * 100) / 100), error: null };
+  }
+
   function renderCurrentBillTable() {
     const tbody = document.getElementById('bill-items-tbody');
     if (!tbody) return;
     if (currentBillItems.length === 0) {
       tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400"><i class="fa-solid fa-barcode text-2xl text-slate-300 block mb-1.5"></i><p class="font-medium">No items scanned yet.</p></td></tr>`;
       document.getElementById('bill-subtotal').innerText = '₹0';
+      document.getElementById('bill-discount').innerText = '-₹0';
       document.getElementById('bill-grand-total').innerText = '₹0';
       return;
     }
@@ -859,9 +1022,12 @@
       subtotal += amount;
       return `<tr class="hover:bg-slate-50/60 transition"><td class="py-2.5 px-3"><p class="font-bold text-slate-900">${item.name}</p><p class="text-[10px] text-slate-400 font-mono">${item.sku} · In stock: ${item.stock}</p></td><td class="py-2.5 px-3 text-center"><div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white shadow-2xs"><button type="button" onclick="updateItemQty('${item.sku}', -1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">−</button><span class="px-2 font-bold font-mono text-xs text-slate-900">${item.qty}</span><button type="button" onclick="updateItemQty('${item.sku}', 1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">+</button></div></td><td class="py-2.5 px-3 text-right font-mono text-slate-600"><input type="number" min="0" step="1" value="${item.unitPrice}" onchange="updateItemPrice('${item.sku}', this.value)" class="w-20 text-right px-2 py-0.5 border border-slate-200 rounded font-mono text-xs text-slate-800 bg-white"></td><td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">₹${amount.toLocaleString('en-IN')}</td><td class="py-2.5 px-2 text-center"><button type="button" onclick="removeItem('${item.sku}')" class="text-slate-400 hover:text-rose-600 text-base font-bold transition">×</button></td></tr>`;
     }).join('');
-    const formatted = `₹${subtotal.toLocaleString('en-IN')}`;
-    document.getElementById('bill-subtotal').innerText = formatted;
-    document.getElementById('bill-grand-total').innerText = formatted;
+    const disc = computeBillDiscount(subtotal);
+    document.getElementById('bill-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
+    document.getElementById('bill-discount').innerText = disc.discountAmount > 0
+      ? `-₹${disc.discountAmount.toLocaleString('en-IN')}${disc.mode === 'PERCENT' ? ` (${disc.discountValue}%)` : ''}`
+      : '-₹0';
+    document.getElementById('bill-grand-total').innerText = `₹${disc.grandTotal.toLocaleString('en-IN')}`;
   }
 
   function executeProductScan(query) {
@@ -980,6 +1146,290 @@
 
     const input = document.getElementById('billing-barcode-input');
     if (input) input.focus();
+    loadSampleQuotasForBilling();
   });
+
+  // ==========================================================
+  // STAFF SAMPLE PRODUCT BILLING + QUOTA ENFORCEMENT
+  // ==========================================================
+  let isSampleBillingMode = false;
+  let isComplimentaryMode = false;
+  let compRecipientType = 'CUSTOMER';
+  let sampleStaffQuotas = [];
+
+  async function loadSampleQuotasForBilling() {
+    try {
+      const [res, issuesRes, compRes] = await Promise.all([
+        fetch('/api/v1/stock-controls/samples/quotas', { credentials: 'same-origin' }),
+        fetch('/api/v1/stock-controls/samples/issues', { credentials: 'same-origin' }),
+        fetch('/api/v1/stock-controls/complimentary/issues', { credentials: 'same-origin' })
+      ]);
+      if (res.ok) {
+        sampleStaffQuotas = await res.json();
+        const sel = document.getElementById('sample-staff-select');
+        if (sel && Array.isArray(sampleStaffQuotas)) {
+          sel.innerHTML = sampleStaffQuotas.map(s =>
+            `<option value="${s.user_id}">${s.full_name} (${s.role_label}) — ${s.samples_taken}/${s.sample_limit}</option>`
+          ).join('');
+          updateSampleStaffBadge();
+        }
+        const coSel = document.getElementById('comp-care-of-staff');
+        if (coSel && Array.isArray(sampleStaffQuotas)) {
+          coSel.innerHTML = sampleStaffQuotas.map(s =>
+            `<option value="${s.user_id}">${s.full_name} (${s.role_label})</option>`
+          ).join('');
+        }
+      }
+      if (issuesRes.ok) {
+        const issues = await issuesRes.json();
+        const cntEl = document.getElementById('top-sample-count');
+        if (cntEl) cntEl.textContent = String(Array.isArray(issues) ? issues.length : 0);
+        const listEl = document.getElementById('recent-sample-bills-list');
+        if (listEl) {
+          if (!Array.isArray(issues) || issues.length === 0) {
+            listEl.textContent = 'No sample bills yet.';
+          } else {
+            listEl.innerHTML = issues.slice(0, 4).map(it =>
+              `<div class="flex items-center justify-between bg-white/80 px-2.5 py-1.5 rounded-lg border border-purple-200/70">
+                <span><strong class="font-mono">${it.bill_number}</strong> · ${it.staff_name} — ${it.product_name}</span>
+                <span class="font-mono font-bold">-${Number(it.quantity || 0)} · Sample Product</span>
+              </div>`
+            ).join('');
+          }
+        }
+      }
+      if (compRes.ok) {
+        const compIssues = await compRes.json();
+        const cCntEl = document.getElementById('top-complimentary-count');
+        if (cCntEl) cCntEl.textContent = String(Array.isArray(compIssues) ? compIssues.length : 0);
+        const cListEl = document.getElementById('recent-complimentary-list');
+        if (cListEl) {
+          if (!Array.isArray(compIssues) || compIssues.length === 0) {
+            cListEl.textContent = 'No complimentary gifts yet.';
+          } else {
+            cListEl.innerHTML = compIssues.slice(0, 4).map(it =>
+              `<div class="flex items-center justify-between bg-white/80 px-2.5 py-1.5 rounded-lg border border-amber-200/70">
+                <span><strong class="font-mono">${it.bill_number}</strong> · ${it.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'}: ${it.recipient_name} (C/O ${it.care_of_staff_name}) — ${it.product_name}</span>
+                <span class="font-mono font-bold">-${Number(it.quantity || 0)} · Free (₹0)</span>
+              </div>`
+            ).join('');
+          }
+        }
+      }
+    } catch (e) {}
+  }
+
+  function openSampleBillingFromTop() {
+    toggleSampleBillingMode(true);
+    const panel = document.getElementById('sample-staff-panel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function openComplimentaryFromTop() {
+    toggleComplimentaryMode(true);
+    const panel = document.getElementById('complimentary-gift-panel');
+    if (panel) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  function setCompRecipientType(type) {
+    compRecipientType = type === 'DRIVER' ? 'DRIVER' : 'CUSTOMER';
+    const cBtn = document.getElementById('comp-type-customer');
+    const dBtn = document.getElementById('comp-type-driver');
+    if (cBtn && dBtn) {
+      if (compRecipientType === 'CUSTOMER') {
+        cBtn.className = 'px-3 py-1 rounded-md text-[11px] font-bold bg-[#184737] text-white transition';
+        dBtn.className = 'px-3 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        dBtn.className = 'px-3 py-1 rounded-md text-[11px] font-bold bg-[#184737] text-white transition';
+        cBtn.className = 'px-3 py-1 rounded-md text-[11px] font-bold text-slate-600 hover:text-slate-900 transition';
+      }
+    }
+    const nameInp = document.getElementById('comp-recipient-name');
+    const refInp = document.getElementById('comp-recipient-ref');
+    if (compRecipientType === 'DRIVER' && typeof currentSelectedGroup === 'object' && currentSelectedGroup) {
+      if (nameInp && !nameInp.value.trim()) nameInp.value = currentSelectedGroup.driver || '';
+      if (refInp && !refInp.value.trim()) refInp.value = currentSelectedGroup.driverId || currentSelectedGroup.vehicle || '';
+    } else if (compRecipientType === 'CUSTOMER') {
+      const cn = (document.getElementById('cust-name')?.value || '').trim();
+      const cp = (document.getElementById('cust-phone')?.value || '').trim();
+      if (nameInp && !nameInp.value.trim() && cn) nameInp.value = cn;
+      if (refInp && !refInp.value.trim() && cp) refInp.value = cp;
+    }
+  }
+
+  function updateSampleStaffBadge() {
+    const sel = document.getElementById('sample-staff-select');
+    const badge = document.getElementById('sample-quota-badge');
+    if (!sel || !badge) return;
+    const staff = sampleStaffQuotas.find(s => s.user_id === sel.value);
+    if (!staff) {
+      badge.textContent = 'Select a staff member';
+      return;
+    }
+    const cartQty = (currentBillItems || []).reduce((sum, it) => sum + Number(it.qty || 0), 0);
+    const over = cartQty > staff.samples_remaining || staff.samples_remaining <= 0;
+    badge.className = over
+      ? 'px-2.5 py-1 rounded-lg bg-rose-100 border border-rose-300 text-[11px] font-bold text-rose-800 shrink-0'
+      : 'px-2.5 py-1 rounded-lg bg-white border border-purple-200 text-[11px] font-bold text-purple-900 shrink-0';
+    badge.textContent = `Taken: ${staff.samples_taken} / Limit: ${staff.sample_limit} · Remaining: ${staff.samples_remaining}`;
+  }
+
+  function toggleSampleBillingMode(forceState) {
+    isSampleBillingMode = typeof forceState === 'boolean' ? forceState : !isSampleBillingMode;
+    if (isSampleBillingMode) isComplimentaryMode = false;
+    const panel = document.getElementById('sample-staff-panel');
+    const compPanel = document.getElementById('complimentary-gift-panel');
+    const toggleBtn = document.getElementById('btn-sample-mode');
+    const compBtn = document.getElementById('btn-complimentary-mode');
+    const primaryBtn = document.getElementById('btn-send-or-sample');
+    const primaryLabel = document.getElementById('btn-send-or-sample-label');
+    compPanel?.classList.add('hidden');
+    if (compBtn) compBtn.className = 'px-3.5 py-2 bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5';
+    if (isSampleBillingMode) {
+      panel?.classList.remove('hidden');
+      if (toggleBtn) toggleBtn.className = 'px-3.5 py-2 bg-purple-700 border border-purple-800 text-white text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5';
+      if (primaryBtn) primaryBtn.className = 'px-5 py-2.5 bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2';
+      if (primaryLabel) primaryLabel.textContent = '✓ Bill as Sample Product & Deduct Stock';
+      loadSampleQuotasForBilling();
+    } else {
+      panel?.classList.add('hidden');
+      if (toggleBtn) toggleBtn.className = 'px-3.5 py-2 bg-purple-50 border border-purple-300 hover:bg-purple-100 text-purple-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5';
+      if (primaryBtn) primaryBtn.className = 'px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2';
+      if (primaryLabel) primaryLabel.textContent = '→ Save & Send to Cash Section';
+    }
+  }
+
+  function toggleComplimentaryMode(forceState) {
+    isComplimentaryMode = typeof forceState === 'boolean' ? forceState : !isComplimentaryMode;
+    if (isComplimentaryMode) isSampleBillingMode = false;
+    const panel = document.getElementById('sample-staff-panel');
+    const compPanel = document.getElementById('complimentary-gift-panel');
+    const toggleBtn = document.getElementById('btn-sample-mode');
+    const compBtn = document.getElementById('btn-complimentary-mode');
+    const primaryBtn = document.getElementById('btn-send-or-sample');
+    const primaryLabel = document.getElementById('btn-send-or-sample-label');
+    panel?.classList.add('hidden');
+    if (toggleBtn) toggleBtn.className = 'px-3.5 py-2 bg-purple-50 border border-purple-300 hover:bg-purple-100 text-purple-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5';
+    if (isComplimentaryMode) {
+      compPanel?.classList.remove('hidden');
+      if (compBtn) compBtn.className = 'px-3.5 py-2 bg-amber-600 border border-amber-700 text-white text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5';
+      if (primaryBtn) primaryBtn.className = 'px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2';
+      if (primaryLabel) primaryLabel.textContent = '✓ Bill as Complimentary Gift (₹0 Free) & Stock Out';
+      setCompRecipientType(compRecipientType);
+      loadSampleQuotasForBilling();
+    } else {
+      compPanel?.classList.add('hidden');
+      if (compBtn) compBtn.className = 'px-3.5 py-2 bg-amber-50 border border-amber-300 hover:bg-amber-100 text-amber-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5';
+      if (primaryBtn) primaryBtn.className = 'px-5 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs transition hover:shadow-md flex items-center gap-2';
+      if (primaryLabel) primaryLabel.textContent = '→ Save & Send to Cash Section';
+    }
+  }
+
+  async function handlePrimaryBillingAction() {
+    if (isComplimentaryMode) {
+      if (!currentBillItems || currentBillItems.length === 0) {
+        showToast('Please scan or add at least one complimentary gift product.', 'warning');
+        return;
+      }
+      const rName = (document.getElementById('comp-recipient-name')?.value || '').trim();
+      const rRef = (document.getElementById('comp-recipient-ref')?.value || '').trim();
+      const careStaffId = document.getElementById('comp-care-of-staff')?.value;
+      const note = (document.getElementById('comp-note')?.value || '').trim();
+      if (!rName) {
+        showToast('Please enter the Customer or Driver name for the complimentary gift.', 'warning');
+        return;
+      }
+      if (!careStaffId) {
+        showToast('Please select the Care-of staff member.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('btn-send-or-sample');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/v1/stock-controls/complimentary/issue', {
+          method: 'POST',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            recipient_type: compRecipientType,
+            recipient_name: rName,
+            recipient_ref: rRef,
+            care_of_staff_id: careStaffId,
+            notes: note || null,
+            items: currentBillItems.map(it => ({
+              sku: it.sku,
+              quantity: Number(it.qty || 1),
+            })),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showToast(data.detail || 'Could not issue complimentary gift.', 'error');
+          return;
+        }
+        showToast(
+          `Complimentary Gift ${data.bill_number} (₹0 Free) issued to ${data.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'} ${data.recipient_name} C/O ${data.care_of_staff_name} & stocked out!`,
+          'success'
+        );
+        currentBillItems = [];
+        if (typeof renderCurrentBillTable === 'function') renderCurrentBillTable();
+        await loadSampleQuotasForBilling();
+        if (typeof loadBillingCatalog === 'function') await loadBillingCatalog();
+      } catch (e) {
+        showToast('Network error while issuing complimentary gift.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+      return;
+    }
+    if (!isSampleBillingMode) {
+      return transitionToState('state-2-sent-to-cash');
+    }
+    if (!currentBillItems || currentBillItems.length === 0) {
+      showToast('Please scan or add at least one product for the sample bill.', 'warning');
+      return;
+    }
+    const staffId = document.getElementById('sample-staff-select')?.value;
+    if (!staffId) {
+      showToast('Please select the staff member receiving the sample.', 'warning');
+      return;
+    }
+    const note = (document.getElementById('sample-staff-note')?.value || '').trim();
+    const btn = document.getElementById('btn-send-or-sample');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch('/api/v1/stock-controls/samples/issue', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          staff_user_id: staffId,
+          source: 'BILLING',
+          notes: note || 'Sample product billed at Billing Counter',
+          items: currentBillItems.map(it => ({
+            sku: it.sku,
+            quantity: Number(it.qty || 1),
+          })),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.detail || 'Could not bill sample product.', 'error');
+        return;
+      }
+      showToast(
+        `Sample Bill ${data.bill_number} issued to ${data.staff_name} (${data.samples_taken}/${data.sample_limit} used) & marked in Stock Out!`,
+        'success'
+      );
+      currentBillItems = [];
+      if (typeof renderCurrentBillTable === 'function') renderCurrentBillTable();
+      await loadSampleQuotasForBilling();
+      if (typeof loadBillingCatalog === 'function') await loadBillingCatalog();
+    } catch (e) {
+      showToast('Network error while billing sample product.', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
 </script>
 {% endblock %}

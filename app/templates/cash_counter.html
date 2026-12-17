@@ -304,7 +304,7 @@
               <!-- Bill Totals Breakdown -->
               <div class="space-y-1.5 pt-2 text-xs border-t border-slate-100">
                 <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="detail-subtotal" class="font-mono font-semibold">₹0</span></div>
-                <div class="flex justify-between text-slate-500"><span>Discount</span><span class="font-mono">₹0</span></div>
+                <div class="flex justify-between text-slate-500"><span>Discount</span><span id="detail-discount" class="font-mono text-rose-700">-₹0</span></div>
                 <div class="flex justify-between text-slate-500"><span>Tax</span><span class="text-[11px] text-slate-400">Included as configured</span></div>
                 <div class="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">
                   <span>Grand total</span>
@@ -2341,7 +2341,12 @@
         </tr>
       `).join('');
 
-      document.getElementById('detail-subtotal').innerText = `₹${data.subtotal.toLocaleString('en-IN')}`;
+      document.getElementById('detail-subtotal').innerText = `₹${Number(data.subtotal || data.amount || 0).toLocaleString('en-IN')}`;
+      const discEl = document.getElementById('detail-discount');
+      if (discEl) {
+        const discAmt = Number(data.discount || 0);
+        discEl.innerText = discAmt > 0 ? `-₹${discAmt.toLocaleString('en-IN')}` : '-₹0';
+      }
       document.getElementById('detail-grand-total').innerText = `₹${data.amount.toLocaleString('en-IN')}`;
       document.getElementById('collect-amount-display').innerText = `₹${data.amount.toLocaleString('en-IN')}`;
 
@@ -3050,6 +3055,7 @@
       setTxt('detail-cust-name-phone', '—');
       setTxt('detail-cust-sub', 'Select a bill from the left queue');
       setTxt('detail-subtotal', '₹0');
+      setTxt('detail-discount', '-₹0');
       setTxt('detail-grand-total', '₹0');
       setTxt('collect-amount-display', '₹0');
       const tbody = document.getElementById('detail-products-tbody');

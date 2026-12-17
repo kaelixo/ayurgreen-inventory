@@ -75,6 +75,8 @@
         <select id="deductions-type-filter" onchange="filterDeductionsTable()" class="px-4 py-2.5 border border-slate-200 rounded-xl bg-white text-sm text-slate-700 font-semibold shadow-2xs focus:outline-none focus:ring-2 focus:ring-emerald-500">
           <option value="">All records</option>
           <option value="Paid Sales">Paid Sales</option>
+          <option value="Sample Product">Sample Product</option>
+          <option value="Complimentary Gift">Complimentary Gift</option>
           <option value="Manual Issues">Manual Issues</option>
           <option value="Damage Write-offs">Damage Write-offs</option>
         </select>
@@ -118,6 +120,40 @@
                   <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
                     Loading stock deductions...
                   </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Staff Sample Count & Limit Session -->
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-xs space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-flask text-purple-700"></i> Staff Sample Count &amp; Limits
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Track how many sample products each staff member has taken and set their maximum sample limit.</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg bg-purple-50 border border-purple-200 text-[11px] font-bold text-purple-800">
+              Sample Quota Control
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-600">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-400 font-semibold text-[11px] uppercase tracking-wider">
+                  <th class="py-2 px-3">Staff Member</th>
+                  <th class="py-2 px-3">Role</th>
+                  <th class="py-2 px-3 text-center">Taken</th>
+                  <th class="py-2 px-3 text-center">Remaining</th>
+                  <th class="py-2 px-3 text-right">Sample Limit</th>
+                </tr>
+              </thead>
+              <tbody id="staff-sample-quotas-tbody" class="divide-y divide-slate-100">
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-slate-400 text-xs">Loading staff sample quotas...</td>
                 </tr>
               </tbody>
             </table>
@@ -418,10 +454,13 @@
 
   async function loadStockOutPage() {
     try {
-      const [dashRes, recRes, prodRes] = await Promise.all([
+      const [dashRes, recRes, prodRes, smpIssuesRes, smpQuotasRes, compIssuesRes] = await Promise.all([
         fetch('/api/v1/reports/dashboard', { credentials: 'same-origin' }),
         fetch('/api/v1/reports/reconciliation', { credentials: 'same-origin' }),
-        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' })
+        fetch('/api/v1/products?active_only=true', { credentials: 'same-origin' }),
+        fetch('/api/v1/stock-controls/samples/issues', { credentials: 'same-origin' }),
+        fetch('/api/v1/stock-controls/samples/quotas', { credentials: 'same-origin' }),
+        fetch('/api/v1/stock-controls/complimentary/issues', { credentials: 'same-origin' })
       ]);
 
       if (dashRes.ok) {
@@ -443,6 +482,11 @@
         }
       }
 
+      const sampleIssues = smpIssuesRes.ok ? await smpIssuesRes.json() : [];
+      const sampleQuotas = smpQuotasRes.ok ? await smpQuotasRes.json() : [];
+      const compIssues = compIssuesRes.ok ? await compIssuesRes.json() : [];
+      renderStaffSampleQuotas(sampleQuotas);
+
       const tbody = document.getElementById('deductions-tbody');
       if (!tbody) return;
       let items = [];
@@ -455,20 +499,60 @@
         );
       }
 
-      if (items.length === 0) {
+      if (items.length === 0 && sampleIssues.length === 0 && compIssues.length === 0) {
         tbody.innerHTML = `
           <tr>
             <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
               <i class="fa-solid fa-cart-arrow-down text-2xl text-slate-300 block mb-2"></i>
               <p class="font-bold text-slate-700">No stock deductions or sales movements yet</p>
-              <p class="text-xs text-slate-400 mt-1">Paid sales, manual issues, and approved write-offs will appear here.</p>
+              <p class="text-xs text-slate-400 mt-1">Paid sales, sample products, complimentary gifts, manual issues, and approved write-offs will appear here.</p>
             </td>
           </tr>
         `;
         return;
       }
 
-      tbody.innerHTML = items.map(i => {
+      const compRowsHtml = compIssues.map(c => `
+        <tr class="hover:bg-amber-50/40 transition">
+          <td class="py-3 px-3">
+            <span class="font-bold text-slate-900 font-mono text-xs">${c.bill_number}</span>
+            <span class="block text-[10px] text-slate-400">Free Gift (₹0 · No charge)</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="font-bold text-slate-800">${c.recipient_type === 'DRIVER' ? 'Driver' : 'Customer'}: ${c.recipient_name}</span>
+            <span class="block text-[11px] text-slate-500">C/O ${c.care_of_staff_name} · ${c.product_name} (${c.sku})</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-200">
+              Complimentary Gift
+            </span>
+          </td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-amber-900">-${Number(c.quantity || 0)}</td>
+          <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Posted · Free Gift</span></td>
+        </tr>
+      `).join('');
+
+      const sampleRowsHtml = sampleIssues.map(s => `
+        <tr class="hover:bg-purple-50/40 transition">
+          <td class="py-3 px-3">
+            <span class="font-bold text-slate-900 font-mono text-xs">${s.bill_number}</span>
+            <span class="block text-[10px] text-slate-400">${s.source === 'BILLING' ? 'Billed as Sample' : 'Stock Out Sample'}</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="font-bold text-slate-800">${s.staff_name}</span>
+            <span class="block text-[11px] text-slate-500">${s.product_name} (${s.sku})</span>
+          </td>
+          <td class="py-3 px-3">
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800 border border-purple-200">
+              Sample Product
+            </span>
+          </td>
+          <td class="py-3 px-3 text-right font-mono font-bold text-purple-900">-${Number(s.quantity || 0)}</td>
+          <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Posted · Sample</span></td>
+        </tr>
+      `).join('');
+
+      tbody.innerHTML = compRowsHtml + sampleRowsHtml + items.map(i => {
         const totalOut = Number(i.paid_sale_units || 0) + Number(i.write_off_units || 0) + Number(i.supplier_return_units || 0);
         return `
           <tr class="hover:bg-slate-50 transition">
@@ -482,6 +566,61 @@
       }).join('');
     } catch (err) {
       console.error('Error loading stock out:', err);
+    }
+  }
+
+  function renderStaffSampleQuotas(quotas) {
+    const tbody = document.getElementById('staff-sample-quotas-tbody');
+    if (!tbody) return;
+    if (!Array.isArray(quotas) || quotas.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">No active staff accounts found.</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = quotas.map(q => `
+      <tr class="hover:bg-slate-50 transition">
+        <td class="py-2.5 px-3 font-bold text-slate-900">${q.full_name} <span class="block text-[10px] text-slate-400 font-mono">@${q.username}</span></td>
+        <td class="py-2.5 px-3 text-slate-600">${q.role_label}</td>
+        <td class="py-2.5 px-3 text-center font-mono font-bold text-slate-900">${q.samples_taken}</td>
+        <td class="py-2.5 px-3 text-center">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold ${q.samples_remaining <= 0 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'}">
+            ${q.samples_remaining} left
+          </span>
+        </td>
+        <td class="py-2.5 px-3 text-right">
+          <div class="inline-flex items-center gap-1.5">
+            <input id="quota-limit-${q.user_id}" type="number" min="0" value="${q.sample_limit}" class="w-16 px-2 py-1 text-xs font-mono border border-slate-200 rounded-lg text-center">
+            <button type="button" onclick="saveStaffSampleLimit('${q.user_id}')" class="px-2.5 py-1 bg-[#184737] hover:bg-[#13382c] text-white text-[11px] font-bold rounded-lg transition">
+              Save
+            </button>
+          </div>
+        </td>
+      </tr>
+    `).join('');
+  }
+
+  async function saveStaffSampleLimit(userId) {
+    const inp = document.getElementById(`quota-limit-${userId}`);
+    const limitVal = parseInt(inp?.value ?? '5', 10);
+    if (Number.isNaN(limitVal) || limitVal < 0) {
+      showToast('Sample limit must be 0 or greater.', 'warning');
+      return;
+    }
+    try {
+      const res = await fetch(`/api/v1/stock-controls/samples/quotas/${userId}`, {
+        method: 'PUT',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sample_limit: limitVal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.detail || 'Could not update sample limit.', 'warning');
+        return;
+      }
+      showToast(`Updated sample limit for ${data.full_name} to ${data.sample_limit} (${data.samples_remaining} remaining).`, 'success');
+      await loadStockOutPage();
+    } catch (e) {
+      showToast('Network error while updating sample limit.', 'warning');
     }
   }
 
@@ -592,6 +731,10 @@
       let matchesType = true;
       if (filterType === 'Paid Sales') {
         matchesType = text.includes('sale');
+      } else if (filterType === 'Sample Product') {
+        matchesType = text.includes('sample product');
+      } else if (filterType === 'Complimentary Gift') {
+        matchesType = text.includes('complimentary gift');
       } else if (filterType === 'Manual Issues') {
         matchesType = text.includes('sto-') || text.includes('damage') || text.includes('manual');
       } else if (filterType === 'Damage Write-offs') {

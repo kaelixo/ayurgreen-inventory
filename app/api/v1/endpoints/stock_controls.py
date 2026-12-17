@@ -1,12 +1,22 @@
 import uuid
-from typing import List, Optional
-from fastapi import APIRouter, Depends, Query, status
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Body, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, require_permission
 from app.models.auth import User
+from app.services.sample_service import (
+    get_staff_sample_quotas,
+    update_staff_sample_limit,
+    list_sample_issues,
+    issue_staff_samples,
+)
+from app.services.complimentary_service import (
+    list_complimentary_gifts,
+    issue_complimentary_gifts,
+)
 from app.schemas.stock_control import (
     SaleEventCreate,
     SaleEventOut,
@@ -146,3 +156,87 @@ async def list_expiry_alerts(
 ):
     """List batches expiring within window_days (CRITICAL <30d, WARNING <60d, NOTICE <90d)."""
     return await get_expiry_alerts(db, window_days)
+
+
+# ─── Staff Sample Product Quotas & Issues ────────────────────────────────────
+
+@router.get("/samples/quotas")
+async def list_staff_sample_quotas(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Return every active staff user's sample limit, samples taken, and remaining count."""
+    return await get_staff_sample_quotas(db)
+
+
+@router.put("/samples/quotas/{user_id}")
+async def set_staff_sample_limit(
+    user_id: uuid.UUID,
+    payload: Dict[str, Any] = Body(...),
+    db: AsyncSession = Depends(get_db),
+    manager: User = Depends(require_permission("stock_adjustments", "approve")),
+):
+    """Set or update the maximum sample product count a staff member can take."""
+    limit_val = int(payload.get("sample_limit", 5))
+    return await update_staff_sample_limit(db, user_id, limit_val, manager.id)
+
+
+@router.get("/samples/issues")
+async def get_staff_sample_issues(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all Sample Product stock-out / billing records."""
+    return await list_sample_issues(db)
+
+
+@router.post("/samples/issue", status_code=status.HTTP_201_CREATED)
+async def create_staff_sample_issue(
+    payload: Dict[str, Any] = Body(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Bill/issue sample products to a staff member, enforce their sample limit, and deduct stock."""
+    staff_uid = uuid.UUID(str(payload["staff_user_id"]))
+    items = payload.get("items") or []
+    source = str(payload.get("source") or "BILLING")
+    notes = payload.get("notes")
+    return await issue_staff_samples(
+        db,
+        staff_user_id=staff_uid,
+        items=items,
+        source=source,
+        notes=notes,
+        actor_id=current_user.id,
+    )
+
+
+# ─── Complimentary Gift Billing & Stock Out (Free ₹0) ────────────────────────
+
+@router.get("/complimentary/issues")
+async def get_complimentary_gift_issues(
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """List all Complimentary Gift (free ₹0) stock-out / billing records."""
+    return await list_complimentary_gifts(db)
+
+
+@router.post("/complimentary/issue", status_code=status.HTTP_201_CREATED)
+async def create_complimentary_gift_issue(
+    payload: Dict[str, Any] = Body(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    """Bill/issue free complimentary gift products to a Customer or Driver C/O a Staff member, and deduct stock."""
+    care_staff_uid = uuid.UUID(str(payload["care_of_staff_id"]))
+    return await issue_complimentary_gifts(
+        db,
+        recipient_type=str(payload.get("recipient_type") or "CUSTOMER"),
+        recipient_name=str(payload.get("recipient_name") or ""),
+        recipient_ref=payload.get("recipient_ref"),
+        care_of_staff_id=care_staff_uid,
+        items=payload.get("items") or [],
+        notes=payload.get("notes"),
+        actor_id=current_user.id,
+    )
