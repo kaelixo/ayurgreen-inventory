@@ -28,6 +28,7 @@ from app.services.product_service import (
     add_legacy_mapping,
     review_legacy_mapping
 )
+from app.services.duplicate_detector import normalize_text
 from app.services.pdf_import_service import parse_products_pdf, commit_pdf_import
 
 router = APIRouter(prefix="/products", tags=["Product Master & Duplicates (Module 04)"])
@@ -49,6 +50,36 @@ async def add_product(
     current_user: User = Depends(require_permission("products", "create"))
 ):
     return await create_product(db, data, current_user.id)
+
+
+@router.patch("/{product_id}", response_model=ProductOut)
+async def update_product(
+    product_id: uuid.UUID,
+    data: ProductUpdate,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_permission("products", "create")),
+):
+    """Update product master metadata (name, category, brand, reorder level, tax code, description)."""
+    prod = (await db.execute(select(Product).where(Product.id == product_id))).scalar_one_or_none()
+    if not prod:
+        raise HTTPException(status_code=404, detail="Product not found.")
+
+    changes = data.model_dump(exclude_unset=True)
+    for field, val in changes.items():
+        setattr(prod, field, val)
+    if "name" in changes and changes["name"]:
+        prod.normalized_name = normalize_text(changes["name"])
+
+    db.add(AuditHistory(
+        actor_id=current_user.id,
+        action="UPDATE_PRODUCT",
+        entity_type="PRODUCT",
+        entity_id=product_id,
+        after_state={"sku": prod.sku, "changes": {k: str(v) for k, v in changes.items()}},
+    ))
+    await db.commit()
+    await db.refresh(prod)
+    return ProductOut.model_validate(prod)
 
 @router.post("/legacy-mappings", response_model=LegacyMappingOut, status_code=status.HTTP_201_CREATED)
 async def create_legacy_mapping(

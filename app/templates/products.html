@@ -175,6 +175,12 @@
           <button onclick="openPdfImportModal()" id="btn-import-pdf" class="px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-2 transition shrink-0">
             <i class="fa-solid fa-file-arrow-up text-emerald-700 text-xs"></i> Import PDF
           </button>
+          <button onclick="viewSelectedProduct()" id="btn-view-product-top" class="px-3.5 py-2.5 bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-2 transition shrink-0">
+            <i class="fa-regular fa-eye text-slate-600 text-xs"></i> View
+          </button>
+          <button onclick="editSelectedProduct()" id="btn-edit-product-top" class="px-3.5 py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-2 transition shrink-0">
+            <i class="fa-solid fa-pen-to-square text-xs"></i> Edit
+          </button>
           <button onclick="deleteSelectedProduct()" id="btn-delete-product-top" class="px-4 py-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-sm font-bold rounded-xl shadow-2xs flex items-center gap-2 transition shrink-0">
             <i class="fa-solid fa-trash text-xs"></i> Delete
           </button>
@@ -1769,6 +1775,103 @@
     await loadCatalogData();
   });
 
+  function getSelectedMasterProduct() {
+    return (typeof liveProducts !== 'undefined' ? liveProducts : []).find(p => p.sku === selectedProductSku) || null;
+  }
+
+  function viewSelectedProduct() {
+    const prod = getSelectedMasterProduct();
+    if (!prod) {
+      showToast('Select a product from the table first.', 'warning');
+      return;
+    }
+    const valItem = (typeof liveValuationMap !== 'undefined' && liveValuationMap[prod.sku]) ? liveValuationMap[prod.sku] : null;
+    const cat = (typeof liveCategories !== 'undefined' ? liveCategories : []).find(c => c.id === prod.category_id);
+    const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    setTxt('vp-title', `${prod.name} (${prod.sku})`);
+    setTxt('vp-sku', prod.sku);
+    setTxt('vp-name', prod.name);
+    setTxt('vp-category', cat ? `${cat.code} · ${cat.display_name}` : (prod.category?.display_name || '—'));
+    setTxt('vp-pack', `${Number(prod.pack_size || 0)} ${prod.net_content_unit?.code || ''}`.trim());
+    setTxt('vp-stock-unit', prod.stock_unit?.name || prod.stock_unit?.code || 'Retail pack');
+    setTxt('vp-onhand', valItem ? `${Number(valItem.saleable_available || 0)} units` : '0 units');
+    setTxt('vp-price', valItem && Number(valItem.weighted_unit_cost || 0) > 0 ? `₹${Number(valItem.weighted_unit_cost).toLocaleString('en-IN')}` : '₹0');
+    setTxt('vp-tax', prod.tax_code || 'GST_5');
+    setTxt('vp-reorder', String(Number(prod.reorder_level || 0)));
+    setTxt('vp-brand', prod.brand || '—');
+    setTxt('vp-desc', prod.description || 'No description provided.');
+    document.getElementById('view-product-modal')?.classList.remove('hidden');
+  }
+
+  function closeViewProductModal() {
+    document.getElementById('view-product-modal')?.classList.add('hidden');
+  }
+
+  function editSelectedProduct() {
+    const prod = getSelectedMasterProduct();
+    if (!prod) {
+      showToast('Select a product from the table first.', 'warning');
+      return;
+    }
+    closeViewProductModal();
+    document.getElementById('ep-id').value = prod.id;
+    document.getElementById('ep-sku').value = prod.sku;
+    document.getElementById('ep-name').value = prod.name || '';
+    document.getElementById('ep-brand').value = prod.brand || '';
+    document.getElementById('ep-reorder').value = Number(prod.reorder_level || 0);
+    document.getElementById('ep-tax').value = prod.tax_code || 'GST_5';
+    document.getElementById('ep-desc').value = prod.description || '';
+    const catSel = document.getElementById('ep-category');
+    if (catSel && typeof liveCategories !== 'undefined') {
+      catSel.innerHTML = liveCategories.map(c =>
+        `<option value="${c.id}" ${c.id === prod.category_id ? 'selected' : ''}>${c.code} · ${c.display_name}</option>`
+      ).join('');
+    }
+    document.getElementById('edit-product-modal')?.classList.remove('hidden');
+  }
+
+  function closeEditProductModal() {
+    document.getElementById('edit-product-modal')?.classList.add('hidden');
+  }
+
+  async function saveEditProductModal() {
+    const id = document.getElementById('ep-id')?.value;
+    const name = (document.getElementById('ep-name')?.value || '').trim();
+    if (!id || !name) {
+      showToast('Product name is required.', 'warning');
+      return;
+    }
+    const btn = document.getElementById('ep-save-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch(`/api/v1/products/${id}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name,
+          category_id: document.getElementById('ep-category')?.value || undefined,
+          brand: (document.getElementById('ep-brand')?.value || '').trim() || null,
+          reorder_level: Number(document.getElementById('ep-reorder')?.value || 0),
+          tax_code: (document.getElementById('ep-tax')?.value || 'GST_5').trim(),
+          description: (document.getElementById('ep-desc')?.value || '').trim() || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || 'Could not update product.', 'error');
+        return;
+      }
+      closeEditProductModal();
+      showToast(`Updated "${data.name}" (${data.sku})!`, 'success');
+      await loadCatalogData();
+    } catch (e) {
+      showToast('Network error while updating product.', 'error');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
   let pendingDeleteProd = null;
   let pendingDeleteForce = false;
 
@@ -1988,6 +2091,100 @@
     }
   }
 </script>
+
+<!-- View Product Modal -->
+<div id="view-product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center text-sm">
+          <i class="fa-regular fa-eye"></i>
+        </div>
+        <h3 id="vp-title" class="text-sm font-bold text-slate-900">Product Details</h3>
+      </div>
+      <button type="button" onclick="closeViewProductModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="p-6 space-y-3 text-xs">
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+        <div><span class="text-slate-400 block">SKU</span><span id="vp-sku" class="font-mono font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Product Name</span><span id="vp-name" class="font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Category</span><span id="vp-category" class="font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">Pack Size</span><span id="vp-pack" class="font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">Stock Unit</span><span id="vp-stock-unit" class="font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">On Hand</span><span id="vp-onhand" class="font-mono font-bold text-emerald-800">—</span></div>
+        <div><span class="text-slate-400 block">Unit Cost / Price</span><span id="vp-price" class="font-mono font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Tax / Reorder Level</span><span><span id="vp-tax" class="font-mono font-semibold">—</span> · Min <span id="vp-reorder" class="font-mono font-semibold">0</span></span></div>
+        <div><span class="text-slate-400 block">Brand</span><span id="vp-brand" class="font-semibold text-slate-800">—</span></div>
+      </div>
+      <div>
+        <span class="text-slate-400 block mb-1">Description</span>
+        <p id="vp-desc" class="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/70">—</p>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2.5">
+      <button type="button" onclick="closeViewProductModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Close</button>
+      <button type="button" onclick="editSelectedProduct()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold transition">Edit Product</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Product Modal -->
+<div id="edit-product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+        <h3 class="text-sm font-bold text-slate-900">Edit Product</h3>
+      </div>
+      <button type="button" onclick="closeEditProductModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="p-6 space-y-3 text-xs">
+      <input type="hidden" id="ep-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">SKU</label>
+          <input id="ep-sku" type="text" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-100 font-mono text-slate-500">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Category</label>
+          <select id="ep-category" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></select>
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Product Name *</label>
+        <input id="ep-name" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+      </div>
+      <div class="grid grid-cols-3 gap-3">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Brand</label>
+          <input id="ep-brand" type="text" placeholder="Optional" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Reorder Level</label>
+          <input id="ep-reorder" type="number" min="0" step="1" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono">
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tax Code</label>
+          <input id="ep-tax" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono">
+        </div>
+      </div>
+      <div>
+        <label class="block font-bold text-slate-700 mb-1">Description</label>
+        <textarea id="ep-desc" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></textarea>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2.5">
+      <button type="button" onclick="closeEditProductModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      <button id="ep-save-btn" type="button" onclick="saveEditProductModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold transition">Save Changes</button>
+    </div>
+  </div>
+</div>
 
 <!-- Delete / Force Retire Product Modal -->
 <div id="delete-product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
