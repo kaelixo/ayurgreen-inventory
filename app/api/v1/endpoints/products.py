@@ -1,12 +1,15 @@
 import uuid
 from typing import Any, Dict, List, Optional
-from fastapi import APIRouter, Body, Depends, File, Query, UploadFile, status
+from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, UploadFile, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import delete, func, select
 
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, require_permission
+from app.models.audit import AuditHistory
 from app.models.auth import User
+from app.models.batch import BarcodeMap, Batch
+from app.models.ledger import StockBalance, StockMovement
 from app.models.product import Product, LegacyProductMapping
 from app.schemas.product import (
     ProductCreate,
@@ -71,6 +74,61 @@ async def list_unresolved_legacy_mappings(
 ):
     result = await db.execute(select(LegacyProductMapping).where(LegacyProductMapping.status == "PENDING"))
     return [LegacyMappingOut.model_validate(m) for m in result.scalars().all()]
+
+
+@router.delete("/{product_id}")
+async def delete_or_retire_product(
+    product_id: uuid.UUID,
+    db: AsyncSession = Depends(get_db),
+    manager: User = Depends(require_permission("products", "approve")),
+):
+    """Delete an unused product permanently, or retire it if it has historical transactions (zero stock on hand)."""
+    prod = (await db.execute(select(Product).where(Product.id == product_id))).scalar_one_or_none()
+    if not prod:
+        raise HTTPException(status_code=404, detail="Product not found.")
+
+    on_hand = (
+        await db.execute(
+            select(func.coalesce(func.sum(StockBalance.quantity), 0)).where(StockBalance.product_id == product_id)
+        )
+    ).scalar() or 0
+    if float(on_hand) > 0:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot delete '{prod.name}' ({prod.sku}) because {float(on_hand):g} units are still in stock.",
+        )
+
+    has_batches = (
+        await db.execute(select(func.count(Batch.id)).where(Batch.product_id == product_id))
+    ).scalar() or 0
+    has_mvts = (
+        await db.execute(select(func.count(StockMovement.id)).where(StockMovement.product_id == product_id))
+    ).scalar() or 0
+
+    if has_batches == 0 and has_mvts == 0:
+        await db.execute(delete(BarcodeMap).where(BarcodeMap.product_id == product_id))
+        await db.execute(delete(LegacyProductMapping).where(LegacyProductMapping.canonical_product_id == product_id))
+        await db.delete(prod)
+        db.add(AuditHistory(
+            actor_id=manager.id,
+            action="DELETE_PRODUCT",
+            entity_type="PRODUCT",
+            entity_id=product_id,
+            after_state={"sku": prod.sku, "name": prod.name, "deleted": True},
+        ))
+        await db.commit()
+        return {"id": str(product_id), "sku": prod.sku, "deleted": True, "message": f"Product '{prod.name}' deleted."}
+
+    prod.is_active = False
+    db.add(AuditHistory(
+        actor_id=manager.id,
+        action="RETIRE_PRODUCT",
+        entity_type="PRODUCT",
+        entity_id=product_id,
+        after_state={"sku": prod.sku, "name": prod.name, "is_active": False},
+    ))
+    await db.commit()
+    return {"id": str(product_id), "sku": prod.sku, "deleted": False, "message": f"Product '{prod.name}' retired (transaction history retained)."}
 
 
 @router.post("/import-pdf/preview")

@@ -276,6 +276,9 @@
           <button onclick="switchProductSubTab('barcode-mapping')" class="w-full py-2.5 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
             <i class="fa-solid fa-barcode text-xs"></i> Review Barcode Mapping
           </button>
+          <button id="btn-delete-product" type="button" onclick="deleteSelectedProduct()" class="w-full py-2.5 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl flex items-center justify-center gap-2 transition shadow-2xs">
+            <i class="fa-solid fa-trash text-xs"></i> Delete Selected Product
+          </button>
         </div>
       </div>
     </div>
@@ -1762,6 +1765,33 @@
     switchProductSubTab(initialTab);
     await loadCatalogData();
   });
+
+  async function deleteSelectedProduct() {
+    const prod = (typeof liveProducts !== 'undefined' ? liveProducts : []).find(p => p.sku === selectedProductSku);
+    if (!prod) {
+      showToast('Select a product from the table first.', 'warning');
+      return;
+    }
+    if (!confirm(`Delete "${prod.name}" (${prod.sku})? Products with zero history are permanently deleted; products with history are retired.`)) {
+      return;
+    }
+    try {
+      const res = await fetch(`/api/v1/products/${prod.id}`, {
+        method: 'DELETE',
+        credentials: 'same-origin',
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || 'Could not delete product.', 'error');
+        return;
+      }
+      showToast(data.message || 'Product deleted.', 'success');
+      selectedProductSku = null;
+      await loadCatalogData();
+    } catch (e) {
+      showToast('Network error while deleting product.', 'error');
+    }
+  }
 
   // ==========================================================
   // PDF BULK IMPORT (PRODUCTS + STOCK + BARCODES + PRICES)
