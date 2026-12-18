@@ -1769,40 +1769,72 @@
     await loadCatalogData();
   });
 
-  async function deleteSelectedProduct() {
+  let pendingDeleteProd = null;
+  let pendingDeleteForce = false;
+
+  function deleteSelectedProduct() {
     const prod = (typeof liveProducts !== 'undefined' ? liveProducts : []).find(p => p.sku === selectedProductSku);
     if (!prod) {
       showToast('Select a product from the table first.', 'warning');
       return;
     }
-    if (!confirm(`Delete "${prod.name}" (${prod.sku})? Products with zero history are permanently deleted; products with history are retired.`)) {
-      return;
-    }
+    pendingDeleteProd = prod;
+    pendingDeleteForce = false;
+    const modal = document.getElementById('delete-product-modal');
+    const titleEl = document.getElementById('delete-modal-title');
+    const msgEl = document.getElementById('delete-modal-message');
+    const btnEl = document.getElementById('delete-modal-confirm-btn');
+    if (titleEl) titleEl.textContent = `Delete "${prod.name}" (${prod.sku})?`;
+    if (msgEl) msgEl.textContent = 'Products with zero history are permanently deleted; products with history are retired.';
+    if (btnEl) btnEl.textContent = 'Delete Product';
+    modal?.classList.remove('hidden');
+  }
+
+  function closeDeleteProductModal() {
+    document.getElementById('delete-product-modal')?.classList.add('hidden');
+    pendingDeleteProd = null;
+    pendingDeleteForce = false;
+  }
+
+  async function confirmDeleteProductModal() {
+    if (!pendingDeleteProd) return;
+    const prod = pendingDeleteProd;
+    const forceFlag = pendingDeleteForce;
+    const btnEl = document.getElementById('delete-modal-confirm-btn');
+    if (btnEl) btnEl.disabled = true;
     try {
-      let res = await fetch(`/api/v1/products/${prod.id}`, {
+      const url = forceFlag ? `/api/v1/products/${prod.id}?force=true` : `/api/v1/products/${prod.id}`;
+      const res = await fetch(url, {
         method: 'DELETE',
         credentials: 'same-origin',
       });
-      let data = await res.json().catch(() => ({}));
-      if (res.status === 409) {
-        if (!confirm(`${data.detail}\n\nDo you want to FORCE CLEAR the remaining stock and RETIRE this product now?`)) {
-          return;
+      const data = await res.json().catch(() => ({}));
+      if (res.status === 409 && !forceFlag) {
+        pendingDeleteForce = true;
+        const titleEl = document.getElementById('delete-modal-title');
+        const msgEl = document.getElementById('delete-modal-message');
+        if (titleEl) titleEl.textContent = `Force Clear Stock & Retire "${prod.name}"?`;
+        if (msgEl) msgEl.textContent = `${data.detail} Do you want to FORCE CLEAR the remaining stock and RETIRE this product now?`;
+        if (btnEl) {
+          btnEl.textContent = 'Force Clear & Retire';
+          btnEl.disabled = false;
         }
-        res = await fetch(`/api/v1/products/${prod.id}?force=true`, {
-          method: 'DELETE',
-          credentials: 'same-origin',
-        });
-        data = await res.json().catch(() => ({}));
+        return;
       }
       if (!res.ok) {
         showToast(data.detail || 'Could not delete product.', 'error');
+        closeDeleteProductModal();
         return;
       }
+      closeDeleteProductModal();
       showToast(data.message || 'Product deleted.', 'success');
       selectedProductSku = null;
       await loadCatalogData();
     } catch (e) {
       showToast('Network error while deleting product.', 'error');
+      closeDeleteProductModal();
+    } finally {
+      if (btnEl) btnEl.disabled = false;
     }
   }
 
@@ -1956,6 +1988,30 @@
     }
   }
 </script>
+
+<!-- Delete / Force Retire Product Modal -->
+<div id="delete-product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm">
+          <i class="fa-solid fa-trash"></i>
+        </div>
+        <h3 id="delete-modal-title" class="text-sm font-bold text-slate-900">Delete Product?</h3>
+      </div>
+      <button type="button" onclick="closeDeleteProductModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+    <div class="p-6">
+      <p id="delete-modal-message" class="text-xs text-slate-600 leading-relaxed"></p>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2.5">
+      <button type="button" onclick="closeDeleteProductModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      <button id="delete-modal-confirm-btn" type="button" onclick="confirmDeleteProductModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">Delete Product</button>
+    </div>
+  </div>
+</div>
 
 <!-- PDF Import Modal -->
 <div id="pdf-import-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
