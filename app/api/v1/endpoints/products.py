@@ -4,6 +4,7 @@ from fastapi import APIRouter, Body, Depends, File, HTTPException, Query, Upload
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import delete, func, select
 
+from decimal import Decimal
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, require_permission
 from app.models.audit import AuditHistory
@@ -11,6 +12,7 @@ from app.models.auth import User
 from app.models.batch import BarcodeMap, Batch
 from app.models.ledger import StockBalance, StockMovement
 from app.models.product import Product, LegacyProductMapping
+from app.services.ledger_service import post_stock_movement
 from app.schemas.product import (
     ProductCreate,
     ProductUpdate,
@@ -79,24 +81,48 @@ async def list_unresolved_legacy_mappings(
 @router.delete("/{product_id}")
 async def delete_or_retire_product(
     product_id: uuid.UUID,
+    force: bool = Query(False),
     db: AsyncSession = Depends(get_db),
     manager: User = Depends(require_permission("products", "approve")),
 ):
-    """Delete an unused product permanently, or retire it if it has historical transactions (zero stock on hand)."""
+    """Delete an unused product permanently, or retire it (optionally force-clearing remaining stock)."""
     prod = (await db.execute(select(Product).where(Product.id == product_id))).scalar_one_or_none()
     if not prod:
         raise HTTPException(status_code=404, detail="Product not found.")
 
-    on_hand = (
+    balances = (
         await db.execute(
-            select(func.coalesce(func.sum(StockBalance.quantity), 0)).where(StockBalance.product_id == product_id)
+            select(StockBalance).where(StockBalance.product_id == product_id, StockBalance.quantity > 0)
         )
-    ).scalar() or 0
-    if float(on_hand) > 0:
+    ).scalars().all()
+    on_hand = sum((float(b.quantity) for b in balances), 0.0)
+
+    if on_hand > 0 and not force:
         raise HTTPException(
             status_code=409,
-            detail=f"Cannot delete '{prod.name}' ({prod.sku}) because {float(on_hand):g} units are still in stock.",
+            detail=f"Cannot delete '{prod.name}' ({prod.sku}) because {on_hand:g} units are still in stock.",
         )
+
+    cleared_units = 0.0
+    if on_hand > 0 and force:
+        for bal in balances:
+            qty = bal.quantity
+            cleared_units += float(qty)
+            clr_id = uuid.uuid4()
+            await post_stock_movement(
+                db,
+                idempotency_key=f"FORCE-RETIRE-{product_id}-{bal.batch_id}-{clr_id}",
+                document_type="STOCK_CLEAR_RETIRE",
+                source_id=clr_id,
+                source_line_id=clr_id,
+                product_id=product_id,
+                batch_id=bal.batch_id,
+                condition=bal.condition,
+                location=bal.location,
+                quantity_delta=-qty,
+                unit_cost=Decimal("0.00"),
+                user_id=manager.id,
+            )
 
     has_batches = (
         await db.execute(select(func.count(Batch.id)).where(Batch.product_id == product_id))
@@ -105,7 +131,7 @@ async def delete_or_retire_product(
         await db.execute(select(func.count(StockMovement.id)).where(StockMovement.product_id == product_id))
     ).scalar() or 0
 
-    if has_batches == 0 and has_mvts == 0:
+    if has_batches == 0 and has_mvts == 0 and cleared_units == 0:
         await db.execute(delete(BarcodeMap).where(BarcodeMap.product_id == product_id))
         await db.execute(delete(LegacyProductMapping).where(LegacyProductMapping.canonical_product_id == product_id))
         await db.delete(prod)
@@ -122,13 +148,18 @@ async def delete_or_retire_product(
     prod.is_active = False
     db.add(AuditHistory(
         actor_id=manager.id,
-        action="RETIRE_PRODUCT",
+        action="FORCE_RETIRE_PRODUCT" if cleared_units > 0 else "RETIRE_PRODUCT",
         entity_type="PRODUCT",
         entity_id=product_id,
-        after_state={"sku": prod.sku, "name": prod.name, "is_active": False},
+        after_state={"sku": prod.sku, "name": prod.name, "is_active": False, "cleared_units": cleared_units},
     ))
     await db.commit()
-    return {"id": str(product_id), "sku": prod.sku, "deleted": False, "message": f"Product '{prod.name}' retired (transaction history retained)."}
+    msg = (
+        f"Cleared {cleared_units:g} units in stock and retired '{prod.name}'."
+        if cleared_units > 0
+        else f"Product '{prod.name}' retired (transaction history retained)."
+    )
+    return {"id": str(product_id), "sku": prod.sku, "deleted": False, "cleared_units": cleared_units, "message": msg}
 
 
 @router.post("/import-pdf/preview")

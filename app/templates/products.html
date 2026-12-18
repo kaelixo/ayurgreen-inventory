@@ -1779,11 +1779,21 @@
       return;
     }
     try {
-      const res = await fetch(`/api/v1/products/${prod.id}`, {
+      let res = await fetch(`/api/v1/products/${prod.id}`, {
         method: 'DELETE',
         credentials: 'same-origin',
       });
-      const data = await res.json().catch(() => ({}));
+      let data = await res.json().catch(() => ({}));
+      if (res.status === 409) {
+        if (!confirm(`${data.detail}\n\nDo you want to FORCE CLEAR the remaining stock and RETIRE this product now?`)) {
+          return;
+        }
+        res = await fetch(`/api/v1/products/${prod.id}?force=true`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        data = await res.json().catch(() => ({}));
+      }
       if (!res.ok) {
         showToast(data.detail || 'Could not delete product.', 'error');
         return;
