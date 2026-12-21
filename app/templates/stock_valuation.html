@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or 'Stock Value at Cost - Ayurgreen Spices & Herbals' }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+    @media print { aside, .no-print { display: none !important; } body { background: #fff !important; } }
+  </style>
+</head>
+<body class="bg-[#eef3f0] text-slate-900 font-sans antialiased flex min-h-screen">
+
+  {% include "_super_admin_sidebar.html" %}
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10 no-print">
+      <div class="flex items-center gap-3">
+        <a href="/super-admin" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i> Back
+        </a>
+        <div class="text-xs text-slate-400 font-medium">
+          <a href="/super-admin" class="hover:text-slate-700">Owner Dashboard</a>
+          <span class="mx-1.5">/</span>
+          <span class="text-slate-800 font-bold">Stock Value at Cost Breakdown</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" onclick="loadValuationBreakdown()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-rotate text-[11px]"></i> Refresh
+        </button>
+        <button type="button" onclick="window.print()" class="px-3.5 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-print text-[11px]"></i> Print Report
+        </button>
+      </div>
+    </header>
+
+    <div class="p-8 space-y-6 max-w-7xl w-full mx-auto">
+      <!-- Page Title -->
+      <div class="flex items-start justify-between">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Stock Value at Cost</h1>
+          <p class="text-xs text-slate-500 mt-1">Complete product-wise amount details and step-by-step calculation of the total stock valuation.</p>
+        </div>
+        <span id="sv-as-of" class="text-[11px] font-mono text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200 font-semibold">Loading...</span>
+      </div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-emerald-200 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Total Stock Value at Cost</p>
+            <p id="sv-total-phys-val" class="text-2xl font-black text-emerald-900 mt-1.5 font-mono">₹0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Sum of all product values</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-boxes-stacked"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Saleable Stock Value</p>
+            <p id="sv-total-sale-val" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">₹0</p>
+            <p class="text-[11px] text-slate-400 mt-1">Excludes expired &amp; blocked</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-circle-check"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Total Units on Hand</p>
+            <p id="sv-total-units" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+            <p id="sv-units-split" class="text-[11px] text-slate-400 mt-1">0 saleable · 0 blocked</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-cubes"></i>
+          </div>
+        </div>
+
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-xs flex items-start justify-between">
+          <div>
+            <p class="text-xs font-semibold text-slate-500">Active SKUs Tracked</p>
+            <p id="sv-total-skus" class="text-2xl font-black text-slate-900 mt-1.5 font-mono">0</p>
+            <p id="sv-verified-split" class="text-[11px] text-slate-400 mt-1">0 verified · 0 unverified</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-sm">
+            <i class="fa-solid fa-tags"></i>
+          </div>
+        </div>
+      </div>
+
+      <!-- Formula & Live Calculation Summary -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-calculator text-emerald-700"></i>
+              How the Total Sum Is Calculated
+            </h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              Each product's value uses its latest cost snapshot from posted receipts / stock movements.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] font-bold text-slate-700">
+            Product Value = On Hand Qty × Unit Cost
+          </span>
+        </div>
+
+        <div id="sv-formula-steps" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-950 font-mono leading-relaxed overflow-x-auto">
+          Loading calculation steps...
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <span class="text-slate-500 font-semibold">Grand Total (Stock Value at Cost)</span>
+          <span id="sv-formula-grand-total" class="text-lg font-black text-emerald-900 font-mono">₹0.00</span>
+        </div>
+      </div>
+
+      <!-- Filter Bar + Product Breakdown Table -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Complete Product Amount Details</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Exact quantity, unit cost snapshot, line formula, and contribution to the total sum.</p>
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <div class="relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-400 text-xs"></i>
+              <input id="sv-search" type="text" oninput="renderValuationTable()" placeholder="Search product, SKU or category..." class="pl-8 pr-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 w-64">
+            </div>
+            <select id="sv-filter" onchange="renderValuationTable()" class="px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white font-semibold text-slate-700">
+              <option value="ALL">All products</option>
+              <option value="VERIFIED">Verified cost only</option>
+              <option value="UNVERIFIED">Unverified cost only</option>
+              <option value="IN_STOCK">In stock (&gt; 0)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4 font-bold">Product / SKU</th>
+                <th class="py-3 px-4 font-bold">Category</th>
+                <th class="py-3 px-4 font-bold text-right">On Hand</th>
+                <th class="py-3 px-4 font-bold text-right">Saleable</th>
+                <th class="py-3 px-4 font-bold text-right">Blocked</th>
+                <th class="py-3 px-4 font-bold text-right">Unit Cost (₹)</th>
+                <th class="py-3 px-4 font-bold">Calculation</th>
+                <th class="py-3 px-4 font-bold text-right">Total Value (₹)</th>
+                <th class="py-3 px-4 font-bold text-center">Share</th>
+                <th class="py-3 px-4 font-bold text-center">Cost Status</th>
+              </tr>
+            </thead>
+            <tbody id="sv-tbody" class="divide-y divide-slate-100">
+              <tr>
+                <td colspan="10" class="py-10 text-center text-slate-400">Loading valuation details...</td>
+              </tr>
+            </tbody>
+            <tfoot id="sv-tfoot" class="bg-emerald-50/60 border-t-2 border-emerald-200 font-bold text-slate-900"></tfoot>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let svData = null;
+
+    function fmtInr(num) {
+      const n = Number(num || 0);
+      return '₹' + n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function fmtQty(num) {
+      const n = Number(num || 0);
+      return Number.isInteger(n) ? n.toLocaleString('en-IN') : n.toLocaleString('en-IN', { maximumFractionDigits: 4 });
+    }
+
+    async function loadValuationBreakdown() {
+      try {
+        const res = await fetch('/api/v1/reports/valuation', { credentials: 'same-origin' });
+        if (!res.ok) {
+          document.getElementById('sv-tbody').innerHTML = `<tr><td colspan="10" class="py-10 text-center text-rose-600">Unable to load stock valuation report (HTTP ${res.status}).</td></tr>`;
+          return;
+        }
+        svData = await res.json();
+        const items = svData.items || [];
+        const verifiedCount = items.filter(i => i.cost_completeness === 'VERIFIED').length;
+        const unverifiedCount = items.length - verifiedCount;
+
+        document.getElementById('sv-as-of').textContent = 'As of ' + new Date(svData.as_of_time).toLocaleString('en-IN');
+        document.getElementById('sv-total-phys-val').textContent = fmtInr(svData.total_physical_valuation);
+        document.getElementById('sv-total-sale-val').textContent = fmtInr(svData.total_saleable_valuation);
+        document.getElementById('sv-total-units').textContent = fmtQty(svData.total_physical_units);
+        document.getElementById('sv-units-split').textContent = `${fmtQty(svData.total_saleable_units)} saleable · ${fmtQty(svData.total_blocked_units)} blocked`;
+        document.getElementById('sv-total-skus').textContent = svData.total_products_tracked || items.length;
+        document.getElementById('sv-verified-split').textContent = `${verifiedCount} verified · ${unverifiedCount} unverified`;
+        document.getElementById('sv-formula-grand-total').textContent = fmtInr(svData.total_physical_valuation);
+
+        // Live step-by-step calculation summary
+        const stepsEl = document.getElementById('sv-formula-steps');
+        const valuedItems = items.filter(i => Number(i.physical_stock_value || 0) > 0);
+        if (valuedItems.length === 0) {
+          stepsEl.textContent = 'Total = ₹0.00 (No products currently have both on-hand stock and a cost snapshot > ₹0).';
+        } else {
+          const lines = valuedItems.map(i =>
+            `${i.product_name} (${i.sku}): ${fmtQty(i.physical_on_hand)} × ${fmtInr(i.weighted_unit_cost)} = ${fmtInr(i.physical_stock_value)}`
+          );
+          const sumExpr = valuedItems.map(i => fmtInr(i.physical_stock_value)).join(' + ');
+          stepsEl.innerHTML = lines.map(l => `<div class="py-0.5">${l}</div>`).join('') +
+            `<div class="mt-2 pt-2 border-t border-emerald-200 font-bold text-emerald-950">Total = ${sumExpr} = ${fmtInr(svData.total_physical_valuation)}</div>`;
+        }
+
+        renderValuationTable();
+      } catch (err) {
+        document.getElementById('sv-tbody').innerHTML = `<tr><td colspan="10" class="py-10 text-center text-rose-600">Network error while loading stock valuation.</td></tr>`;
+      }
+    }
+
+    function renderValuationTable() {
+      const tbody = document.getElementById('sv-tbody');
+      const tfoot = document.getElementById('sv-tfoot');
+      if (!svData) return;
+
+      const q = (document.getElementById('sv-search')?.value || '').trim().toLowerCase();
+      const filter = document.getElementById('sv-filter')?.value || 'ALL';
+      const grandTotal = Number(svData.total_physical_valuation || 0);
+
+      const rows = (svData.items || []).filter(i => {
+        const hay = `${i.product_name} ${i.sku} ${i.category_name}`.toLowerCase();
+        if (q && !hay.includes(q)) return false;
+        if (filter === 'VERIFIED' && i.cost_completeness !== 'VERIFIED') return false;
+        if (filter === 'UNVERIFIED' && i.cost_completeness !== 'UNVERIFIED') return false;
+        if (filter === 'IN_STOCK' && Number(i.physical_on_hand || 0) <= 0) return false;
+        return true;
+      });
+
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="10" class="py-10 text-center text-slate-400">No matching products found.</td></tr>`;
+        tfoot.innerHTML = '';
+        return;
+      }
+
+      let sumPhys = 0, sumSale = 0, sumBloc = 0, sumVal = 0;
+      tbody.innerHTML = rows.map(i => {
+        const phys = Number(i.physical_on_hand || 0);
+        const sale = Number(i.saleable_available || 0);
+        const bloc = Number(i.blocked_quantity || 0);
+        const cost = Number(i.weighted_unit_cost || 0);
+        const val = Number(i.physical_stock_value || 0);
+        const share = grandTotal > 0 ? ((val / grandTotal) * 100).toFixed(1) : '0.0';
+        sumPhys += phys; sumSale += sale; sumBloc += bloc; sumVal += val;
+        const badge = i.cost_completeness === 'VERIFIED'
+          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+          : 'bg-amber-100 text-amber-800 border border-amber-200';
+        return `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${i.product_name}</div>
+              <div class="text-[11px] font-mono text-slate-400">${i.sku}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-600">${i.category_name}</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">${fmtQty(phys)}</td>
+            <td class="py-3 px-4 text-right font-mono text-emerald-700">${fmtQty(sale)}</td>
+            <td class="py-3 px-4 text-right font-mono ${bloc > 0 ? 'text-rose-600 font-bold' : 'text-slate-400'}">${fmtQty(bloc)}</td>
+            <td class="py-3 px-4 text-right font-mono font-semibold text-slate-800">${fmtInr(cost)}</td>
+            <td class="py-3 px-4 font-mono text-[11px] text-slate-500 whitespace-nowrap">${fmtQty(phys)} × ${fmtInr(cost)}</td>
+            <td class="py-3 px-4 text-right font-mono font-black text-emerald-900 whitespace-nowrap">${fmtInr(val)}</td>
+            <td class="py-3 px-4 text-center font-mono text-[11px] text-slate-600">${share}%</td>
+            <td class="py-3 px-4 text-center"><span class="px-2 py-0.5 rounded text-[10px] font-bold ${badge}">${i.cost_completeness}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      tfoot.innerHTML = `
+        <tr>
+          <td colspan="2" class="py-3.5 px-4 text-xs uppercase tracking-wider text-emerald-950">Total (${rows.length} product${rows.length === 1 ? '' : 's'})</td>
+          <td class="py-3.5 px-4 text-right font-mono">${fmtQty(sumPhys)}</td>
+          <td class="py-3.5 px-4 text-right font-mono text-emerald-800">${fmtQty(sumSale)}</td>
+          <td class="py-3.5 px-4 text-right font-mono ${sumBloc > 0 ? 'text-rose-700' : 'text-slate-500'}">${fmtQty(sumBloc)}</td>
+          <td class="py-3.5 px-4 text-right text-slate-400">—</td>
+          <td class="py-3.5 px-4 font-mono text-[11px] text-slate-500">Sum of line totals</td>
+          <td class="py-3.5 px-4 text-right font-mono text-sm font-black text-emerald-950">${fmtInr(sumVal)}</td>
+          <td class="py-3.5 px-4 text-center font-mono text-[11px]">${grandTotal > 0 ? ((sumVal / grandTotal) * 100).toFixed(1) : '0.0'}%</td>
+          <td class="py-3.5 px-4"></td>
+        </tr>
+      `;
+    }
+
+    document.addEventListener('DOMContentLoaded', loadValuationBreakdown);
+  </script>
+</body>
+</html>

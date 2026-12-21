@@ -815,6 +815,17 @@ async def serve_super_admin_modules(request: Request, db: AsyncSession = Depends
         "All Modules - Super Admin - Ayurgreen Spices & Herbals"
     )
 
+@app.get("/super-admin/stock-valuation", include_in_schema=False)
+@app.get("/stock-valuation", include_in_schema=False)
+async def serve_super_admin_stock_valuation(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "stock_valuation.html",
+        "super-admin-dashboard",
+        "Stock Value at Cost - Ayurgreen Spices & Herbals"
+    )
+
 @app.get("/admin/users/create", include_in_schema=False)
 @app.get("/super-admin/create-user", include_in_schema=False)
 async def serve_super_admin_create_user(request: Request, db: AsyncSession = Depends(get_db)):
