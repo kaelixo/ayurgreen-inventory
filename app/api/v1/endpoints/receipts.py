@@ -2,7 +2,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy import select
+from sqlalchemy import func, select
 
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, require_permission
@@ -128,13 +128,19 @@ async def delete_or_cancel_grn(
     if not grn:
         raise HTTPException(status_code=404, detail="Stock receipt (GRN) not found.")
 
+    has_movements = (grn.posted_at is not None) or bool(
+        (await db.execute(
+            select(func.count(StockMovement.id)).where(StockMovement.source_id == grn_id)
+        )).scalar() or 0
+    )
+
     if grn.status == "POSTED" and not force:
         raise HTTPException(
             status_code=409,
             detail=f"Cannot delete {grn.grn_number} because it is already POSTED to the stock ledger.",
         )
 
-    if grn.status != "POSTED":
+    if not has_movements and grn.status != "POSTED":
         for line in list(grn.lines or []):
             await db.delete(line)
         await db.delete(grn)
@@ -147,6 +153,9 @@ async def delete_or_cancel_grn(
         ))
         await db.commit()
         return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": True, "message": f"Receipt {grn.grn_number} deleted."}
+
+    if grn.status == "CANCELLED":
+        return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": False, "message": f"Receipt {grn.grn_number} is already cancelled and retained for ledger audit history."}
 
     grn.status = "CANCELLED"
     db.add(AuditHistory(

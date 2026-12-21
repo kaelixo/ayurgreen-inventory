@@ -920,10 +920,17 @@
         }
 
         if (!tbody) return;
-        let grns = [];
-        if (grnRes.ok) {
-          grns = await grnRes.json();
+        if (!grnRes.ok) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="6" class="py-10 text-center text-rose-600 text-xs">
+                Unable to load stock receipts (HTTP ${grnRes.status}).
+              </td>
+            </tr>
+          `;
+          return;
         }
+        const grns = await grnRes.json();
         grnLiveReceipts = Array.isArray(grns) ? grns : [];
 
         if (grnLiveReceipts.length === 0) {
