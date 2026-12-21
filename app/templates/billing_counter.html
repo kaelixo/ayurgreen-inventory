@@ -659,7 +659,9 @@
         const val = valByProd[p.id];
         const stock = val ? Number(val.physical_on_hand || 0) : 0;
         const serverPrice = serverPrices[p.sku] && serverPrices[p.sku].price;
-        const unitPrice = serverPrice != null ? Number(serverPrice) : (val ? Number(val.weighted_unit_cost || 0) : 0);
+        const unitPrice = p.default_selling_price != null && Number(p.default_selling_price) > 0
+          ? Number(p.default_selling_price)
+          : (serverPrice != null ? Number(serverPrice) : 0);
         const netCode = p.net_content_unit?.code || '';
         const packLabel = `${Number(p.pack_size)}${netCode ? ' ' + netCode : ''}`;
         return {

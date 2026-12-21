@@ -94,11 +94,13 @@ SALEABLE_BLOCKED_STATUSES = ("EXPIRED", "QUARANTINED", "WRITTEN_OFF")
 
 
 async def price_limits(db: AsyncSession, product: Product) -> tuple[Decimal | None, Decimal | None]:
-    """(lowest allowed price, highest allowed price) for a product, from the server's own data.
+    """(lowest allowed price, highest allowed price) for a product.
 
-    Lowest: the lowest approved selling price of saleable batches, or the latest
-    received unit cost when no price is approved yet. Highest: the highest approved MRP.
+    When the product has a Default Selling Price configured, billing uses ONLY that price.
+    Otherwise falls back to approved batch selling price / latest movement cost.
     """
+    if product.default_selling_price is not None and product.default_selling_price > 0:
+        return product.default_selling_price.quantize(Decimal("0.01")), None
     floor, ceiling = (await db.execute(
         select(func.min(PriceVersion.selling_price), func.max(PriceVersion.mrp))
         .join(Batch, Batch.id == PriceVersion.batch_id)

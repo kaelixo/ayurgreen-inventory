@@ -87,6 +87,7 @@ async def create_product(
         is_batch_tracked=data.is_batch_tracked,
         is_expiry_tracked=data.is_expiry_tracked,
         reorder_level=data.reorder_level,
+        default_selling_price=data.default_selling_price,
         tax_code=data.tax_code,
         duplicate_review_status=review_status
     )

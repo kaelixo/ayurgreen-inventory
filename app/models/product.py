@@ -27,6 +27,7 @@ class Product(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     is_expiry_tracked: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     
     reorder_level: Mapped[Decimal] = mapped_column(Numeric(12, 4), default=Decimal("0.0000"), nullable=False)
+    default_selling_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(12, 2), nullable=True)
     tax_code: Mapped[Optional[str]] = mapped_column(String(20), nullable=True) # e.g. GST_0, GST_5, GST_12, GST_18
     
     # Review statuses: CLEAN, REVIEW_REQUIRED, APPROVED

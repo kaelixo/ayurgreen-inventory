@@ -20,6 +20,7 @@ class ProductCreate(BaseModel):
     is_batch_tracked: bool = True
     is_expiry_tracked: bool = True
     reorder_level: Decimal = Decimal("0.0000")
+    default_selling_price: Optional[Decimal] = Field(default=None, ge=Decimal("0.00"))
     tax_code: Optional[str] = "GST_5"
 
     @field_validator("sku")
@@ -35,6 +36,7 @@ class ProductUpdate(BaseModel):
     description: Optional[str] = None
     category_id: Optional[uuid.UUID] = None
     reorder_level: Optional[Decimal] = None
+    default_selling_price: Optional[Decimal] = Field(default=None, ge=Decimal("0.00"))
     tax_code: Optional[str] = None
     is_active: Optional[bool] = None
 
@@ -53,6 +55,7 @@ class ProductOut(BaseModel):
     is_batch_tracked: bool
     is_expiry_tracked: bool
     reorder_level: Decimal
+    default_selling_price: Optional[Decimal] = None
     tax_code: Optional[str] = None
     duplicate_review_status: str
     created_at: datetime

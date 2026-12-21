@@ -59,6 +59,14 @@ async def lifespan(app: FastAPI):
     # 1. Initialize DB tables
     async with engine.begin() as conn:
         await conn.run_sync(Base.metadata.create_all)
+        # Ensure default_selling_price exists on pre-existing products tables
+        try:
+            cols = (await conn.exec_driver_sql("PRAGMA table_info(products)")).fetchall()
+            col_names = {row[1] for row in cols}
+            if "default_selling_price" not in col_names:
+                await conn.exec_driver_sql("ALTER TABLE products ADD COLUMN default_selling_price NUMERIC(12, 2)")
+        except Exception:
+            pass
 
     # 2. Seed Roles, Permissions, and Default Launch Units
     async with AsyncSessionLocal() as session:
