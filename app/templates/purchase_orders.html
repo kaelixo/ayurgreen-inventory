@@ -53,16 +53,18 @@
                     <i class="fa-solid fa-plus text-[10px]"></i> New Purchase Order
                   </button>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm divide-y divide-slate-100">
-                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Order / Supplier</th><th class="p-2.5">Expected</th><th class="p-2.5">Ordered</th><th class="p-2.5">Pending</th><th class="p-2.5">Status</th></tr></thead>
+                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Order / Supplier</th><th class="p-2.5">Expected</th><th class="p-2.5">Ordered</th><th class="p-2.5">Pending</th><th class="p-2.5">Status</th><th class="p-2.5 text-right">Actions</th></tr></thead>
                   <tbody id="po-table-tbody" class="text-sm divide-y divide-slate-100">
                     <tr>
-                      <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                      <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
                         Loading purchase orders...
                       </td>
                     </tr>
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
 
@@ -336,7 +338,7 @@
       if (!poLiveOrders || poLiveOrders.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
               <i class="fa-solid fa-file-invoice text-2xl text-slate-300 block mb-2"></i>
               <p class="font-bold text-slate-700">No purchase orders yet</p>
               <p class="text-xs text-slate-400 mt-1">Click "+ New Purchase Order" to create an order using your products.</p>
@@ -388,6 +390,19 @@
             <td class="p-2.5 font-bold">${ordQty} units<br><span class="text-[10px] text-slate-500">${lines.length} product(s)</span></td>
             <td class="p-2.5 font-bold">${pendQty} units<br><span class="text-[10px] text-slate-400">₹${Math.round(pendVal).toLocaleString('en-IN')}</span></td>
             <td class="p-2.5"><span class="px-2 py-0.5 rounded ${badgeClass} font-semibold text-[11px]">${po.status}</span></td>
+            <td class="p-2.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" title="View" onclick="event.stopPropagation(); openViewPoModal('${po.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+                <button type="button" title="Edit" onclick="event.stopPropagation(); openEditPoModal('${po.id}')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button type="button" title="Delete" onclick="event.stopPropagation(); openDeletePoModal('${po.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
@@ -511,6 +526,146 @@
       }
     }
 
+    let activePoActionId = null;
+    let pendingDeletePo = null;
+    let pendingDeletePoForce = false;
+
+    function getPoById(poId) {
+      return (poLiveOrders || []).find(o => o.id === poId) || null;
+    }
+
+    function openViewPoModal(poId) {
+      const po = getPoById(poId);
+      if (!po) return;
+      activePoActionId = poId;
+      const sup = (poLiveSuppliers || []).find(s => s.id === po.supplier_id);
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('vpo-title', `Purchase Order · ${po.po_number}`);
+      setTxt('vpo-number', po.po_number);
+      setTxt('vpo-supplier', sup ? `${sup.name} (${sup.code})` : (po.supplier ? `${po.supplier.name}${po.supplier.code ? ' (' + po.supplier.code + ')' : ''}` : (po.supplier_id || '—')));
+      setTxt('vpo-status', po.status);
+      setTxt('vpo-ordered-date', po.ordered_date || '—');
+      setTxt('vpo-expected-date', po.expected_delivery_date || '—');
+      setTxt('vpo-notes', po.notes || 'No notes.');
+      const tbody = document.getElementById('vpo-lines-tbody');
+      if (tbody) {
+        const lines = po.lines || [];
+        if (lines.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-4 text-center text-slate-400">No line items.</td></tr>`;
+        } else {
+          tbody.innerHTML = lines.map(l => {
+            const p = (poLiveProducts || []).find(x => x.id === l.product_id);
+            const oq = Number(l.ordered_quantity || 0);
+            const rq = Number(l.received_quantity || 0);
+            const up = Number(l.unit_purchase_price || 0);
+            return `<tr><td class="py-2 px-3 font-semibold text-slate-800">${p ? p.name : l.product_id}</td><td class="py-2 px-3 text-center font-mono">${oq}</td><td class="py-2 px-3 text-center font-mono">${rq}</td><td class="py-2 px-3 text-right font-mono font-bold">₹${up.toLocaleString('en-IN')}</td></tr>`;
+          }).join('');
+        }
+      }
+      document.getElementById('view-po-modal')?.classList.remove('hidden');
+    }
+
+    function closeViewPoModal() {
+      document.getElementById('view-po-modal')?.classList.add('hidden');
+    }
+
+    function openEditPoModal(poId) {
+      const po = getPoById(poId || activePoActionId);
+      if (!po) return;
+      closeViewPoModal();
+      document.getElementById('epo-id').value = po.id;
+      document.getElementById('epo-number').value = po.po_number;
+      document.getElementById('epo-status').value = po.status;
+      document.getElementById('epo-expected-date').value = po.expected_delivery_date || '';
+      document.getElementById('epo-notes').value = po.notes || '';
+      document.getElementById('edit-po-modal')?.classList.remove('hidden');
+    }
+
+    function closeEditPoModal() {
+      document.getElementById('edit-po-modal')?.classList.add('hidden');
+    }
+
+    async function saveEditPoModal() {
+      const id = document.getElementById('epo-id')?.value;
+      if (!id) return;
+      const btn = document.getElementById('epo-save-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`/api/v1/purchase-orders/${id}`, {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            expected_delivery_date: document.getElementById('epo-expected-date')?.value || null,
+            notes: (document.getElementById('epo-notes')?.value || '').trim() || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || 'Could not update Purchase Order.', 'warning');
+          return;
+        }
+        closeEditPoModal();
+        showToast(`Updated ${data.po_number}!`, 'success');
+        await loadPurchaseOrdersPage();
+      } catch (e) {
+        showToast('Network error while updating Purchase Order.', 'warning');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openDeletePoModal(poId) {
+      const po = getPoById(poId);
+      if (!po) return;
+      pendingDeletePo = po;
+      pendingDeletePoForce = false;
+      document.getElementById('dpo-modal-title').textContent = `Delete "${po.po_number}"?`;
+      document.getElementById('dpo-modal-message').textContent = 'Draft/cancelled POs without receipts are permanently deleted. Approved or received POs require force confirmation.';
+      const btn = document.getElementById('dpo-modal-confirm-btn');
+      if (btn) { btn.textContent = 'Delete PO'; btn.disabled = false; }
+      document.getElementById('delete-po-modal')?.classList.remove('hidden');
+    }
+
+    function closeDeletePoModal() {
+      document.getElementById('delete-po-modal')?.classList.add('hidden');
+      pendingDeletePo = null;
+      pendingDeletePoForce = false;
+    }
+
+    async function confirmDeletePoModal() {
+      if (!pendingDeletePo) return;
+      const po = pendingDeletePo;
+      const forceFlag = pendingDeletePoForce;
+      const btn = document.getElementById('dpo-modal-confirm-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const url = forceFlag ? `/api/v1/purchase-orders/${po.id}?force=true` : `/api/v1/purchase-orders/${po.id}`;
+        const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409 && !forceFlag) {
+          pendingDeletePoForce = true;
+          document.getElementById('dpo-modal-title').textContent = `Force Delete / Cancel "${po.po_number}"?`;
+          document.getElementById('dpo-modal-message').textContent = `${data.detail} Do you want to proceed and remove/cancel this PO now?`;
+          if (btn) { btn.textContent = 'Force Delete / Cancel'; btn.disabled = false; }
+          return;
+        }
+        if (!res.ok) {
+          showToast(data.detail || 'Could not delete Purchase Order.', 'warning');
+          closeDeletePoModal();
+          return;
+        }
+        closeDeletePoModal();
+        showToast(data.message || 'Purchase Order removed.', 'success');
+        await loadPurchaseOrdersPage();
+      } catch (e) {
+        showToast('Network error while deleting Purchase Order.', 'warning');
+        closeDeletePoModal();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function filterPoTable() {
       const q = document.getElementById('po-search-input').value.toLowerCase();
       document.querySelectorAll('#po-table-tbody tr').forEach(r => {
@@ -520,4 +675,73 @@
 
     document.addEventListener('DOMContentLoaded', loadPurchaseOrdersPage);
 </script>
+
+<!-- View PO Modal -->
+<div id="view-po-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="vpo-title" class="text-sm font-bold text-slate-900">Purchase Order Details</h3>
+      <button type="button" onclick="closeViewPoModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 space-y-4 text-xs">
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+        <div><span class="text-slate-400 block">PO Number</span><span id="vpo-number" class="font-mono font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Supplier</span><span id="vpo-supplier" class="font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Status</span><span id="vpo-status" class="font-semibold text-emerald-800">—</span></div>
+        <div><span class="text-slate-400 block">Ordered / Expected</span><span><span id="vpo-ordered-date" class="font-mono">—</span> → <span id="vpo-expected-date" class="font-mono">—</span></span></div>
+      </div>
+      <div><span class="text-slate-400 block mb-1">Line Items</span>
+        <div class="border border-slate-200 rounded-xl overflow-hidden">
+          <table class="w-full text-left text-xs"><thead class="bg-slate-50 text-[10px] uppercase text-slate-500"><tr><th class="py-2 px-3">Product</th><th class="py-2 px-3 text-center">Ordered</th><th class="py-2 px-3 text-center">Received</th><th class="py-2 px-3 text-right">Unit Cost</th></tr></thead><tbody id="vpo-lines-tbody" class="divide-y divide-slate-100"></tbody></table>
+        </div>
+      </div>
+      <div><span class="text-slate-400 block mb-1">Notes</span><p id="vpo-notes" class="text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200/70">—</p></div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeViewPoModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Close</button>
+      <button type="button" onclick="openEditPoModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Edit PO</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit PO Modal -->
+<div id="edit-po-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-slate-900">Edit Purchase Order</h3>
+      <button type="button" onclick="closeEditPoModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 space-y-3 text-xs">
+      <input type="hidden" id="epo-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block font-bold text-slate-700 mb-1">PO Number</label><input id="epo-number" type="text" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-100 font-mono text-slate-500"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">Status</label><input id="epo-status" type="text" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-100 font-semibold text-slate-500"></div>
+      </div>
+      <div><label class="block font-bold text-slate-700 mb-1">Expected Delivery Date</label><input id="epo-expected-date" type="date" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></div>
+      <div><label class="block font-bold text-slate-700 mb-1">Notes</label><textarea id="epo-notes" rows="2" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></textarea></div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeEditPoModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      <button id="epo-save-btn" type="button" onclick="saveEditPoModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete / Cancel PO Modal -->
+<div id="delete-po-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="dpo-modal-title" class="text-sm font-bold text-slate-900">Delete Purchase Order?</h3>
+      </div>
+      <button type="button" onclick="closeDeletePoModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6"><p id="dpo-modal-message" class="text-xs text-slate-600 leading-relaxed"></p></div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeDeletePoModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      <button id="dpo-modal-confirm-btn" type="button" onclick="confirmDeletePoModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Delete PO</button>
+    </div>
+  </div>
+</div>
 {% endblock %}

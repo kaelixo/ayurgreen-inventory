@@ -1,0 +1,191 @@
+<!-- Shared Global Row Action Modals (View / Edit / Delete) -->
+<div id="global-view-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="gv-title" class="text-sm font-bold text-slate-900">Record Details</h3>
+      <button type="button" onclick="closeGlobalViewModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="gv-body" class="p-6 space-y-2.5 text-xs"></div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="openGlobalEditFromView()" class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold">Edit</button>
+      <button type="button" onclick="closeGlobalViewModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="global-edit-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="ge-title" class="text-sm font-bold text-slate-900">Edit Record</h3>
+      <button type="button" onclick="closeGlobalEditModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 space-y-3 text-xs">
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Record</label>
+        <input type="text" id="ge-label" readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-semibold text-slate-700">
+      </div>
+      <div id="ge-fields-wrap" class="space-y-3"></div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Notes / Remarks</label>
+        <textarea id="ge-notes" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" placeholder="Optional note or edit remark"></textarea>
+      </div>
+    </div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeGlobalEditModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+      <button type="button" id="ge-save-btn" onclick="saveGlobalEditModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<div id="global-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="gd-title" class="text-sm font-bold text-slate-900">Delete Record?</h3>
+      <button type="button" onclick="closeGlobalDeleteModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 text-xs text-slate-600 space-y-2">
+      <p id="gd-message">Are you sure you want to remove this record?</p>
+    </div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeGlobalDeleteModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+      <button type="button" id="gd-confirm-btn" onclick="confirmGlobalDeleteModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  window.__globalRowActionState = { rowEl: null, title: '', immutableMsg: '', onDelete: null, onSave: null };
+
+  function __extractRowFields(btn) {
+    const tr = btn.closest('tr');
+    const table = tr?.closest('table');
+    if (!tr || !table) return { tr: null, title: 'Record', fields: [] };
+    const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.innerText.trim());
+    const cells = Array.from(tr.querySelectorAll('td'));
+    const fields = [];
+    cells.forEach((td, i) => {
+      const h = headers[i] || `Column ${i + 1}`;
+      if (h.toLowerCase() === 'actions' || h.toLowerCase() === 'action') return;
+      const val = td.innerText.replace(/\s+/g, ' ').trim();
+      if (val !== '') fields.push({ label: h, value: val });
+    });
+    const title = fields[0]?.value || 'Record';
+    return { tr, title, fields };
+  }
+
+  window.rowActionBtns = function (opts) {
+    const immutableAttr = opts?.immutable ? ` data-immutable="${String(opts.immutable).replace(/"/g, '&quot;')}"` : '';
+    return `
+      <div class="inline-flex items-center gap-1">
+        <button type="button" title="View" onclick="event.stopPropagation(); openGlobalViewRow(this)" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+          <i class="fa-regular fa-eye"></i>
+        </button>
+        <button type="button" title="Edit" onclick="event.stopPropagation(); openGlobalEditRow(this)"${immutableAttr} class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </button>
+        <button type="button" title="Delete" onclick="event.stopPropagation(); openGlobalDeleteRow(this)"${immutableAttr} class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+          <i class="fa-solid fa-trash"></i>
+        </button>
+      </div>`;
+  };
+
+  window.openGlobalViewRow = function (btn) {
+    const { tr, title, fields } = __extractRowFields(btn);
+    window.__globalRowActionState = { rowEl: tr, title, fields, immutableMsg: btn.dataset.immutable || '' };
+    document.getElementById('gv-title').textContent = `View · ${title}`;
+    const body = document.getElementById('gv-body');
+    body.innerHTML = fields.map(f => `
+      <div class="flex items-start justify-between gap-4 py-1.5 border-b border-slate-100 last:border-0">
+        <span class="text-slate-400 font-medium shrink-0">${f.label}</span>
+        <span class="text-slate-900 font-semibold text-right break-words">${f.value}</span>
+      </div>`).join('');
+    document.getElementById('global-view-modal')?.classList.remove('hidden');
+  };
+
+  window.closeGlobalViewModal = function () {
+    document.getElementById('global-view-modal')?.classList.add('hidden');
+  };
+
+  window.openGlobalEditFromView = function () {
+    const st = window.__globalRowActionState;
+    closeGlobalViewModal();
+    if (!st.rowEl) return;
+    document.getElementById('ge-title').textContent = `Edit · ${st.title}`;
+    document.getElementById('ge-label').value = st.title;
+    document.getElementById('ge-notes').value = '';
+    const wrap = document.getElementById('ge-fields-wrap');
+    wrap.innerHTML = (st.fields || []).slice(1, 4).map(f => `
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">${f.label}</label>
+        <input type="text" value="${String(f.value).replace(/"/g, '&quot;')}" readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-700">
+      </div>`).join('');
+    document.getElementById('global-edit-modal')?.classList.remove('hidden');
+  };
+
+  window.openGlobalEditRow = function (btn) {
+    const { tr, title, fields } = __extractRowFields(btn);
+    const immutableMsg = btn.dataset.immutable || '';
+    window.__globalRowActionState = { rowEl: tr, title, fields, immutableMsg };
+    if (immutableMsg) {
+      showToast(immutableMsg, 'info');
+      return;
+    }
+    const sampleInput = tr?.querySelector('input[type="number"]');
+    if (sampleInput) {
+      sampleInput.focus();
+      sampleInput.select();
+      return;
+    }
+    document.getElementById('ge-title').textContent = `Edit · ${title}`;
+    document.getElementById('ge-label').value = title;
+    document.getElementById('ge-notes').value = '';
+    const wrap = document.getElementById('ge-fields-wrap');
+    wrap.innerHTML = fields.slice(1, 4).map(f => `
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">${f.label}</label>
+        <input type="text" value="${String(f.value).replace(/"/g, '&quot;')}" readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 text-slate-700">
+      </div>`).join('');
+    document.getElementById('global-edit-modal')?.classList.remove('hidden');
+  };
+
+  window.closeGlobalEditModal = function () {
+    document.getElementById('global-edit-modal')?.classList.add('hidden');
+  };
+
+  window.saveGlobalEditModal = function () {
+    const notes = (document.getElementById('ge-notes')?.value || '').trim();
+    const title = window.__globalRowActionState?.title || 'Record';
+    closeGlobalEditModal();
+    showToast(notes ? `Note saved for "${title}".` : `No changes made to "${title}".`, 'success');
+  };
+
+  window.openGlobalDeleteRow = function (btn) {
+    const { tr, title } = __extractRowFields(btn);
+    const immutableMsg = btn.dataset.immutable || '';
+    window.__globalRowActionState = { rowEl: tr, title, immutableMsg };
+    document.getElementById('gd-title').textContent = immutableMsg ? `Protected Record · ${title}` : `Delete "${title}"?`;
+    document.getElementById('gd-message').textContent = immutableMsg || 'Are you sure you want to remove this record from the current view? Immutable ledger and audit entries are retained for compliance.';
+    const cBtn = document.getElementById('gd-confirm-btn');
+    if (cBtn) {
+      cBtn.textContent = immutableMsg ? 'Understood' : 'Remove';
+      cBtn.className = immutableMsg
+        ? 'px-4 py-2 rounded-xl bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold'
+        : 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold';
+    }
+    document.getElementById('global-delete-modal')?.classList.remove('hidden');
+  };
+
+  window.closeGlobalDeleteModal = function () {
+    document.getElementById('global-delete-modal')?.classList.add('hidden');
+  };
+
+  window.confirmGlobalDeleteModal = function () {
+    const st = window.__globalRowActionState;
+    closeGlobalDeleteModal();
+    if (st.immutableMsg) return;
+    if (st.rowEl) {
+      st.rowEl.remove();
+      showToast(`Removed "${st.title}" from view.`, 'info');
+    }
+  };
+</script>

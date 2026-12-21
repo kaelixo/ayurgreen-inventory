@@ -137,11 +137,12 @@
                 <th class="py-2.5 px-3">Records</th>
                 <th class="py-2.5 px-3">Result</th>
                 <th class="py-2.5 px-3">Status</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="reports-tbody" class="divide-y divide-slate-100">
               <tr>
-                <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
                   Loading live reports...
                 </td>
               </tr>
@@ -255,7 +256,7 @@
       if (!tbody) return;
       const items = val.items || [];
       if (items.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-400 text-xs">No products or stock valuation records yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-400 text-xs">No products or stock valuation records yet.</td></tr>`;
         return;
       }
 
@@ -266,10 +267,11 @@
           <td class="py-3 px-3 font-mono font-bold text-slate-900">${Number(item.physical_on_hand || 0)} units</td>
           <td class="py-3 px-3 font-mono font-bold text-emerald-800">₹${Number(item.physical_stock_value || 0).toLocaleString('en-IN')}</td>
           <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">${item.cost_completeness}</span></td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">${window.rowActionBtns({ immutable: 'Report valuation rows are computed live from inventory and ledger data.' })}</td>
         </tr>
       `).join('');
     } catch (err) {
-      if (tbody) tbody.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-rose-600 text-xs">Unable to load reports.</td></tr>`;
+      if (tbody) tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-rose-600 text-xs">Unable to load reports.</td></tr>`;
     }
   }
 

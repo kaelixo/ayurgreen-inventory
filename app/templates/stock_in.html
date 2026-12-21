@@ -88,11 +88,12 @@
                         <th class="py-2.5 px-3 font-semibold">Products</th>
                         <th class="py-2.5 px-3 font-semibold">Received</th>
                         <th class="py-2.5 px-3 font-semibold">Status</th>
+                        <th class="py-2.5 px-3 font-semibold text-right">Actions</th>
                       </tr>
                     </thead>
                     <tbody id="grn-table-tbody" class="divide-y divide-slate-100 text-[11px]">
                       <tr>
-                        <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                        <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
                           Loading stock receipts...
                         </td>
                       </tr>
@@ -726,6 +727,157 @@
       });
     }
 
+    let grnLiveReceipts = [];
+    let grnLiveSuppliers = [];
+    let grnLiveProducts = [];
+    let activeGrnActionId = null;
+    let pendingDeleteGrn = null;
+    let pendingDeleteGrnForce = false;
+
+    function getGrnById(grnId) {
+      return (grnLiveReceipts || []).find(g => g.id === grnId) || null;
+    }
+
+    function getGrnSupplierLabel(supplierId) {
+      if (!supplierId) return '—';
+      const sup = (grnLiveSuppliers || []).find(s => s.id === supplierId);
+      return sup ? `${sup.name} (${sup.code})` : supplierId;
+    }
+
+    function getGrnProductLabel(productId) {
+      if (!productId) return '—';
+      const prod = (grnLiveProducts || []).find(p => p.id === productId);
+      return prod ? `${prod.name} (${prod.sku})` : productId;
+    }
+
+    function openViewGrnModal(grnId) {
+      const g = getGrnById(grnId);
+      if (!g) return;
+      activeGrnActionId = grnId;
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('vgrn-title', `Stock Receipt · ${g.grn_number}`);
+      setTxt('vgrn-number', g.grn_number);
+      setTxt('vgrn-supplier', getGrnSupplierLabel(g.supplier_id));
+      setTxt('vgrn-status', g.status);
+      setTxt('vgrn-date', g.received_date || '—');
+      setTxt('vgrn-notes', g.notes || 'No notes.');
+      const tbody = document.getElementById('vgrn-lines-tbody');
+      if (tbody) {
+        const lines = g.lines || [];
+        if (lines.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="3" class="py-4 text-center text-slate-400">No line items.</td></tr>`;
+        } else {
+          tbody.innerHTML = lines.map(l => {
+            const qty = Number(l.received_quantity || 0);
+            const cost = Number(l.unit_cost || 0);
+            return `<tr><td class="py-2 px-3 font-semibold text-slate-800">${getGrnProductLabel(l.product_id)}</td><td class="py-2 px-3 text-center font-mono">${qty}</td><td class="py-2 px-3 text-right font-mono font-bold">₹${cost.toLocaleString('en-IN')}</td></tr>`;
+          }).join('');
+        }
+      }
+      document.getElementById('view-grn-modal')?.classList.remove('hidden');
+    }
+
+    function closeViewGrnModal() {
+      document.getElementById('view-grn-modal')?.classList.add('hidden');
+    }
+
+    function openEditGrnModal(grnId) {
+      const g = getGrnById(grnId || activeGrnActionId);
+      if (!g) return;
+      closeViewGrnModal();
+      document.getElementById('egrn-id').value = g.id;
+      document.getElementById('egrn-number').value = g.grn_number;
+      document.getElementById('egrn-status').value = g.status;
+      document.getElementById('egrn-date').value = g.received_date || '';
+      document.getElementById('egrn-notes').value = g.notes || '';
+      document.getElementById('edit-grn-modal')?.classList.remove('hidden');
+    }
+
+    function closeEditGrnModal() {
+      document.getElementById('edit-grn-modal')?.classList.add('hidden');
+    }
+
+    async function saveEditGrnModal() {
+      const id = document.getElementById('egrn-id')?.value;
+      if (!id) return;
+      const btn = document.getElementById('egrn-save-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`/api/v1/receipts/${id}`, {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            received_date: document.getElementById('egrn-date')?.value || null,
+            notes: (document.getElementById('egrn-notes')?.value || '').trim() || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || 'Could not update stock receipt.', 'warning');
+          return;
+        }
+        closeEditGrnModal();
+        showToast(`Updated ${data.grn_number}!`, 'success');
+        await loadStockInPage();
+      } catch (e) {
+        showToast('Network error while updating stock receipt.', 'warning');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openDeleteGrnModal(grnId) {
+      const g = getGrnById(grnId);
+      if (!g) return;
+      pendingDeleteGrn = g;
+      pendingDeleteGrnForce = false;
+      document.getElementById('dgrn-modal-title').textContent = `Delete "${g.grn_number}"?`;
+      document.getElementById('dgrn-modal-message').textContent = 'Draft/cancelled receipts are permanently deleted. Posted receipts require force confirmation to cancel while retaining ledger history.';
+      const btn = document.getElementById('dgrn-modal-confirm-btn');
+      if (btn) { btn.textContent = 'Delete Receipt'; btn.disabled = false; }
+      document.getElementById('delete-grn-modal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteGrnModal() {
+      document.getElementById('delete-grn-modal')?.classList.add('hidden');
+      pendingDeleteGrn = null;
+      pendingDeleteGrnForce = false;
+    }
+
+    async function confirmDeleteGrnModal() {
+      if (!pendingDeleteGrn) return;
+      const g = pendingDeleteGrn;
+      const forceFlag = pendingDeleteGrnForce;
+      const btn = document.getElementById('dgrn-modal-confirm-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const url = forceFlag ? `/api/v1/receipts/${g.id}?force=true` : `/api/v1/receipts/${g.id}`;
+        const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409 && !forceFlag) {
+          pendingDeleteGrnForce = true;
+          document.getElementById('dgrn-modal-title').textContent = `Force Cancel "${g.grn_number}"?`;
+          document.getElementById('dgrn-modal-message').textContent = `${data.detail} Do you want to cancel this receipt record now (ledger history will be retained)?`;
+          if (btn) { btn.textContent = 'Force Cancel'; btn.disabled = false; }
+          return;
+        }
+        if (!res.ok) {
+          showToast(data.detail || 'Could not remove stock receipt.', 'warning');
+          closeDeleteGrnModal();
+          return;
+        }
+        closeDeleteGrnModal();
+        showToast(data.message || 'Stock receipt removed.', 'success');
+        await loadStockInPage();
+      } catch (e) {
+        showToast('Network error while removing stock receipt.', 'warning');
+        closeDeleteGrnModal();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     async function loadStockInPage() {
       const tbody = document.getElementById('grn-table-tbody');
       try {
@@ -737,7 +889,8 @@
         ]);
 
         if (supRes.ok) {
-          const sups = (await supRes.json()).filter(s => s.is_active !== false && !s.is_blacklisted);
+          grnLiveSuppliers = await supRes.json();
+          const sups = grnLiveSuppliers.filter(s => s.is_active !== false && !s.is_blacklisted);
           const supSel = document.getElementById('grn-supplier-select');
           if (supSel) {
             supSel.innerHTML = `<option value="">Select supplier</option>` +
@@ -745,11 +898,11 @@
           }
         }
         if (prodRes.ok) {
-          const prods = await prodRes.json();
+          grnLiveProducts = await prodRes.json();
           const prodSel = document.getElementById('grn-product-select');
           if (prodSel) {
             prodSel.innerHTML = `<option value="">Select product</option>` +
-              prods.map(p => `<option value="${p.id}">${p.name} (${p.sku})</option>`).join('');
+              grnLiveProducts.map(p => `<option value="${p.id}">${p.name} (${p.sku})</option>`).join('');
           }
         }
 
@@ -771,11 +924,12 @@
         if (grnRes.ok) {
           grns = await grnRes.json();
         }
+        grnLiveReceipts = Array.isArray(grns) ? grns : [];
 
-        if (!Array.isArray(grns) || grns.length === 0) {
+        if (grnLiveReceipts.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="py-12 text-center text-slate-500">
+              <td colspan="6" class="py-12 text-center text-slate-500">
                 <i class="fa-solid fa-truck-ramp-box text-3xl text-slate-300 block mb-2"></i>
                 <p class="font-bold text-slate-800 text-sm">No stock receipts posted yet</p>
                 <p class="text-xs text-slate-500 mt-1">Create a supplier and purchase order or post a GRN to record incoming stock.</p>
@@ -785,19 +939,22 @@
           return;
         }
 
-        tbody.innerHTML = grns.map((g, idx) => {
+        tbody.innerHTML = grnLiveReceipts.map((g, idx) => {
           const lines = g.lines || [];
+          const supLabel = getGrnSupplierLabel(g.supplier_id);
           const totalQty = lines.reduce((sum, l) => sum + Number(l.received_quantity || 0), 0);
           const totalCost = lines.reduce((sum, l) => sum + (Number(l.received_quantity || 0) * Number(l.unit_cost || 0)), 0);
           const badgeClass = g.status === 'POSTED'
             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-            : 'bg-amber-50 text-amber-700 border border-amber-200';
-          const lineSummary = lines.map(l => `${l.received_quantity} units @ ₹${Number(l.unit_cost || 0)}`).join('<br>') || 'No lines';
+            : g.status === 'CANCELLED'
+              ? 'bg-rose-50 text-rose-700 border border-rose-200'
+              : 'bg-amber-50 text-amber-700 border border-amber-200';
+          const lineSummary = lines.map(l => `${Number(l.received_quantity || 0)} units @ ₹${Number(l.unit_cost || 0)}`).join('<br>') || 'No lines';
 
           if (idx === 0) {
             selectGrnDetail(
               g.grn_number,
-              g.supplier_id || '-',
+              supLabel,
               g.purchase_order_id || 'Direct',
               g.notes || '-',
               `${totalQty} units`,
@@ -808,13 +965,13 @@
           }
 
           return `
-            <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectGrnDetail('${g.grn_number}', '${g.supplier_id || '-'}', '${g.purchase_order_id || 'Direct'}', '${(g.notes || '-').replace(/'/g, '')}', '${totalQty} units', '₹${totalCost.toLocaleString('en-IN')}', '${g.status}', '${lineSummary.replace(/'/g, '')}')">
+            <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectGrnDetail('${g.grn_number}', '${supLabel.replace(/'/g, '')}', '${g.purchase_order_id || 'Direct'}', '${(g.notes || '-').replace(/'/g, '')}', '${totalQty} units', '₹${totalCost.toLocaleString('en-IN')}', '${g.status}', '${lineSummary.replace(/'/g, '')}')">
               <td class="py-3 px-3">
                 <p class="font-bold text-slate-900 font-mono">${g.grn_number}</p>
                 <p class="text-[10px] text-slate-400">${g.received_date || '-'}</p>
               </td>
               <td class="py-3 px-3">
-                <p class="font-bold text-slate-800">${g.supplier_id || '-'}</p>
+                <p class="font-bold text-slate-800">${supLabel}</p>
                 <p class="text-[10px] text-slate-500 font-mono">${g.notes || '-'}</p>
               </td>
               <td class="py-3 px-3">
@@ -828,6 +985,19 @@
               <td class="py-3 px-3">
                 <span class="px-2 py-0.5 rounded text-[10px] font-semibold ${badgeClass}">${g.status}</span>
               </td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                  <button type="button" title="View" onclick="event.stopPropagation(); openViewGrnModal('${g.id}')" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+                    <i class="fa-regular fa-eye"></i>
+                  </button>
+                  <button type="button" title="Edit" onclick="event.stopPropagation(); openEditGrnModal('${g.id}')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <button type="button" title="Delete" onclick="event.stopPropagation(); openDeleteGrnModal('${g.id}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              </td>
             </tr>
           `;
         }).join('');
@@ -835,7 +1005,7 @@
         if (tbody) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="5" class="py-10 text-center text-rose-600 text-xs">
+              <td colspan="6" class="py-10 text-center text-rose-600 text-xs">
                 Unable to load stock receipts.
               </td>
             </tr>
@@ -846,4 +1016,91 @@
 
     document.addEventListener('DOMContentLoaded', loadStockInPage);
 </script>
+
+<!-- View GRN Modal -->
+<div id="view-grn-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-xl overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="vgrn-title" class="text-sm font-bold text-slate-900">Stock Receipt Details</h3>
+      <button type="button" onclick="closeViewGrnModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 space-y-4 text-xs">
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+        <div><span class="text-slate-400 block">Receipt Number</span><span id="vgrn-number" class="font-mono font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Supplier</span><span id="vgrn-supplier" class="font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Status</span><span id="vgrn-status" class="font-semibold text-emerald-800">—</span></div>
+        <div><span class="text-slate-400 block">Received Date</span><span id="vgrn-date" class="font-mono">—</span></div>
+      </div>
+      <div>
+        <p class="font-bold text-slate-700 mb-2">Line Items</p>
+        <div class="rounded-xl border border-slate-200 overflow-hidden">
+          <table class="w-full text-left text-[11px]">
+            <thead class="bg-slate-50 text-slate-500"><tr><th class="py-2 px-3">Product</th><th class="py-2 px-3 text-center">Received</th><th class="py-2 px-3 text-right">Unit Cost</th></tr></thead>
+            <tbody id="vgrn-lines-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/70">
+        <span class="text-slate-400 block mb-1">Invoice / Notes</span>
+        <p id="vgrn-notes" class="text-slate-700">—</p>
+      </div>
+    </div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="openEditGrnModal(activeGrnActionId)" class="px-3.5 py-2 rounded-xl bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-xs font-bold">Edit</button>
+      <button type="button" onclick="closeViewGrnModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit GRN Modal -->
+<div id="edit-grn-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-slate-900">Edit Stock Receipt</h3>
+      <button type="button" onclick="closeEditGrnModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 space-y-3 text-xs">
+      <input type="hidden" id="egrn-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Receipt Number</label>
+          <input type="text" id="egrn-number" readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-mono text-slate-600">
+        </div>
+        <div>
+          <label class="block text-[11px] font-semibold text-slate-600 mb-1">Status</label>
+          <input type="text" id="egrn-status" readonly class="w-full px-3 py-2 border border-slate-200 rounded-lg bg-slate-50 font-semibold text-slate-600">
+        </div>
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Received Date</label>
+        <input type="date" id="egrn-date" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white">
+      </div>
+      <div>
+        <label class="block text-[11px] font-semibold text-slate-600 mb-1">Invoice / Notes</label>
+        <textarea id="egrn-notes" rows="3" class="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white" placeholder="Optional invoice reference or notes"></textarea>
+      </div>
+    </div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeEditGrnModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+      <button type="button" id="egrn-save-btn" onclick="saveEditGrnModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete GRN Modal -->
+<div id="delete-grn-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="dgrn-modal-title" class="text-sm font-bold text-slate-900">Delete Receipt?</h3>
+      <button type="button" onclick="closeDeleteGrnModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 text-xs text-slate-600">
+      <p id="dgrn-modal-message">Are you sure you want to remove this stock receipt?</p>
+    </div>
+    <div class="px-6 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeDeleteGrnModal()" class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">Cancel</button>
+      <button type="button" id="dgrn-modal-confirm-btn" onclick="confirmDeleteGrnModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Delete Receipt</button>
+    </div>
+  </div>
+</div>
 {% endblock %}

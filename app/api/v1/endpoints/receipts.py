@@ -1,13 +1,15 @@
 import uuid
-from typing import List, Optional
-from fastapi import APIRouter, Depends, Query, status
+from typing import Any, Dict, List, Optional
+from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
 
 from app.core.database import get_db
 from app.api.dependencies import get_current_user, require_permission
+from app.models.audit import AuditHistory
 from app.models.auth import User
 from app.models.ledger import StockBalance, StockMovement
+from app.models.receipt import GoodsReceiptNote
 from app.schemas.receipt import GRNCreate, GRNOut, StockBalanceOut, StockMovementOut
 from app.services.receipt_service import (
     create_grn_draft, post_grn, get_grn_list, GRNLineInput
@@ -83,6 +85,79 @@ async def post_grn_endpoint(
     Only managers can POST (not staff).
     """
     return await post_grn(db, grn_id, manager.id)
+
+
+@router.patch("/{grn_id}", response_model=GRNOut)
+async def update_grn(
+    grn_id: uuid.UUID,
+    payload: Dict[str, Any] = Body(...),
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(require_permission("receipts", "create")),
+):
+    """Update received date and invoice/notes on a Goods Receipt Note."""
+    grn = (await db.execute(select(GoodsReceiptNote).where(GoodsReceiptNote.id == grn_id))).scalar_one_or_none()
+    if not grn:
+        raise HTTPException(status_code=404, detail="Stock receipt (GRN) not found.")
+
+    if "received_date" in payload and payload.get("received_date"):
+        grn.received_date = str(payload.get("received_date")).strip()
+    if "notes" in payload:
+        grn.notes = str(payload.get("notes") or "").strip() or None
+
+    db.add(AuditHistory(
+        actor_id=current_user.id,
+        action="UPDATE_GRN",
+        entity_type="GOODS_RECEIPT_NOTE",
+        entity_id=grn_id,
+        after_state={"grn_number": grn.grn_number, "received_date": grn.received_date, "notes": grn.notes},
+    ))
+    await db.commit()
+    await db.refresh(grn)
+    return grn
+
+
+@router.delete("/{grn_id}")
+async def delete_or_cancel_grn(
+    grn_id: uuid.UUID,
+    force: bool = Query(False),
+    db: AsyncSession = Depends(get_db),
+    manager: User = Depends(require_permission("receipts", "post")),
+):
+    """Delete a DRAFT/CANCELLED GRN, or force-cancel a POSTED GRN (retaining ledger history)."""
+    grn = (await db.execute(select(GoodsReceiptNote).where(GoodsReceiptNote.id == grn_id))).scalar_one_or_none()
+    if not grn:
+        raise HTTPException(status_code=404, detail="Stock receipt (GRN) not found.")
+
+    if grn.status == "POSTED" and not force:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot delete {grn.grn_number} because it is already POSTED to the stock ledger.",
+        )
+
+    if grn.status != "POSTED":
+        for line in list(grn.lines or []):
+            await db.delete(line)
+        await db.delete(grn)
+        db.add(AuditHistory(
+            actor_id=manager.id,
+            action="DELETE_GRN",
+            entity_type="GOODS_RECEIPT_NOTE",
+            entity_id=grn_id,
+            after_state={"grn_number": grn.grn_number, "deleted": True},
+        ))
+        await db.commit()
+        return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": True, "message": f"Receipt {grn.grn_number} deleted."}
+
+    grn.status = "CANCELLED"
+    db.add(AuditHistory(
+        actor_id=manager.id,
+        action="CANCEL_GRN",
+        entity_type="GOODS_RECEIPT_NOTE",
+        entity_id=grn_id,
+        after_state={"grn_number": grn.grn_number, "status": "CANCELLED"},
+    ))
+    await db.commit()
+    return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": False, "message": f"Receipt {grn.grn_number} cancelled (ledger history retained)."}
 
 
 # ─── Stock Query Endpoints ────────────────────────────────────────────────────

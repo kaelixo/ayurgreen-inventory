@@ -129,11 +129,12 @@
                 <th class="py-2.5 px-3">Variance</th>
                 <th class="py-2.5 px-3">Proposed</th>
                 <th class="py-2.5 px-3">Approval</th>
+                <th class="py-2.5 px-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="audit-batches-tbody" class="divide-y divide-slate-100">
               <tr>
-                <td colspan="5" class="py-8 text-center text-slate-400 text-xs">
+                <td colspan="6" class="py-8 text-center text-slate-400 text-xs">
                   Select a product above to load batch balances for physical stock audit.
                 </td>
               </tr>
@@ -264,7 +265,7 @@
 
       if (tbody) {
         if (batches.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 text-xs">No batches found for this product.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-xs">No batches found for this product.</td></tr>`;
         } else {
           tbody.innerHTML = batches.map(b => `
             <tr class="hover:bg-slate-50 transition">
@@ -273,6 +274,7 @@
               <td class="py-3 px-3 font-mono">0</td>
               <td class="py-3 px-3 font-mono">-</td>
               <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-700">${b.status}</span></td>
+              <td class="py-3 px-3 text-right whitespace-nowrap">${window.rowActionBtns()}</td>
             </tr>
           `).join('');
         }

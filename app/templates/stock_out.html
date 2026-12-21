@@ -113,11 +113,12 @@
                   <th class="py-2.5 px-3">Type</th>
                   <th class="py-2.5 px-3 text-right">Quantity</th>
                   <th class="py-2.5 px-3">Posting status</th>
+                  <th class="py-2.5 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody id="deductions-tbody" class="divide-y divide-slate-100">
                 <tr>
-                  <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                  <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
                     Loading stock deductions...
                   </td>
                 </tr>
@@ -149,11 +150,12 @@
                   <th class="py-2 px-3 text-center">Taken</th>
                   <th class="py-2 px-3 text-center">Remaining</th>
                   <th class="py-2 px-3 text-right">Sample Limit</th>
+                  <th class="py-2 px-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody id="staff-sample-quotas-tbody" class="divide-y divide-slate-100">
                 <tr>
-                  <td colspan="5" class="py-6 text-center text-slate-400 text-xs">Loading staff sample quotas...</td>
+                  <td colspan="6" class="py-6 text-center text-slate-400 text-xs">Loading staff sample quotas...</td>
                 </tr>
               </tbody>
             </table>
@@ -502,7 +504,7 @@
       if (items.length === 0 && sampleIssues.length === 0 && compIssues.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-12 text-center text-slate-400 text-xs">
+            <td colspan="6" class="py-12 text-center text-slate-400 text-xs">
               <i class="fa-solid fa-cart-arrow-down text-2xl text-slate-300 block mb-2"></i>
               <p class="font-bold text-slate-700">No stock deductions or sales movements yet</p>
               <p class="text-xs text-slate-400 mt-1">Paid sales, sample products, complimentary gifts, manual issues, and approved write-offs will appear here.</p>
@@ -529,6 +531,7 @@
           </td>
           <td class="py-3 px-3 text-right font-mono font-bold text-amber-900">-${Number(c.quantity || 0)}</td>
           <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Posted · Free Gift</span></td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">${window.rowActionBtns({ immutable: 'Complimentary gift stock movements are append-only ledger records.' })}</td>
         </tr>
       `).join('');
 
@@ -549,6 +552,7 @@
           </td>
           <td class="py-3 px-3 text-right font-mono font-bold text-purple-900">-${Number(s.quantity || 0)}</td>
           <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Posted · Sample</span></td>
+          <td class="py-3 px-3 text-right whitespace-nowrap">${window.rowActionBtns({ immutable: 'Sample product stock movements are append-only ledger records.' })}</td>
         </tr>
       `).join('');
 
@@ -561,6 +565,7 @@
             <td class="py-3 px-3 text-xs text-slate-600">Sales: ${Number(i.paid_sale_units || 0)} · Write-off: ${Number(i.write_off_units || 0)}</td>
             <td class="py-3 px-3 text-right font-mono font-bold text-slate-900">-${totalOut}</td>
             <td class="py-3 px-3"><span class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Reconciled</span></td>
+            <td class="py-3 px-3 text-right whitespace-nowrap">${window.rowActionBtns({ immutable: 'Reconciled stock deductions are retained in the immutable ledger.' })}</td>
           </tr>
         `;
       }).join('');
@@ -573,7 +578,7 @@
     const tbody = document.getElementById('staff-sample-quotas-tbody');
     if (!tbody) return;
     if (!Array.isArray(quotas) || quotas.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="5" class="py-6 text-center text-slate-400 text-xs">No active staff accounts found.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-slate-400 text-xs">No active staff accounts found.</td></tr>`;
       return;
     }
     tbody.innerHTML = quotas.map(q => `
@@ -594,6 +599,7 @@
             </button>
           </div>
         </td>
+        <td class="py-2.5 px-3 text-right whitespace-nowrap">${window.rowActionBtns()}</td>
       </tr>
     `).join('');
   }
