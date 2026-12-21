@@ -51,21 +51,45 @@ async def create_category(
     norm_name = normalize_text(data.display_name)
     clean_code = data.code.strip().upper()
 
-    # 1. Check code uniqueness
+    # 1. Check code uniqueness — if only an inactive category holds this code, auto-assign the next free code
     existing_code = (await db.execute(
         select(Category).where(Category.code == clean_code)
     )).scalar_one_or_none()
     if existing_code:
-        raise HTTPException(
-            status_code=status.HTTP_409_CONFLICT,
-            detail=f"Category with code '{clean_code}' already exists."
-        )
+        if not existing_code.is_active:
+            existing_codes = set(
+                (await db.execute(select(Category.code))).scalars().all()
+            )
+            idx = 1
+            while f"C{idx:02d}" in existing_codes:
+                idx += 1
+            clean_code = f"C{idx:02d}"
+        else:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail=f"Category with code '{clean_code}' already exists."
+            )
 
-    # 2. Check normalized name uniqueness (case-insensitive & whitespace trimmed)
+    # 2. Check normalized name uniqueness (reactivate if previously deactivated)
     existing_name = (await db.execute(
         select(Category).where(Category.normalized_name == norm_name)
     )).scalar_one_or_none()
     if existing_name:
+        if not existing_name.is_active:
+            existing_name.is_active = True
+            existing_name.display_name = data.display_name.strip()
+            existing_name.description = data.description
+            existing_name.updated_by = user_id
+            db.add(AuditHistory(
+                actor_id=user_id,
+                action="REACTIVATE",
+                entity_type="CATEGORY",
+                entity_id=existing_name.id,
+                after_state={"code": existing_name.code, "display_name": existing_name.display_name, "is_active": True}
+            ))
+            await db.commit()
+            await db.refresh(existing_name)
+            return existing_name
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail=f"Category with normalized name '{norm_name}' already exists (ID: {existing_name.code}). Whitespace or case variations are blocked."
