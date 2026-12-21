@@ -49,20 +49,22 @@
               <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
                 <div class="flex items-center justify-between mb-4">
                   <h3 class="text-sm font-bold text-slate-800">Supplier register</h3>
-                  <button onclick="openNewSupplierForm()" class="px-4 py-2.5 bg-[#184737] hover:bg-[#13382c] text-white text-sm font-bold rounded-xl shadow-xs flex items-center gap-1.5 shadow-sm transition">
+                  <button onclick="openNewSupplierForm()" class="px-4 py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-plus text-[10px]"></i> New Supplier
                   </button>
                 </div>
+                <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm divide-y divide-slate-100">
-                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Supplier / ID</th><th class="p-2.5">Contact / Type</th><th class="p-2.5">Open POs</th><th class="p-2.5">Outstanding</th><th class="p-2.5">Follow-up</th></tr></thead>
+                  <thead class="bg-slate-50 text-[11px]"><tr><th class="p-2.5">Supplier / ID</th><th class="p-2.5">Contact / Type</th><th class="p-2.5">Open POs</th><th class="p-2.5">Outstanding</th><th class="p-2.5">Follow-up</th><th class="p-2.5 text-right">Actions</th></tr></thead>
                   <tbody id="supplier-table-tbody" class="text-sm divide-y divide-slate-100">
                     <tr>
-                      <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+                      <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
                         Loading suppliers...
                       </td>
                     </tr>
                   </tbody>
                 </table>
+                </div>
               </div>
             </div>
 
@@ -192,7 +194,7 @@
       if (activeSups.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="5" class="py-10 text-center text-slate-400 text-xs">
+            <td colspan="6" class="py-10 text-center text-slate-400 text-xs">
               <i class="fa-solid fa-users text-2xl text-slate-300 block mb-2"></i>
               <p class="font-bold text-slate-700">No suppliers registered yet</p>
               <p class="text-xs text-slate-400 mt-1">Click "+ New Supplier" to add your first supplier.</p>
@@ -223,7 +225,10 @@
           ? 'bg-rose-50 text-rose-700 border-rose-200'
           : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
-        if (idx === 0) {
+        if (idx === 0 && !selectedSupplierId) {
+          selectedSupplierId = s.id;
+        }
+        if (s.id === selectedSupplierId) {
           selectSupplierDetail(
             s.name, s.code, contactText,
             `₹${Math.round(supOrdered).toLocaleString('en-IN')}`,
@@ -233,13 +238,27 @@
           );
         }
 
+        const isSel = s.id === selectedSupplierId;
         return `
-          <tr class="hover:bg-slate-50/80 cursor-pointer" onclick="selectSupplierDetail('${s.name.replace(/'/g, '')}', '${s.code}', '${contactText.replace(/'/g, '')}', '₹${Math.round(supOrdered).toLocaleString('en-IN')}', '${termsText}', '₹${Math.round(supPending).toLocaleString('en-IN')}', '${statusText}')">
+          <tr class="hover:bg-slate-50/80 cursor-pointer ${isSel ? 'bg-emerald-50/50' : ''}" onclick="selectSupplierById('${s.id}')">
             <td class="p-2.5 font-bold">${s.name}<br><span class="text-[10px] text-emerald-700 font-mono font-medium">${s.code}</span></td>
             <td class="p-2.5 font-medium">${s.contact_person || '-'}<br><span class="text-[10px] text-slate-500">${s.phone || s.email || '-'}</span></td>
             <td class="p-2.5 font-bold">${supOpenPos.length}</td>
             <td class="p-2.5 font-bold">₹${Math.round(supPending).toLocaleString('en-IN')}</td>
             <td class="p-2.5"><span class="px-2 py-0.5 rounded font-semibold border text-[11px] ${badgeClass}">${statusText}</span></td>
+            <td class="p-2.5 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" title="View" onclick="event.stopPropagation(); selectedSupplierId='${s.id}'; openViewSupplierModal();" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+                  <i class="fa-regular fa-eye"></i>
+                </button>
+                <button type="button" title="Edit" onclick="event.stopPropagation(); selectedSupplierId='${s.id}'; openEditSupplierModal();" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button type="button" title="Delete" onclick="event.stopPropagation(); selectedSupplierId='${s.id}'; openDeleteSupplierModal();" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            </td>
           </tr>
         `;
       }).join('');
@@ -307,6 +326,163 @@
       }
     }
 
+    let selectedSupplierId = null;
+    let pendingDeleteSupplier = null;
+    let pendingDeleteSupplierForce = false;
+
+    function getSelectedSupplier() {
+      return (liveSuppliers || []).find(s => s.id === selectedSupplierId) || null;
+    }
+
+    function selectSupplierById(supId) {
+      selectedSupplierId = supId;
+      loadSuppliersPage();
+    }
+
+    function openViewSupplierModal() {
+      const sup = getSelectedSupplier();
+      if (!sup) {
+        showToast('Select a supplier from the table first.', 'warning');
+        return;
+      }
+      const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setTxt('vs-title', `${sup.name} (${sup.code})`);
+      setTxt('vs-code', sup.code || '—');
+      setTxt('vs-name', sup.name || '—');
+      setTxt('vs-contact', sup.contact_person || '—');
+      setTxt('vs-phone', sup.phone || '—');
+      setTxt('vs-email', sup.email || '—');
+      setTxt('vs-gst', sup.gst_number || '—');
+      setTxt('vs-terms', `Net ${sup.payment_terms_days ?? 30} days`);
+      setTxt('vs-status', sup.is_blacklisted ? 'Blacklisted' : (sup.is_active ? 'Active' : 'Inactive'));
+      document.getElementById('view-supplier-modal')?.classList.remove('hidden');
+    }
+
+    function closeViewSupplierModal() {
+      document.getElementById('view-supplier-modal')?.classList.add('hidden');
+    }
+
+    function openEditSupplierModal() {
+      const sup = getSelectedSupplier();
+      if (!sup) {
+        showToast('Select a supplier from the table first.', 'warning');
+        return;
+      }
+      closeViewSupplierModal();
+      document.getElementById('es-id').value = sup.id;
+      document.getElementById('es-code').value = sup.code || '';
+      document.getElementById('es-name').value = sup.name || '';
+      document.getElementById('es-contact').value = sup.contact_person || '';
+      document.getElementById('es-phone').value = sup.phone || '';
+      document.getElementById('es-email').value = sup.email || '';
+      document.getElementById('es-gst').value = sup.gst_number || '';
+      document.getElementById('es-terms').value = sup.payment_terms_days ?? 30;
+      document.getElementById('edit-supplier-modal')?.classList.remove('hidden');
+    }
+
+    function closeEditSupplierModal() {
+      document.getElementById('edit-supplier-modal')?.classList.add('hidden');
+    }
+
+    async function saveEditSupplierModal() {
+      const id = document.getElementById('es-id')?.value;
+      const name = (document.getElementById('es-name')?.value || '').trim();
+      if (!id || !name) {
+        showToast('Supplier name is required.', 'warning');
+        return;
+      }
+      const btn = document.getElementById('es-save-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch(`/api/v1/suppliers/${id}`, {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name,
+            contact_person: (document.getElementById('es-contact')?.value || '').trim() || null,
+            phone: (document.getElementById('es-phone')?.value || '').trim() || null,
+            email: (document.getElementById('es-email')?.value || '').trim() || null,
+            gst_number: (document.getElementById('es-gst')?.value || '').trim() || null,
+            payment_terms_days: Math.max(0, Math.min(365, parseInt(document.getElementById('es-terms')?.value || '30', 10) || 0)),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || 'Could not update supplier.', 'warning');
+          return;
+        }
+        closeEditSupplierModal();
+        showToast(`Updated supplier "${data.name}" (${data.code})!`, 'success');
+        await loadSuppliersPage();
+      } catch (e) {
+        showToast('Network error while updating supplier.', 'warning');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function openDeleteSupplierModal() {
+      const sup = getSelectedSupplier();
+      if (!sup) {
+        showToast('Select a supplier from the table first.', 'warning');
+        return;
+      }
+      pendingDeleteSupplier = sup;
+      pendingDeleteSupplierForce = false;
+      document.getElementById('ds-modal-title').textContent = `Delete "${sup.name}" (${sup.code})?`;
+      document.getElementById('ds-modal-message').textContent = 'Suppliers with no linked POs/batches are permanently deleted; suppliers with history are deactivated.';
+      const btn = document.getElementById('ds-modal-confirm-btn');
+      if (btn) {
+        btn.textContent = 'Delete Supplier';
+        btn.disabled = false;
+      }
+      document.getElementById('delete-supplier-modal')?.classList.remove('hidden');
+    }
+
+    function closeDeleteSupplierModal() {
+      document.getElementById('delete-supplier-modal')?.classList.add('hidden');
+      pendingDeleteSupplier = null;
+      pendingDeleteSupplierForce = false;
+    }
+
+    async function confirmDeleteSupplierModal() {
+      if (!pendingDeleteSupplier) return;
+      const sup = pendingDeleteSupplier;
+      const forceFlag = pendingDeleteSupplierForce;
+      const btn = document.getElementById('ds-modal-confirm-btn');
+      if (btn) btn.disabled = true;
+      try {
+        const url = forceFlag ? `/api/v1/suppliers/${sup.id}?force=true` : `/api/v1/suppliers/${sup.id}`;
+        const res = await fetch(url, { method: 'DELETE', credentials: 'same-origin' });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409 && !forceFlag) {
+          pendingDeleteSupplierForce = true;
+          document.getElementById('ds-modal-title').textContent = `Deactivate "${sup.name}" (${sup.code})?`;
+          document.getElementById('ds-modal-message').textContent = `${data.detail} Do you want to DEACTIVATE this supplier and hide it from the active list?`;
+          if (btn) {
+            btn.textContent = 'Force Deactivate';
+            btn.disabled = false;
+          }
+          return;
+        }
+        if (!res.ok) {
+          showToast(data.detail || 'Could not delete supplier.', 'warning');
+          closeDeleteSupplierModal();
+          return;
+        }
+        closeDeleteSupplierModal();
+        selectedSupplierId = null;
+        showToast(data.message || 'Supplier removed.', 'success');
+        await loadSuppliersPage();
+      } catch (e) {
+        showToast('Network error while deleting supplier.', 'warning');
+        closeDeleteSupplierModal();
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
     function filterSuppliersTable() {
       const q = document.getElementById('supplier-search-input').value.toLowerCase();
       document.querySelectorAll('#supplier-table-tbody tr').forEach(r => {
@@ -316,4 +492,78 @@
 
     document.addEventListener('DOMContentLoaded', loadSuppliersPage);
 </script>
+
+<!-- View Supplier Modal -->
+<div id="view-supplier-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 id="vs-title" class="text-sm font-bold text-slate-900">Supplier Details</h3>
+      <button type="button" onclick="closeViewSupplierModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 text-xs">
+      <div class="grid grid-cols-2 gap-3 bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+        <div><span class="text-slate-400 block">Supplier ID</span><span id="vs-code" class="font-mono font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Supplier Name</span><span id="vs-name" class="font-bold text-slate-900">—</span></div>
+        <div><span class="text-slate-400 block">Contact Person</span><span id="vs-contact" class="font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">Phone</span><span id="vs-phone" class="font-mono font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">Email</span><span id="vs-email" class="font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">GST Number</span><span id="vs-gst" class="font-mono font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">Payment Terms</span><span id="vs-terms" class="font-semibold text-slate-800">—</span></div>
+        <div><span class="text-slate-400 block">Status</span><span id="vs-status" class="font-semibold text-emerald-800">—</span></div>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeViewSupplierModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Close</button>
+      <button type="button" onclick="openEditSupplierModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Edit Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Supplier Modal -->
+<div id="edit-supplier-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <h3 class="text-sm font-bold text-slate-900">Edit Supplier</h3>
+      <button type="button" onclick="closeEditSupplierModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6 space-y-3 text-xs">
+      <input type="hidden" id="es-id">
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block font-bold text-slate-700 mb-1">Supplier ID</label><input id="es-code" type="text" readonly class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-slate-100 font-mono text-slate-500"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">Payment Terms (Days)</label><input id="es-terms" type="number" min="0" max="365" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono"></div>
+      </div>
+      <div><label class="block font-bold text-slate-700 mb-1">Supplier Name *</label><input id="es-name" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block font-bold text-slate-700 mb-1">Contact Person</label><input id="es-contact" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">Phone</label><input id="es-phone" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono"></div>
+      </div>
+      <div class="grid grid-cols-2 gap-3">
+        <div><label class="block font-bold text-slate-700 mb-1">Email</label><input id="es-email" type="email" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">GST Number</label><input id="es-gst" type="text" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono"></div>
+      </div>
+    </div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeEditSupplierModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      <button id="es-save-btn" type="button" onclick="saveEditSupplierModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete / Deactivate Supplier Modal -->
+<div id="delete-supplier-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center text-sm"><i class="fa-solid fa-trash"></i></div>
+        <h3 id="ds-modal-title" class="text-sm font-bold text-slate-900">Delete Supplier?</h3>
+      </div>
+      <button type="button" onclick="closeDeleteSupplierModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="p-6"><p id="ds-modal-message" class="text-xs text-slate-600 leading-relaxed"></p></div>
+    <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+      <button type="button" onclick="closeDeleteSupplierModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+      <button id="ds-modal-confirm-btn" type="button" onclick="confirmDeleteSupplierModal()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Delete Supplier</button>
+    </div>
+  </div>
+</div>
 {% endblock %}
