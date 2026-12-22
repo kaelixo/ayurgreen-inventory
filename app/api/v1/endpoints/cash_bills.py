@@ -1,6 +1,7 @@
 from app.core.clock import local_today
 from datetime import date, datetime, timezone
-from decimal import Decimal
+from decimal import Decimal, ROUND_HALF_UP
+from app.services.operations_service import get_or_create_branch_settings
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -196,15 +197,48 @@ async def send_cash_bill(
         if data.discountValue > subtotal:
             raise HTTPException(422, "Cash discount cannot exceed bill subtotal.")
         discount_amount = data.discountValue.quantize(Decimal("0.01"))
-    total = (subtotal - discount_amount).quantize(Decimal("0.01"))
-    if total <= 0:
+    after_discount = (subtotal - discount_amount).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    if after_discount <= 0:
         raise HTTPException(422, "Bill total after discount must be greater than zero.")
+
+    branch_cfg = await get_or_create_branch_settings(db)
+    gst_rate = Decimal(str(branch_cfg.gst_rate_percent or 0)).quantize(Decimal("0.01"))
+    gst_inclusive = bool(branch_cfg.gst_inclusive)
+    store_gstin = branch_cfg.gstin or ""
+
+    if gst_rate > 0:
+        if gst_inclusive:
+            total_tax = (after_discount * gst_rate / (Decimal("100") + gst_rate)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            cgst = (total_tax / Decimal("2")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            sgst = (total_tax / Decimal("2")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            taxable_amount = (after_discount - total_tax).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            total = after_discount
+        else:
+            taxable_amount = after_discount
+            total_tax = (after_discount * gst_rate / Decimal("100")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            cgst = (total_tax / Decimal("2")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            sgst = (total_tax - cgst).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+            total = (after_discount + total_tax).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    else:
+        taxable_amount = after_discount
+        total_tax = Decimal("0.00")
+        cgst = Decimal("0.00")
+        sgst = Decimal("0.00")
+        total = after_discount
+
     details.update(
         items=items,
         subtotal=str(subtotal),
         discount=str(discount_amount),
         discountType=data.discountType,
         discountValue=str(data.discountValue),
+        gstRate=str(gst_rate),
+        gstInclusive=gst_inclusive,
+        gstin=store_gstin,
+        taxableAmount=str(taxable_amount),
+        cgst=str(cgst),
+        sgst=str(sgst),
+        totalTax=str(total_tax),
         amount=str(total),
     )
     bill = await db.get(CashBill, data.id)

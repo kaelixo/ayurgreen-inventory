@@ -10,6 +10,9 @@ class BranchSettingUpdate(BaseModel):
     business_day_cutoff_hour: Optional[int] = Field(default=None, ge=0, le=23)
     default_location: Optional[str] = None
     numbering_series_prefix: Optional[str] = None
+    gst_rate_percent: Optional[Decimal] = Field(default=None, ge=Decimal("0"), le=Decimal("100"))
+    gst_inclusive: Optional[bool] = None
+    gstin: Optional[str] = Field(default=None, max_length=20)
 
 class BranchSettingOut(BaseModel):
     id: uuid.UUID
@@ -18,6 +21,9 @@ class BranchSettingOut(BaseModel):
     business_day_cutoff_hour: int
     default_location: str
     numbering_series_prefix: str
+    gst_rate_percent: Decimal = Decimal("5.00")
+    gst_inclusive: bool = True
+    gstin: Optional[str] = "32ACQFA5917N1ZY"
     created_at: datetime
     updated_at: datetime
 

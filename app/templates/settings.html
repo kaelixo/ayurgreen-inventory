@@ -193,6 +193,44 @@
             </div>
           </div>
         </div>
+
+        <!-- GST & Tax Settings Card -->
+        <div class="bg-white p-6 rounded-xl border border-emerald-200 shadow-xs space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-percent text-emerald-700"></i> GST &amp; Tax Settings (Billing)
+              </h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Loaded automatically from the backend into Billing for CGST, SGST, and Total Tax.</p>
+            </div>
+            <a href="/super-admin/settings" class="text-[11px] font-bold text-emerald-800 hover:underline">Open full preview →</a>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div>
+              <label for="inv-gst-rate" class="block font-bold text-slate-600 text-[11px] mb-1">GST Percentage (%)</label>
+              <input id="inv-gst-rate" type="number" min="0" max="100" step="0.01" value="5" class="w-full px-3 py-2 text-xs font-mono font-bold border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label for="inv-gst-mode" class="block font-bold text-slate-600 text-[11px] mb-1">Tax Mode</label>
+              <select id="inv-gst-mode" class="w-full px-3 py-2 text-xs font-semibold border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="true">GST Inclusive (matches Tax Invoice)</option>
+                <option value="false">GST Exclusive (added on top)</option>
+              </select>
+            </div>
+            <div>
+              <label for="inv-gstin" class="block font-bold text-slate-600 text-[11px] mb-1">Store GSTIN</label>
+              <input id="inv-gstin" type="text" maxlength="20" value="32ACQFA5917N1ZY" class="w-full px-3 py-2 text-xs font-mono font-semibold uppercase border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span id="inv-gst-summary" class="text-[11px] text-slate-500 font-mono">Loading current GST config...</span>
+            <button type="button" id="inv-gst-save-btn" onclick="saveInventoryGstSettings()" class="px-4 py-2 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-lg shadow-xs transition">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> Save GST Settings
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Right Column: Hardware & Connection Setup -->
@@ -574,5 +612,56 @@
   function handleDeleteHistoryAttempt() {
     showToast('Database Guard: Deleting posted stock history is strictly blocked by immutable ledger constraints!', 'error');
   }
+
+  async function loadInventoryGstSettings() {
+    try {
+      const res = await fetch('/api/v1/operations/settings', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const cfg = await res.json();
+      const rate = Number(cfg.gst_rate_percent ?? 5);
+      const inclusive = cfg.gst_inclusive !== false;
+      const gstin = cfg.gstin || '32ACQFA5917N1ZY';
+      document.getElementById('inv-gst-rate').value = rate;
+      document.getElementById('inv-gst-mode').value = inclusive ? 'true' : 'false';
+      document.getElementById('inv-gstin').value = gstin;
+      document.getElementById('inv-gst-summary').textContent =
+        `Active: ${rate}% GST (${inclusive ? 'Inclusive' : 'Exclusive'}) · CGST ${rate/2}% + SGST ${rate/2}%`;
+    } catch (e) {}
+  }
+
+  async function saveInventoryGstSettings() {
+    const rate = parseFloat(document.getElementById('inv-gst-rate')?.value || '0');
+    if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+      showToast('GST percentage must be between 0 and 100.', 'warning');
+      return;
+    }
+    const btn = document.getElementById('inv-gst-save-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch('/api/v1/operations/settings', {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gst_rate_percent: rate,
+          gst_inclusive: document.getElementById('inv-gst-mode')?.value !== 'false',
+          gstin: (document.getElementById('inv-gstin')?.value || '').trim().toUpperCase() || null,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        showToast(data.detail || 'Could not save GST settings.', 'warning');
+        return;
+      }
+      await loadInventoryGstSettings();
+      showToast(`Saved ${Number(data.gst_rate_percent)}% GST (${data.gst_inclusive ? 'Inclusive' : 'Exclusive'})!`, 'success');
+    } catch (e) {
+      showToast('Network error while saving GST settings.', 'warning');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadInventoryGstSettings);
 </script>
 {% endblock %}

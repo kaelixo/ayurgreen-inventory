@@ -18,6 +18,9 @@ class BranchSetting(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     business_day_cutoff_hour: Mapped[int] = mapped_column(Integer, default=21, nullable=False) # 9:00 PM cutoff
     default_location: Mapped[str] = mapped_column(String(50), default="MAIN_STORE", nullable=False)
     numbering_series_prefix: Mapped[str] = mapped_column(String(20), default="AYUR", nullable=False)
+    gst_rate_percent: Mapped[Decimal] = mapped_column(Numeric(5, 2), default=Decimal("5.00"), nullable=False)
+    gst_inclusive: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    gstin: Mapped[Optional[str]] = mapped_column(String(20), default="32ACQFA5917N1ZY", nullable=True)
     updated_by: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid(as_uuid=True), ForeignKey("users.id"), nullable=True)
 
 

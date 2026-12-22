@@ -183,10 +183,13 @@
             </div>
             <span id="bill-discount" class="font-mono font-bold text-rose-700">-₹0</span>
           </div>
-          <div class="flex justify-between text-slate-500"><span>Tax</span><span class="text-[11px] text-slate-400">Included as configured</span></div>
+          <div class="flex justify-between text-slate-600"><span>TOTAL</span><span id="bill-total-before-tax" class="font-mono font-semibold">₹0.00</span></div>
+          <div class="flex justify-between text-slate-500"><span id="bill-cgst-label">CGST (2.5%)</span><span id="bill-cgst" class="font-mono">₹0.00</span></div>
+          <div class="flex justify-between text-slate-500"><span id="bill-sgst-label">SGST (2.5%)</span><span id="bill-sgst" class="font-mono">₹0.00</span></div>
+          <div class="flex justify-between text-slate-700 font-semibold border-t border-slate-100 pt-1"><span id="bill-tax-label">TOTAL TAX (5% GST)</span><span id="bill-total-tax" class="font-mono">₹0.00</span></div>
           <div class="flex justify-between text-base font-black text-slate-900 pt-2 border-t border-slate-200">
-            <span>Grand total</span>
-            <span id="bill-grand-total" class="font-mono text-lg text-emerald-900">₹0</span>
+            <span>Grand Total</span>
+            <span id="bill-grand-total" class="font-mono text-lg text-emerald-900">₹0.00</span>
           </div>
         </div>
 
@@ -339,8 +342,11 @@
         <div class="space-y-1 text-xs border-t border-slate-100 pt-2">
           <div class="flex justify-between text-slate-500"><span>Subtotal</span><span id="state-2-subtotal" class="font-mono">₹0</span></div>
           <div class="flex justify-between text-slate-500"><span>Discount</span><span id="state-2-discount" class="font-mono text-rose-700">-₹0</span></div>
+          <div class="flex justify-between text-slate-500"><span id="state-2-cgst-label">CGST</span><span id="state-2-cgst" class="font-mono">₹0.00</span></div>
+          <div class="flex justify-between text-slate-500"><span id="state-2-sgst-label">SGST</span><span id="state-2-sgst" class="font-mono">₹0.00</span></div>
+          <div class="flex justify-between text-slate-700 font-semibold"><span id="state-2-tax-label">TOTAL TAX</span><span id="state-2-total-tax" class="font-mono">₹0.00</span></div>
           <div class="flex justify-between text-base font-black text-slate-900 pt-1.5 border-t border-slate-200">
-            <span>Grand total</span>
+            <span>Grand Total</span>
             <span id="state-2-grand-total" class="font-mono text-lg text-emerald-900">₹0</span>
           </div>
         </div>
@@ -911,7 +917,17 @@
         document.getElementById('state-2-subtotal').innerText = sub;
         const s2Disc = document.getElementById('state-2-discount');
         if (s2Disc) s2Disc.innerText = discTxt;
-        document.getElementById('state-2-grand-total').innerText = total;
+        const gRate = Number(bill.gstRate || 0);
+        const halfRate = Number((gRate / 2).toFixed(2));
+        const fmt2 = v => `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const setEl = (id, v) => { const x = document.getElementById(id); if (x) x.innerText = v; };
+        setEl('state-2-cgst-label', `CGST (${halfRate}%)`);
+        setEl('state-2-sgst-label', `SGST (${halfRate}%)`);
+        setEl('state-2-tax-label', `TOTAL TAX (${Number(gRate.toFixed(2))}% GST${bill.gstInclusive === false ? ' Excl.' : ' Incl.'})`);
+        setEl('state-2-cgst', fmt2(bill.cgst));
+        setEl('state-2-sgst', fmt2(bill.sgst));
+        setEl('state-2-total-tax', fmt2(bill.totalTax));
+        document.getElementById('state-2-grand-total').innerText = fmt2(bill.amount);
         showToast(`${bill.id} dispatched to Cash Counter C01`, 'success');
       } catch (error) {
         showToast(error.message, 'warning');
@@ -967,6 +983,45 @@
   }
 
   let billingDiscountMode = 'PERCENT';
+  let billingGstConfig = { rate: 5, inclusive: true, gstin: '32ACQFA5917N1ZY' };
+
+  function gstRoundHalfUp(num) {
+    return Math.floor(num * 100 + 0.5000001) / 100;
+  }
+
+  function computeBillGst(afterDiscount) {
+    const rate = Number(billingGstConfig.rate || 0);
+    const inclusive = billingGstConfig.inclusive !== false;
+    if (afterDiscount <= 0 || rate <= 0) {
+      return { rate, inclusive, halfRate: rate / 2, cgst: 0, sgst: 0, totalTax: 0, grandTotal: afterDiscount };
+    }
+    if (inclusive) {
+      const totalTax = gstRoundHalfUp(afterDiscount * rate / (100 + rate));
+      const cgst = gstRoundHalfUp(totalTax / 2);
+      const sgst = gstRoundHalfUp(totalTax / 2);
+      return { rate, inclusive, halfRate: rate / 2, cgst, sgst, totalTax, grandTotal: afterDiscount };
+    }
+    const totalTax = gstRoundHalfUp(afterDiscount * rate / 100);
+    const cgst = gstRoundHalfUp(totalTax / 2);
+    const sgst = gstRoundHalfUp(totalTax - cgst);
+    return { rate, inclusive, halfRate: rate / 2, cgst, sgst, totalTax, grandTotal: gstRoundHalfUp(afterDiscount + totalTax) };
+  }
+
+  async function loadBillingGstConfig() {
+    try {
+      const res = await fetch('/api/v1/operations/settings', { credentials: 'same-origin' });
+      if (!res.ok) return;
+      const cfg = await res.json();
+      billingGstConfig = {
+        rate: Number(cfg.gst_rate_percent ?? 5),
+        inclusive: cfg.gst_inclusive !== false,
+        gstin: cfg.gstin || '32ACQFA5917N1ZY',
+      };
+      renderCurrentBillTable();
+    } catch (e) {}
+  }
+
+  document.addEventListener('DOMContentLoaded', loadBillingGstConfig);
 
   function setDiscountMode(mode) {
     billingDiscountMode = mode === 'CASH' ? 'CASH' : 'PERCENT';
@@ -1014,7 +1069,17 @@
       tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400"><i class="fa-solid fa-barcode text-2xl text-slate-300 block mb-1.5"></i><p class="font-medium">No items scanned yet.</p></td></tr>`;
       document.getElementById('bill-subtotal').innerText = '₹0';
       document.getElementById('bill-discount').innerText = '-₹0';
-      document.getElementById('bill-grand-total').innerText = '₹0';
+      const zeroGst = computeBillGst(0);
+      const fmt2 = v => `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      const el = id => document.getElementById(id);
+      if (el('bill-total-before-tax')) el('bill-total-before-tax').innerText = fmt2(0);
+      if (el('bill-cgst-label')) el('bill-cgst-label').innerText = `CGST (${Number(zeroGst.halfRate.toFixed(2))}%)`;
+      if (el('bill-sgst-label')) el('bill-sgst-label').innerText = `SGST (${Number(zeroGst.halfRate.toFixed(2))}%)`;
+      if (el('bill-tax-label')) el('bill-tax-label').innerText = `TOTAL TAX (${Number(zeroGst.rate.toFixed(2))}% GST${zeroGst.inclusive ? ' Incl.' : ' Excl.'})`;
+      if (el('bill-cgst')) el('bill-cgst').innerText = fmt2(0);
+      if (el('bill-sgst')) el('bill-sgst').innerText = fmt2(0);
+      if (el('bill-total-tax')) el('bill-total-tax').innerText = fmt2(0);
+      document.getElementById('bill-grand-total').innerText = '₹0.00';
       return;
     }
 
@@ -1025,11 +1090,21 @@
       return `<tr class="hover:bg-slate-50/60 transition"><td class="py-2.5 px-3"><p class="font-bold text-slate-900">${item.name}</p><p class="text-[10px] text-slate-400 font-mono">${item.sku} · In stock: ${item.stock}</p></td><td class="py-2.5 px-3 text-center"><div class="inline-flex items-center border border-slate-200 rounded-lg overflow-hidden bg-white shadow-2xs"><button type="button" onclick="updateItemQty('${item.sku}', -1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">−</button><span class="px-2 font-bold font-mono text-xs text-slate-900">${item.qty}</span><button type="button" onclick="updateItemQty('${item.sku}', 1)" class="px-2 py-0.5 hover:bg-slate-100 text-slate-600 font-bold transition">+</button></div></td><td class="py-2.5 px-3 text-right font-mono text-slate-600"><input type="number" min="0" step="1" value="${item.unitPrice}" onchange="updateItemPrice('${item.sku}', this.value)" class="w-20 text-right px-2 py-0.5 border border-slate-200 rounded font-mono text-xs text-slate-800 bg-white"></td><td class="py-2.5 px-3 text-right font-mono font-bold text-slate-900">₹${amount.toLocaleString('en-IN')}</td><td class="py-2.5 px-2 text-center"><button type="button" onclick="removeItem('${item.sku}')" class="text-slate-400 hover:text-rose-600 text-base font-bold transition">×</button></td></tr>`;
     }).join('');
     const disc = computeBillDiscount(subtotal);
+    const gst = computeBillGst(disc.grandTotal);
+    const fmt2 = v => `₹${Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    const el = id => document.getElementById(id);
     document.getElementById('bill-subtotal').innerText = `₹${subtotal.toLocaleString('en-IN')}`;
     document.getElementById('bill-discount').innerText = disc.discountAmount > 0
       ? `-₹${disc.discountAmount.toLocaleString('en-IN')}${disc.mode === 'PERCENT' ? ` (${disc.discountValue}%)` : ''}`
       : '-₹0';
-    document.getElementById('bill-grand-total').innerText = `₹${disc.grandTotal.toLocaleString('en-IN')}`;
+    if (el('bill-total-before-tax')) el('bill-total-before-tax').innerText = fmt2(disc.grandTotal);
+    if (el('bill-cgst-label')) el('bill-cgst-label').innerText = `CGST (${Number(gst.halfRate.toFixed(2))}%)`;
+    if (el('bill-sgst-label')) el('bill-sgst-label').innerText = `SGST (${Number(gst.halfRate.toFixed(2))}%)`;
+    if (el('bill-tax-label')) el('bill-tax-label').innerText = `TOTAL TAX (${Number(gst.rate.toFixed(2))}% GST${gst.inclusive ? ' Incl.' : ' Excl.'})`;
+    if (el('bill-cgst')) el('bill-cgst').innerText = fmt2(gst.cgst);
+    if (el('bill-sgst')) el('bill-sgst').innerText = fmt2(gst.sgst);
+    if (el('bill-total-tax')) el('bill-total-tax').innerText = fmt2(gst.totalTax);
+    document.getElementById('bill-grand-total').innerText = fmt2(gst.grandTotal);
   }
 
   function executeProductScan(query) {

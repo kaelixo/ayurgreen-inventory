@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or 'GST & Store Settings - Super Admin - Ayurgreen Spices & Herbals' }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }
+  </style>
+</head>
+<body class="bg-[#eef3f0] text-slate-900 font-sans antialiased flex min-h-screen">
+
+  {% include "_super_admin_sidebar.html" %}
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <!-- Top Header -->
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+      <div class="flex items-center gap-3">
+        <a href="/super-admin" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i> Back
+        </a>
+        <div class="text-xs text-slate-400 font-medium">
+          <a href="/super-admin" class="hover:text-slate-700">Super Admin</a>
+          <span class="mx-1.5">/</span>
+          <span class="text-slate-800 font-bold">Settings &amp; GST</span>
+        </div>
+      </div>
+      <a href="/super-admin/logout" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+        <i class="fa-solid fa-right-from-bracket text-[11px]"></i> Sign out
+      </a>
+    </header>
+
+    <div class="p-8 space-y-6 max-w-5xl w-full mx-auto">
+      <div class="flex items-start justify-between">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">GST &amp; Tax Settings</h1>
+          <p class="text-xs text-slate-500 mt-1">Configure the store GST percentage, tax mode, and GSTIN loaded automatically into Billing.</p>
+        </div>
+        <span class="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
+          Live Backend Config
+        </span>
+      </div>
+
+      <!-- Status banner -->
+      <div id="gst-status-banner" class="hidden px-4 py-3 rounded-xl text-xs font-semibold border"></div>
+
+      <div class="grid grid-cols-12 gap-6">
+        <!-- Left: GST Form -->
+        <div class="col-span-12 lg:col-span-7 bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-5">
+          <div class="flex items-center gap-3 pb-3 border-b border-slate-100">
+            <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-base">
+              <i class="fa-solid fa-percent"></i>
+            </div>
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Tax Invoice GST Configuration</h2>
+              <p class="text-[11px] text-slate-500">Billing loads this value from the backend for CGST, SGST, and Total Tax.</p>
+            </div>
+          </div>
+
+          <div class="space-y-4 text-xs">
+            <!-- GST Percentage -->
+            <div>
+              <label for="gst-rate-input" class="block font-bold text-slate-700 mb-1.5">GST Percentage (%)</label>
+              <div class="flex items-center gap-2 flex-wrap">
+                <div class="relative w-36">
+                  <input id="gst-rate-input" type="number" min="0" max="100" step="0.01" value="5" oninput="updateGstPreview()" class="w-full pl-3 pr-8 py-2.5 text-sm font-mono font-bold border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                  <span class="absolute right-3 top-2.5 text-slate-400 font-bold text-sm">%</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <button type="button" onclick="setGstPreset(0)" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-mono font-bold transition">0%</button>
+                  <button type="button" onclick="setGstPreset(5)" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-mono font-bold transition">5%</button>
+                  <button type="button" onclick="setGstPreset(12)" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-mono font-bold transition">12%</button>
+                  <button type="button" onclick="setGstPreset(18)" class="px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 hover:bg-emerald-50 hover:border-emerald-300 text-slate-700 font-mono font-bold transition">18%</button>
+                </div>
+              </div>
+              <p class="text-[11px] text-slate-400 mt-1.5">Splits equally into <strong>CGST</strong> (half) and <strong>SGST</strong> (half) on every bill.</p>
+            </div>
+
+            <!-- Tax Mode -->
+            <div>
+              <label class="block font-bold text-slate-700 mb-1.5">Tax Calculation Mode</label>
+              <div class="grid grid-cols-2 gap-3">
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-400 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                  <input type="radio" name="gst-mode" id="gst-mode-inclusive" value="true" checked onchange="updateGstPreview()" class="mt-0.5 accent-[#184737]">
+                  <div>
+                    <p class="font-bold text-slate-900">GST Inclusive</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Tax is inside the selling price (matches your Tax Invoice: ₹710 stays ₹710.00).</p>
+                  </div>
+                </label>
+                <label class="flex items-start gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:border-emerald-400 transition has-[:checked]:border-emerald-600 has-[:checked]:bg-emerald-50/50">
+                  <input type="radio" name="gst-mode" id="gst-mode-exclusive" value="false" onchange="updateGstPreview()" class="mt-0.5 accent-[#184737]">
+                  <div>
+                    <p class="font-bold text-slate-900">GST Exclusive</p>
+                    <p class="text-[10px] text-slate-500 mt-0.5">Tax is added on top of the selling price at billing.</p>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- GSTIN -->
+            <div>
+              <label for="gstin-input" class="block font-bold text-slate-700 mb-1.5">Store GSTIN</label>
+              <input id="gstin-input" type="text" maxlength="20" value="32ACQFA5917N1ZY" oninput="updateGstPreview()" placeholder="e.g. 32ACQFA5917N1ZY" class="w-full px-3 py-2.5 text-sm font-mono font-semibold uppercase border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+              <button type="button" onclick="loadGstSettings()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold transition">
+                Reset
+              </button>
+              <button type="button" id="btn-save-gst" onclick="saveGstSettings()" class="px-5 py-2.5 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold shadow-xs flex items-center gap-2 transition">
+                <i class="fa-solid fa-floppy-disk"></i> Save GST Settings
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Live Thermal Receipt Preview -->
+        <div class="col-span-12 lg:col-span-5">
+          <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-3">Live Tax Invoice Preview (Sample ₹710)</p>
+            <div class="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-5 font-mono text-xs text-slate-800 space-y-2">
+              <div class="text-center border-b border-slate-300 pb-2.5 space-y-0.5">
+                <p class="font-black text-sm tracking-tight">AYURGREEN SPICES &amp; HERBALS</p>
+                <p class="text-[10px] text-slate-600">14TH MILE, ADIMALY 685561</p>
+                <p class="text-[10px] font-bold">GSTIN : <span id="pv-gstin">32ACQFA5917N1ZY</span></p>
+                <p class="text-[11px] font-bold underline mt-1">TAX INVOICE</p>
+              </div>
+              <div class="flex justify-between text-[11px] border-b border-slate-300 pb-2">
+                <span>Item (Tax <span id="pv-tax-pct">5</span>%)</span>
+                <span>₹710.00</span>
+              </div>
+              <div class="space-y-1 text-[11px] pt-1">
+                <div class="flex justify-between"><span>TOTAL :</span><span class="font-bold">₹710.00</span></div>
+                <div class="flex justify-between text-slate-600"><span>CGST (<span id="pv-half-pct-1">2.5</span>%) :</span><span id="pv-cgst">16.91</span></div>
+                <div class="flex justify-between text-slate-600"><span>SGST (<span id="pv-half-pct-2">2.5</span>%) :</span><span id="pv-sgst">16.91</span></div>
+                <div class="flex justify-between font-bold border-t border-slate-300 pt-1"><span>TOTAL TAX :</span><span id="pv-total-tax">33.81</span></div>
+              </div>
+              <div class="flex justify-between text-sm font-black border-t-2 border-slate-800 pt-2">
+                <span>Grand Total:</span>
+                <span id="pv-grand-total">710.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function showBanner(msg, type) {
+      const el = document.getElementById('gst-status-banner');
+      if (!el) return;
+      el.className = type === 'success'
+        ? 'px-4 py-3 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900'
+        : 'px-4 py-3 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-800';
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function setGstPreset(val) {
+      const inp = document.getElementById('gst-rate-input');
+      if (inp) inp.value = String(val);
+      updateGstPreview();
+    }
+
+    function roundHalfUp(num) {
+      return Math.floor(num * 100 + 0.5000001) / 100;
+    }
+
+    function updateGstPreview() {
+      const rate = Math.max(0, Math.min(100, parseFloat(document.getElementById('gst-rate-input')?.value || '0') || 0));
+      const inclusive = document.getElementById('gst-mode-inclusive')?.checked !== false;
+      const gstin = (document.getElementById('gstin-input')?.value || '').trim().toUpperCase() || '—';
+      const base = 710;
+
+      let totalTax = 0, cgst = 0, sgst = 0, grand = base;
+      if (rate > 0) {
+        if (inclusive) {
+          totalTax = roundHalfUp(base * rate / (100 + rate));
+          cgst = roundHalfUp(totalTax / 2);
+          sgst = roundHalfUp(totalTax / 2);
+          grand = base;
+        } else {
+          totalTax = roundHalfUp(base * rate / 100);
+          cgst = roundHalfUp(totalTax / 2);
+          sgst = roundHalfUp(totalTax - cgst);
+          grand = roundHalfUp(base + totalTax);
+        }
+      }
+
+      document.getElementById('pv-gstin').textContent = gstin;
+      document.getElementById('pv-tax-pct').textContent = Number(rate.toFixed(2));
+      document.getElementById('pv-half-pct-1').textContent = Number((rate / 2).toFixed(2));
+      document.getElementById('pv-half-pct-2').textContent = Number((rate / 2).toFixed(2));
+      document.getElementById('pv-cgst').textContent = cgst.toFixed(2);
+      document.getElementById('pv-sgst').textContent = sgst.toFixed(2);
+      document.getElementById('pv-total-tax').textContent = totalTax.toFixed(2);
+      document.getElementById('pv-grand-total').textContent = grand.toFixed(2);
+    }
+
+    async function loadGstSettings() {
+      try {
+        const res = await fetch('/api/v1/operations/settings', { credentials: 'same-origin' });
+        if (!res.ok) {
+          showBanner(`Unable to load GST settings (HTTP ${res.status}).`, 'error');
+          return;
+        }
+        const cfg = await res.json();
+        document.getElementById('gst-rate-input').value = Number(cfg.gst_rate_percent ?? 5);
+        document.getElementById(cfg.gst_inclusive === false ? 'gst-mode-exclusive' : 'gst-mode-inclusive').checked = true;
+        document.getElementById('gstin-input').value = cfg.gstin || '32ACQFA5917N1ZY';
+        updateGstPreview();
+      } catch (e) {
+        showBanner('Network error while loading GST settings.', 'error');
+      }
+    }
+
+    async function saveGstSettings() {
+      const rate = parseFloat(document.getElementById('gst-rate-input')?.value || '0');
+      if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
+        showBanner('GST percentage must be between 0 and 100.', 'error');
+        return;
+      }
+      const btn = document.getElementById('btn-save-gst');
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetch('/api/v1/operations/settings', {
+          method: 'PATCH',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            gst_rate_percent: rate,
+            gst_inclusive: document.getElementById('gst-mode-inclusive')?.checked !== false,
+            gstin: (document.getElementById('gstin-input')?.value || '').trim().toUpperCase() || null,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBanner(data.detail || `Failed to save GST settings (HTTP ${res.status}).`, 'error');
+          return;
+        }
+        updateGstPreview();
+        showBanner(`GST settings saved! Billing will now calculate ${Number(data.gst_rate_percent)}% (${data.gst_inclusive ? 'Inclusive' : 'Exclusive'}) GST.`, 'success');
+      } catch (e) {
+        showBanner('Network error while saving GST settings.', 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadGstSettings);
+  </script>
+</body>
+</html>

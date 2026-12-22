@@ -111,9 +111,9 @@
             <i class="fa-solid fa-chart-line w-4 text-center text-slate-400"></i>
             <span>Staff performance</span>
           </a>
-          <a href="#" onclick="return false;" aria-disabled="true" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
-            <i class="fa-solid fa-gear w-4 text-center text-slate-400"></i>
-            <span>Settings</span>
+          <a href="/super-admin/settings" class="flex items-center gap-3 px-3 py-2 rounded-xl transition {{ 'bg-[#1d5341] text-white font-semibold shadow-xs' if active_tab == 'super-admin-settings' else 'text-slate-300 hover:bg-[#1a4939] hover:text-white' }}">
+            <i class="fa-solid fa-gear w-4 text-center {{ 'text-emerald-400' if active_tab == 'super-admin-settings' else 'text-slate-400' }}"></i>
+            <span>Settings (GST)</span>
           </a>
           <a href="#" onclick="return false;" aria-disabled="true" class="flex items-center gap-3 px-3 py-2 rounded-xl text-slate-300 hover:bg-[#1a4939] hover:text-white transition">
             <i class="fa-regular fa-circle-question w-4 text-center text-slate-400"></i>

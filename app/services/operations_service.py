@@ -57,6 +57,12 @@ async def update_branch_settings(
         setting.default_location = data.default_location
     if data.numbering_series_prefix is not None:
         setting.numbering_series_prefix = data.numbering_series_prefix
+    if data.gst_rate_percent is not None:
+        setting.gst_rate_percent = data.gst_rate_percent
+    if data.gst_inclusive is not None:
+        setting.gst_inclusive = data.gst_inclusive
+    if data.gstin is not None:
+        setting.gstin = data.gstin.strip() or None
     
     setting.updated_by = user_id
     await db.commit()

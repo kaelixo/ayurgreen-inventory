@@ -67,6 +67,17 @@ async def lifespan(app: FastAPI):
                 await conn.exec_driver_sql("ALTER TABLE products ADD COLUMN default_selling_price NUMERIC(12, 2)")
         except Exception:
             pass
+        try:
+            bs_cols = (await conn.exec_driver_sql("PRAGMA table_info(branch_settings)")).fetchall()
+            bs_names = {row[1] for row in bs_cols}
+            if "gst_rate_percent" not in bs_names:
+                await conn.exec_driver_sql("ALTER TABLE branch_settings ADD COLUMN gst_rate_percent NUMERIC(5, 2) NOT NULL DEFAULT 5.00")
+            if "gst_inclusive" not in bs_names:
+                await conn.exec_driver_sql("ALTER TABLE branch_settings ADD COLUMN gst_inclusive BOOLEAN NOT NULL DEFAULT 1")
+            if "gstin" not in bs_names:
+                await conn.exec_driver_sql("ALTER TABLE branch_settings ADD COLUMN gstin VARCHAR(20) DEFAULT '32ACQFA5917N1ZY'")
+        except Exception:
+            pass
 
     # 2. Seed Roles, Permissions, and Default Launch Units
     async with AsyncSessionLocal() as session:
@@ -824,6 +835,16 @@ async def serve_super_admin_stock_valuation(request: Request, db: AsyncSession =
         "stock_valuation.html",
         "super-admin-dashboard",
         "Stock Value at Cost - Ayurgreen Spices & Herbals"
+    )
+
+@app.get("/super-admin/settings", include_in_schema=False)
+async def serve_super_admin_settings(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "super_admin_settings.html",
+        "super-admin-settings",
+        "GST & Settings - Super Admin - Ayurgreen Spices & Herbals"
     )
 
 @app.get("/admin/users/create", include_in_schema=False)
