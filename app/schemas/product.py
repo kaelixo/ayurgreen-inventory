@@ -35,6 +35,11 @@ class ProductUpdate(BaseModel):
     brand: Optional[str] = None
     description: Optional[str] = None
     category_id: Optional[uuid.UUID] = None
+    pack_size: Optional[Decimal] = Field(default=None, gt=Decimal("0.0000"))
+    net_content_unit_id: Optional[uuid.UUID] = None
+    stock_unit_id: Optional[uuid.UUID] = None
+    is_batch_tracked: Optional[bool] = None
+    is_expiry_tracked: Optional[bool] = None
     reorder_level: Optional[Decimal] = None
     default_selling_price: Optional[Decimal] = Field(default=None, ge=Decimal("0.00"))
     tax_code: Optional[str] = None
