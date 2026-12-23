@@ -202,11 +202,13 @@
           <table class="w-full text-left text-sm text-slate-700">
             <thead>
               <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold text-xs uppercase tracking-wider">
+                <th class="py-3 px-3 text-center w-12">#</th>
                 <th class="py-3 px-4">Product / SKU</th>
                 <th class="py-3 px-4">Batch / Expiry</th>
                 <th class="py-3 px-4">Selling price</th>
                 <th class="py-3 px-4">On hand</th>
                 <th class="py-3 px-4">Status</th>
+                <th class="py-3 px-4 text-right">Actions</th>
               </tr>
             </thead>
             <tbody id="product-master-tbody" class="divide-y divide-slate-100">
@@ -215,9 +217,22 @@
           </table>
         </div>
 
-        <p id="pm-footer-summary" class="text-xs text-slate-500 font-medium">
-          0 records · Exact pack, batch and selling price stay visible.
-        </p>
+        <!-- Pagination & Summary Bar -->
+        <div id="pm-pagination-bar" class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <div class="flex items-center gap-3 text-xs text-slate-500 font-medium">
+            <p id="pm-footer-summary">0 records · Exact pack, batch and selling price stay visible.</p>
+            <label class="inline-flex items-center gap-1.5 text-xs text-slate-500">
+              <span>Show</span>
+              <select id="pm-page-size" onchange="changeProductPageSize(this.value)" class="px-2 py-1 border border-slate-200 rounded-lg bg-white text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                <option value="10">10</option>
+                <option value="25" selected>25</option>
+                <option value="50">50</option>
+                <option value="100">100</option>
+              </select>
+            </label>
+          </div>
+          <div id="pm-pagination-controls" class="flex items-center gap-1 flex-wrap"></div>
+        </div>
 
         <!-- Informational Banner matching Figma -->
         <div class="bg-blue-50/80 border border-blue-200 rounded-xl p-4 flex items-start gap-3.5 text-blue-950 shadow-2xs">
@@ -1544,12 +1559,66 @@
     });
   }
 
+  let pmCurrentPage = 1;
+  let pmPageSize = 25;
+  let pmLastQuery = '';
+
+  function changeProductPageSize(val) {
+    pmPageSize = Math.max(1, parseInt(val, 10) || 25);
+    pmCurrentPage = 1;
+    renderProductMasterTable(document.getElementById('pm-search-input')?.value || pmLastQuery);
+  }
+
+  function goToProductPage(page) {
+    pmCurrentPage = Math.max(1, parseInt(page, 10) || 1);
+    renderProductMasterTable(document.getElementById('pm-search-input')?.value || pmLastQuery);
+    const tbl = document.getElementById('product-master-tbody');
+    if (tbl) tbl.closest('.bg-white')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function renderProductPagination(totalItems, totalPages, startIdx, endIdx) {
+    const wrap = document.getElementById('pm-pagination-controls');
+    if (!wrap) return;
+    if (totalItems === 0 || totalPages <= 1) {
+      wrap.innerHTML = '';
+      return;
+    }
+
+    const btnCls = (active, disabled) => active
+      ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-[#184737] text-white border border-[#184737]'
+      : disabled
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-50 text-slate-300 border border-slate-200 cursor-not-allowed'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-200 hover:bg-emerald-50 hover:border-emerald-300 transition';
+
+    const pages = [];
+    const delta = 1;
+    const left = Math.max(1, pmCurrentPage - delta);
+    const right = Math.min(totalPages, pmCurrentPage + delta);
+    if (left > 1) pages.push(1);
+    if (left > 2) pages.push('...');
+    for (let i = left; i <= right; i++) pages.push(i);
+    if (right < totalPages - 1) pages.push('...');
+    if (right < totalPages) pages.push(totalPages);
+
+    wrap.innerHTML =
+      `<button type="button" ${pmCurrentPage === 1 ? 'disabled' : ''} onclick="goToProductPage(${pmCurrentPage - 1})" class="${btnCls(false, pmCurrentPage === 1)}"><i class="fa-solid fa-chevron-left text-[10px] mr-1"></i>Prev</button>` +
+      pages.map(pg => pg === '...'
+        ? `<span class="px-1.5 text-xs text-slate-400 font-bold">…</span>`
+        : `<button type="button" onclick="goToProductPage(${pg})" class="${btnCls(pg === pmCurrentPage, false)}">${pg}</button>`
+      ).join('') +
+      `<button type="button" ${pmCurrentPage === totalPages ? 'disabled' : ''} onclick="goToProductPage(${pmCurrentPage + 1})" class="${btnCls(false, pmCurrentPage === totalPages)}">Next<i class="fa-solid fa-chevron-right text-[10px] ml-1"></i></button>`;
+  }
+
   function renderProductMasterTable(filterQuery = '') {
     const tbody = document.getElementById('product-master-tbody');
     if (!tbody) return;
 
     const allProducts = getAllProducts();
     const query = (filterQuery || '').trim().toLowerCase();
+    if (query !== pmLastQuery) {
+      pmLastQuery = query;
+      pmCurrentPage = 1;
+    }
 
     const filtered = allProducts.filter(p =>
       !query ||
@@ -1558,39 +1627,56 @@
       (p.category && p.category.toLowerCase().includes(query))
     );
 
+    const totalItems = filtered.length;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pmPageSize));
+    if (pmCurrentPage > totalPages) pmCurrentPage = totalPages;
+    const startIdx = (pmCurrentPage - 1) * pmPageSize;
+    const endIdx = Math.min(startIdx + pmPageSize, totalItems);
+    const pageItems = filtered.slice(startIdx, endIdx);
+
     const countBadge = document.getElementById('pm-records-count-badge');
-    if (countBadge) countBadge.innerText = `${filtered.length} records`;
+    if (countBadge) {
+      countBadge.innerText = totalItems === 0
+        ? '0 products'
+        : `Showing ${startIdx + 1}–${endIdx} of ${totalItems} products`;
+    }
 
     const footerSummary = document.getElementById('pm-footer-summary');
-    if (footerSummary) footerSummary.innerText = `${filtered.length} records · Exact pack, batch and selling price stay visible.`;
+    if (footerSummary) {
+      footerSummary.innerText = totalItems === 0
+        ? '0 products · Exact pack, batch and selling price stay visible.'
+        : `Showing ${startIdx + 1}–${endIdx} of ${totalItems} products (Page ${pmCurrentPage} of ${totalPages})`;
+    }
 
     const kpiCount = document.getElementById('stat-products-count');
     if (kpiCount) kpiCount.innerText = allProducts.length;
 
-    if (filtered.length === 0) {
+    if (totalItems === 0) {
       const emptyTitle = query ? `No products match "${filterQuery}"` : 'No products in catalog yet';
       const emptySub = query
         ? 'Try another search term or click "+ New Product" to add it.'
         : 'Create a category first, then click "+ New Product" to add your first product.';
       tbody.innerHTML = `
         <tr>
-          <td colspan="5" class="py-10 text-center text-slate-400">
+          <td colspan="7" class="py-10 text-center text-slate-400">
             <i class="fa-solid fa-box-open text-3xl text-slate-300 block mb-2"></i>
             <p class="font-bold text-slate-700">${emptyTitle}</p>
             <p class="text-xs text-slate-400 mt-1">${emptySub}</p>
           </td>
         </tr>
       `;
+      renderProductPagination(0, 1, 0, 0);
       return;
     }
 
     if (!selectedProductSku || !filtered.some(p => p.sku === selectedProductSku)) {
-      const first = filtered[0];
+      const first = pageItems[0] || filtered[0];
       selectedProductSku = first.sku;
       selectProductDetail(first.name, first.sku, first.pack, first.stock, first.price, first.oldPrice, first.category, first.validBatches);
     }
 
-    tbody.innerHTML = filtered.map(p => {
+    tbody.innerHTML = pageItems.map((p, idx) => {
+      const rowNum = startIdx + idx + 1;
       const isSelected = (p.sku === selectedProductSku);
       const rowHighlight = isSelected
         ? 'bg-emerald-50/70 hover:bg-emerald-50 border-l-4 border-l-emerald-600'
@@ -1598,6 +1684,7 @@
 
       return `
         <tr class="${rowHighlight} cursor-pointer transition" onclick="handleProductRowClick('${p.sku}')">
+          <td class="py-3.5 px-3 text-center font-mono text-xs font-bold text-slate-400">${rowNum}</td>
           <td class="py-3.5 px-4">
             <span class="font-extrabold text-slate-900">${p.name}</span>
             <span class="block text-xs text-slate-500 font-mono">${p.sku} · ${p.categoryCode || '-'}</span>
@@ -1620,9 +1707,24 @@
             </span>
             <span class="block text-[11px] text-slate-400 mt-0.5">${p.statusSub}</span>
           </td>
+          <td class="py-3.5 px-4 text-right whitespace-nowrap">
+            <div class="inline-flex items-center gap-1">
+              <button type="button" title="View" onclick="event.stopPropagation(); selectedProductSku='${p.sku}'; viewSelectedProduct();" class="px-2 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-[11px] font-bold transition">
+                <i class="fa-regular fa-eye"></i>
+              </button>
+              <button type="button" title="Edit" onclick="event.stopPropagation(); selectedProductSku='${p.sku}'; editSelectedProduct();" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-bold transition">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button type="button" title="Delete" onclick="event.stopPropagation(); selectedProductSku='${p.sku}'; deleteSelectedProduct();" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold transition">
+                <i class="fa-solid fa-trash"></i>
+              </button>
+            </div>
+          </td>
         </tr>
       `;
     }).join('');
+
+    renderProductPagination(totalItems, totalPages, startIdx, endIdx);
   }
 
   function handleProductRowClick(sku) {
