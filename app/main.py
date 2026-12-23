@@ -89,6 +89,8 @@ async def lifespan(app: FastAPI):
             ("CARTON", "Carton", "COUNT", 0),
             ("KG", "Kilogram", "WEIGHT", 3),
             ("G", "Gram", "WEIGHT", 2),
+            ("ML", "Millilitre", "VOLUME", 2),
+            ("L", "Litre", "VOLUME", 3),
             ("PCS", "Pieces", "COUNT", 0),
         ]
         for code, name, dim, prec in units_seed:
