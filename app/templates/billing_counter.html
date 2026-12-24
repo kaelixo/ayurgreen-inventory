@@ -276,6 +276,50 @@
           </div>
         </div>
 
+        <!-- Guide / Assigned Staff Name (Available for EVERY kind of bill) -->
+        <div class="p-3 rounded-xl bg-sky-50/70 border border-sky-200 flex items-center gap-3 flex-wrap">
+          <div class="flex items-center gap-2 shrink-0">
+            <div class="w-7 h-7 rounded-lg bg-sky-100 text-sky-800 flex items-center justify-center text-xs">
+              <i class="fa-solid fa-user-tie"></i>
+            </div>
+            <label for="bill-guide-name" class="text-xs font-bold text-sky-950">Guide Name</label>
+          </div>
+          <input id="bill-guide-name" type="text" oninput="syncManualDriverHeader()" placeholder="Type guide / assigned staff name (optional)..." class="flex-1 min-w-[200px] px-3 py-2 text-xs font-semibold border border-sky-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
+        </div>
+
+        <!-- Manual Driver Panel (Shown when "Driver" button is clicked) -->
+        <div id="manual-driver-panel" class="hidden p-4 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <p class="text-xs font-bold text-emerald-950 flex items-center gap-1.5">
+                <i class="fa-solid fa-id-card text-emerald-700"></i> Driver Details (For Driver Incentive)
+              </p>
+              <p class="text-[11px] text-emerald-800 mt-0.5">Select a registered driver from the dropdown or type a driver's name manually.</p>
+            </div>
+            <button type="button" onclick="closeManualDriverPanel()" class="px-2 py-1 text-xs font-bold text-emerald-800 hover:bg-emerald-100 rounded-lg">×</button>
+          </div>
+          <div>
+            <label for="manual-driver-select" class="block text-[10px] font-bold text-emerald-900 uppercase mb-1">Registered Driver (Dropdown)</label>
+            <select id="manual-driver-select" onchange="applyRegisteredDriverSelection(this.value)" class="w-full px-3 py-2 text-xs font-semibold border border-emerald-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="">-- Select registered driver or type below --</option>
+            </select>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div>
+              <label for="manual-driver-name" class="block text-[10px] font-bold text-emerald-900 uppercase mb-1">Driver Name *</label>
+              <input id="manual-driver-name" type="text" oninput="syncManualDriverHeader()" placeholder="Type driver name" class="w-full px-3 py-2 text-xs font-semibold border border-emerald-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label for="manual-driver-id" class="block text-[10px] font-bold text-emerald-900 uppercase mb-1">Driver ID / Mobile</label>
+              <input id="manual-driver-id" type="text" oninput="syncManualDriverHeader()" placeholder="e.g. DRV-01 / 98xxxx" class="w-full px-3 py-2 text-xs border border-emerald-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+            <div>
+              <label for="manual-driver-vehicle" class="block text-[10px] font-bold text-emerald-900 uppercase mb-1">Vehicle Number</label>
+              <input id="manual-driver-vehicle" type="text" oninput="syncManualDriverHeader()" placeholder="e.g. KL-06-A-1234" class="w-full px-3 py-2 text-xs font-mono uppercase border border-emerald-200 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+            </div>
+          </div>
+        </div>
+
         <p class="text-[11px] text-slate-400">Paid bill is sent on WhatsApp only after payment confirmation.</p>
 
         <div class="flex items-center justify-between gap-3 pt-3 border-t border-slate-100 flex-wrap">
@@ -288,6 +332,9 @@
             </button>
             <button onclick="resetToDirectWalkIn();" class="px-3.5 py-2 bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-emerald-800 text-xs font-bold rounded-xl transition shadow-2xs">
               Walk-in / No driver
+            </button>
+            <button id="btn-manual-driver" type="button" onclick="toggleManualDriverPanel();" class="px-3.5 py-2 bg-teal-50 border border-teal-300 hover:bg-teal-100 text-teal-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
+              <i class="fa-solid fa-id-card text-[11px]"></i> Driver
             </button>
             <button id="btn-sample-mode" type="button" onclick="toggleSampleBillingMode()" class="px-3.5 py-2 bg-purple-50 border border-purple-300 hover:bg-purple-100 text-purple-900 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
               <i class="fa-solid fa-flask text-[11px]"></i> Sample Product (Staff)
@@ -835,6 +882,9 @@
   function resetToDirectWalkIn() {
     currentSelectedGroup = null;
     currentSelectedOrderId = 'COUNTER-BILL';
+    closeManualDriverPanel(true);
+    const guideInp = document.getElementById('bill-guide-name');
+    if (guideInp) guideInp.value = '';
     document.querySelectorAll('.group-item').forEach(card => {
       card.classList.remove('border-2', 'border-emerald-600', 'bg-emerald-50/30');
       card.classList.add('border', 'border-slate-200', 'bg-white');
@@ -883,19 +933,30 @@
       try {
         const custName = (document.getElementById('cust-name')?.value || '').trim() || 'Walk-in Customer';
         const custPhone = (document.getElementById('cust-phone')?.value || '').trim() || '-';
+        const manualDrvName = (document.getElementById('manual-driver-name')?.value || '').trim();
+        const manualDrvId = (document.getElementById('manual-driver-id')?.value || '').trim();
+        const manualDrvVehicle = (document.getElementById('manual-driver-vehicle')?.value || '').trim().toUpperCase();
+        const typedGuide = (document.getElementById('bill-guide-name')?.value || '').trim();
+        const hasManualDrv = !currentSelectedGroup && manualDrvName.length > 0;
         const disc = computeBillDiscount(subtotal);
         const billToCash = {
           customer: `${custName} · ${custPhone}`,
           customerName: custName,
           phone: custPhone,
-          customerLabel: currentSelectedGroup ? `Visit ${currentSelectedGroup.code} · ${currentSelectedGroup.vehicle}` : 'Counter B01 · Direct walk-in bill',
-          visit: currentSelectedGroup ? `Visit ${currentSelectedGroup.code}` : 'Direct Counter',
-          visitDriver: currentSelectedGroup ? `${currentSelectedGroup.code} · ${currentSelectedGroup.driver}` : 'Direct Walk-in',
-          driver: currentSelectedGroup ? `${currentSelectedGroup.driver} · ${currentSelectedGroup.vehicle}` : 'Counter B01 (Walk-in)',
-          driverName: currentSelectedGroup ? currentSelectedGroup.driver : 'Walk-in',
-          driverId: currentSelectedGroup ? (currentSelectedGroup.driverId || '-') : 'WALK-IN',
+          customerLabel: currentSelectedGroup
+            ? `Visit ${currentSelectedGroup.code} · ${currentSelectedGroup.vehicle}`
+            : (hasManualDrv ? `Driver Bill · ${manualDrvVehicle || manualDrvName}` : 'Counter B01 · Direct walk-in bill'),
+          visit: currentSelectedGroup ? `Visit ${currentSelectedGroup.code}` : (hasManualDrv ? 'Manual Driver' : 'Direct Counter'),
+          visitDriver: currentSelectedGroup
+            ? `${currentSelectedGroup.code} · ${currentSelectedGroup.driver}`
+            : (hasManualDrv ? `Driver · ${manualDrvName}` : 'Direct Walk-in'),
+          driver: currentSelectedGroup
+            ? `${currentSelectedGroup.driver} · ${currentSelectedGroup.vehicle}`
+            : (hasManualDrv ? `${manualDrvName}${manualDrvVehicle ? ' · ' + manualDrvVehicle : ''}` : 'Counter B01 (Walk-in)'),
+          driverName: currentSelectedGroup ? currentSelectedGroup.driver : (hasManualDrv ? manualDrvName : 'Walk-in'),
+          driverId: currentSelectedGroup ? (currentSelectedGroup.driverId || '-') : (hasManualDrv ? (manualDrvId || 'MANUAL-DRV') : 'WALK-IN'),
           group: currentSelectedGroup ? currentSelectedGroup.code : 'COUNTER',
-          guide: currentSelectedGroup && currentSelectedGroup.staff ? currentSelectedGroup.staff : 'Counter B01',
+          guide: typedGuide || (currentSelectedGroup && currentSelectedGroup.staff ? currentSelectedGroup.staff : 'Counter B01'),
           discountType: disc.discountValue > 0 ? disc.mode : 'NONE',
           discountValue: disc.discountValue,
           entry_staffName: currentSelectedGroup && currentSelectedGroup.entryStaff ? currentSelectedGroup.entryStaff : '',
@@ -1022,6 +1083,85 @@
   }
 
   document.addEventListener('DOMContentLoaded', loadBillingGstConfig);
+
+  let registeredDriversCache = [];
+
+  function collectRegisteredDrivers() {
+    const map = new Map();
+    const addDrv = (name, id, vehicle) => {
+      const cleanName = String(name || '').trim();
+      if (!cleanName || ['walk-in', 'walkin', 'counter b01 (walk-in)', 'unknown driver', '-'].includes(cleanName.toLowerCase())) return;
+      const cleanId = String(id || '').trim();
+      const cleanVeh = String(vehicle || '').trim().toUpperCase();
+      const key = `${cleanName.toLowerCase()}|${cleanVeh}`;
+      if (!map.has(key)) map.set(key, { name: cleanName, id: cleanId === 'WALK-IN' ? '' : cleanId, vehicle: cleanVeh });
+    };
+    try {
+      const visits = JSON.parse(localStorage.getItem('ayurgreen_entry_visits_v1') || '[]');
+      (Array.isArray(visits) ? visits : []).forEach(v => addDrv(v.driver, v.driverId || v.mobile, v.vehicle));
+    } catch (e) {}
+    (Array.isArray(sharedBills) ? sharedBills : []).forEach(b => addDrv(b.driverName, b.driverId, (b.driver || '').split('·')[1]));
+    registeredDriversCache = Array.from(map.values()).sort((a, b) => a.name.localeCompare(b.name));
+    const sel = document.getElementById('manual-driver-select');
+    if (sel) {
+      sel.innerHTML = `<option value="">-- Select registered driver or type below --</option>` +
+        registeredDriversCache.map((d, idx) =>
+          `<option value="${idx}">${d.name}${d.vehicle ? ' · ' + d.vehicle : ''}${d.id ? ' (' + d.id + ')' : ''}</option>`
+        ).join('');
+    }
+  }
+
+  function toggleManualDriverPanel() {
+    const panel = document.getElementById('manual-driver-panel');
+    if (!panel) return;
+    if (panel.classList.contains('hidden')) {
+      collectRegisteredDrivers();
+      panel.classList.remove('hidden');
+      document.getElementById('manual-driver-name')?.focus();
+    } else {
+      closeManualDriverPanel(false);
+    }
+  }
+
+  function closeManualDriverPanel(clearFields = false) {
+    const panel = document.getElementById('manual-driver-panel');
+    if (panel) panel.classList.add('hidden');
+    if (clearFields) {
+      const setVal = id => { const el = document.getElementById(id); if (el) el.value = ''; };
+      setVal('manual-driver-select');
+      setVal('manual-driver-name');
+      setVal('manual-driver-id');
+      setVal('manual-driver-vehicle');
+      syncManualDriverHeader();
+    }
+  }
+
+  function applyRegisteredDriverSelection(idxStr) {
+    if (idxStr === '' || idxStr == null) return;
+    const drv = registeredDriversCache[Number(idxStr)];
+    if (!drv) return;
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
+    setVal('manual-driver-name', drv.name);
+    setVal('manual-driver-id', drv.id);
+    setVal('manual-driver-vehicle', drv.vehicle);
+    syncManualDriverHeader();
+  }
+
+  function syncManualDriverHeader() {
+    const drvName = (document.getElementById('manual-driver-name')?.value || '').trim();
+    const drvVeh = (document.getElementById('manual-driver-vehicle')?.value || '').trim().toUpperCase();
+    const guideName = (document.getElementById('bill-guide-name')?.value || '').trim();
+    const driverEl = document.getElementById('cb-header-driver');
+    const staffEl = document.getElementById('cb-header-staff');
+    if (driverEl && !currentSelectedGroup) {
+      driverEl.innerText = drvName
+        ? `Driver: ${drvName}${drvVeh ? ' · ' + drvVeh : ''}`
+        : 'Counter B01 · Walk-in / Direct sale';
+    }
+    if (staffEl && guideName) {
+      staffEl.innerText = `Guide: ${guideName}`;
+    }
+  }
 
   function setDiscountMode(mode) {
     billingDiscountMode = mode === 'CASH' ? 'CASH' : 'PERCENT';
