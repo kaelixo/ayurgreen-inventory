@@ -12,6 +12,7 @@ ROLE_CODE_TO_LABEL: Dict[str, str] = {
     "GUIDE": "Guide",
     "DOCTOR": "Doctor",
     "ACCOUNTS": "Accounts",
+    "SHAREHOLDER": "Shareholder",
     "PURCHASE_MANAGER": "Purchase manager",
     "INVENTORY_STAFF": "Inventory staff",
     "BILLING_READER": "Billing reader",
@@ -35,6 +36,7 @@ ACCESS_SCOPE_MAP: Dict[str, str] = {
     "ENTRY_STAFF": "Entry & visits",
     "DELIVERY_STAFF": "Delivery & dispatch",
     "ACCOUNTS": "Payouts & ledger",
+    "SHAREHOLDER": "Share & income",
     "MANAGER": "Full management",
     "SUPER_ADMIN": "Full access",
 }
@@ -369,6 +371,8 @@ def can_access_path(
         return inc.get("view") == "Allowed"
     if clean == "/my-incentives" or clean.endswith("/my-incentives"):
         return True
+    if clean == "/shareholder" or clean.startswith("/shareholder/"):
+        return code in ("SHAREHOLDER", "SUPER_ADMIN")
 
     return False
 
@@ -415,6 +419,7 @@ def get_role_home_url(
         "SUPER_ADMIN": "/super-admin",
         "MANAGER": "/dashboard",
         "ACCOUNTS": "/accounts",
+        "SHAREHOLDER": "/shareholder",
         "ENTRY_STAFF": "/entry-visits",
         "GUIDE": "/assigned-staff",
         "BILLING_STAFF": "/billing",

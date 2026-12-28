@@ -89,6 +89,7 @@ ROLES_CONFIG = {
     "ENTRY_STAFF": [
         ("reports", ["view", "export"]),
     ],
+    "SHAREHOLDER": [],
     "GUIDE": [
         ("products", ["view"]),
         ("reports", ["view"]),

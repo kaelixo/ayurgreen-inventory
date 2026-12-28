@@ -20,6 +20,7 @@ from app.models.stock_control import (
 from app.models.migration import MigrationImportJob, MigrationStagingRow
 from app.models.sample import StaffSampleQuota, StaffSampleIssue
 from app.models.complimentary import ComplimentaryGiftIssue
+from app.models.shareholder import Shareholder
 from app.models.operations import (
     BranchSetting,
     InventoryPolicy,
@@ -51,6 +52,7 @@ __all__ = [
     "StaffSampleQuota",
     "StaffSampleIssue",
     "ComplimentaryGiftIssue",
+    "Shareholder",
     "BranchSetting",
     "InventoryPolicy",
     "DeviceProfile",

@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ title or 'Shareholders Management - Super Admin - Ayurgreen Spices & Herbals' }}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>body { font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif; }</style>
+</head>
+<body class="bg-[#eef3f0] text-slate-900 font-sans antialiased flex min-h-screen">
+
+  {% include "_super_admin_sidebar.html" %}
+
+  <main class="flex-1 min-w-0 flex flex-col">
+    <header class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between sticky top-0 z-10">
+      <div class="flex items-center gap-3">
+        <a href="/super-admin" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-left text-[11px]"></i> Back
+        </a>
+        <div class="text-xs text-slate-400 font-medium">
+          <a href="/super-admin" class="hover:text-slate-700">Super Admin</a>
+          <span class="mx-1.5">/</span>
+          <span class="text-slate-800 font-bold">Shareholders</span>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="/shareholder" target="_blank" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i> Shareholder View
+        </a>
+        <button type="button" onclick="openCreateShareholderModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+          <i class="fa-solid fa-plus text-[11px]"></i> Add Shareholder
+        </button>
+      </div>
+    </header>
+
+    <div class="p-8 space-y-6 max-w-7xl w-full mx-auto">
+      <div class="flex items-start justify-between flex-wrap gap-3">
+        <div>
+          <h1 class="text-2xl font-black text-slate-900 tracking-tight">Shareholders Management</h1>
+          <p class="text-xs text-slate-500 mt-1">Create shareholder accounts, record investment amounts, set share percentages, and grant or revoke dashboard access.</p>
+        </div>
+        <div class="flex items-center gap-1.5 bg-white p-1 rounded-xl border border-slate-200 shadow-2xs text-xs">
+          <button type="button" id="sh-period-today" onclick="setShPeriod('today')" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition">Today</button>
+          <button type="button" id="sh-period-month" onclick="setShPeriod('month')" class="px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition">This Month</button>
+          <button type="button" id="sh-period-all" onclick="setShPeriod('all')" class="px-3 py-1.5 rounded-lg font-bold bg-[#184737] text-white transition">All Time</button>
+        </div>
+      </div>
+
+      <div id="sh-banner" class="hidden px-4 py-3 rounded-xl text-xs font-semibold border"></div>
+
+      <!-- 4 KPI Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-gradient-to-br from-emerald-50 via-white to-white p-5 rounded-2xl border border-emerald-200 border-t-4 border-t-emerald-600 shadow-sm">
+          <p class="text-[11px] font-bold text-emerald-800 uppercase tracking-wide">Total Shareholders</p>
+          <p id="sh-kpi-count" class="text-3xl font-black text-emerald-950 mt-2 font-mono">0</p>
+          <p class="text-[11px] text-emerald-700/80 mt-1">Active partner profiles</p>
+        </div>
+        <div class="bg-gradient-to-br from-sky-50 via-white to-white p-5 rounded-2xl border border-sky-200 border-t-4 border-t-sky-600 shadow-sm">
+          <p class="text-[11px] font-bold text-sky-800 uppercase tracking-wide">Total Investment</p>
+          <p id="sh-kpi-investment" class="text-3xl font-black text-sky-950 mt-2 font-mono">₹0</p>
+          <p class="text-[11px] text-sky-700/80 mt-1">Combined company contribution</p>
+        </div>
+        <div class="bg-gradient-to-br from-violet-50 via-white to-white p-5 rounded-2xl border border-violet-200 border-t-4 border-t-violet-600 shadow-sm">
+          <p class="text-[11px] font-bold text-violet-800 uppercase tracking-wide">Allocated Share %</p>
+          <p id="sh-kpi-percent" class="text-3xl font-black text-violet-950 mt-2 font-mono">0%</p>
+          <p class="text-[11px] text-violet-700/80 mt-1">Basis for dividing paid sales</p>
+        </div>
+        <div class="bg-gradient-to-br from-[#123b2c] via-[#184c39] to-[#1f6249] p-5 rounded-2xl border border-[#256f53] shadow-md">
+          <p class="text-[11px] font-bold text-emerald-200 uppercase tracking-wide">Total Paid Sales</p>
+          <p id="sh-kpi-sales" class="text-3xl font-black text-white mt-2 font-mono">₹0</p>
+          <p id="sh-kpi-sales-sub" class="text-[11px] text-emerald-100/85 mt-1">All time · divided by share %</p>
+        </div>
+      </div>
+
+      <!-- Shareholders Table -->
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-xs space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">Shareholders Register</h2>
+            <p class="text-[11px] text-slate-500 mt-0.5">Each shareholder logs in via <code>/login</code> and sees <strong>only their own Share % and Income</strong> when permitted.</p>
+          </div>
+          <span class="text-[11px] font-mono text-slate-500">Income = Total Paid Sales × Share % ÷ 100</span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 text-slate-500 uppercase tracking-wider text-[10px] border-b border-slate-200">
+              <tr>
+                <th class="py-3 px-4 font-bold">Shareholder / Login</th>
+                <th class="py-3 px-4 font-bold">Contact</th>
+                <th class="py-3 px-4 font-bold text-right">Investment (₹)</th>
+                <th class="py-3 px-4 font-bold text-right">Share %</th>
+                <th class="py-3 px-4 font-bold text-right">Share Income (₹)</th>
+                <th class="py-3 px-4 font-bold text-center">Dashboard Permission</th>
+                <th class="py-3 px-4 font-bold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="sh-tbody" class="divide-y divide-slate-100">
+              <tr><td colspan="7" class="py-10 text-center text-slate-400">Loading shareholders...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Create / Edit Shareholder Modal -->
+  <div id="sh-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="sh-modal-title" class="text-sm font-bold text-slate-900">Add Shareholder</h3>
+        <button type="button" onclick="closeShareholderModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 space-y-3 text-xs">
+        <input type="hidden" id="sh-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Full Name *</label>
+            <input id="sh-name" type="text" placeholder="e.g. Rajesh Nair" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Phone</label>
+            <input id="sh-phone" type="text" placeholder="e.g. 9847012345" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+          </div>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Email</label>
+          <input id="sh-email" type="email" placeholder="Optional email" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+        </div>
+        <div id="sh-creds-row" class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Login Username *</label>
+            <input id="sh-username" type="text" placeholder="e.g. rajesh_sh" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono">
+          </div>
+          <div>
+            <label id="sh-pass-label" class="block font-bold text-slate-700 mb-1">Password *</label>
+            <input id="sh-password" type="password" placeholder="Min 6 characters" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Investment / Share Amount (₹) *</label>
+            <input id="sh-investment" type="number" min="0" step="0.01" value="0" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono font-bold">
+          </div>
+          <div>
+            <label class="block font-bold text-slate-700 mb-1">Share Percentage (%)</label>
+            <input id="sh-percent" type="number" min="0" max="100" step="0.01" placeholder="Auto from investment" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white font-mono font-bold">
+          </div>
+        </div>
+        <div class="flex items-center justify-between gap-4 pt-1">
+          <label class="inline-flex items-center gap-2 font-semibold text-slate-700 cursor-pointer">
+            <input id="sh-auto-pct" type="checkbox" checked class="accent-[#184737]"> Auto-calculate % from total investment
+          </label>
+          <label class="inline-flex items-center gap-2 font-semibold text-emerald-800 cursor-pointer">
+            <input id="sh-can-view" type="checkbox" checked class="accent-[#184737]"> Allow Dashboard View
+          </label>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Notes</label>
+          <textarea id="sh-notes" rows="2" placeholder="Optional agreement/share notes" class="w-full px-3 py-2 border border-slate-200 rounded-xl bg-white"></textarea>
+        </div>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeShareholderModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700 hover:bg-slate-50">Cancel</button>
+        <button type="button" id="sh-save-btn" onclick="saveShareholderModal()" class="px-4 py-2 rounded-xl bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold transition">Save Shareholder</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Shareholder Modal -->
+  <div id="sh-delete-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl w-full max-w-md overflow-hidden">
+      <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+        <h3 id="sh-del-title" class="text-sm font-bold text-slate-900">Remove Shareholder?</h3>
+        <button type="button" onclick="closeShDeleteModal()" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-6 text-xs text-slate-600">
+        <p id="sh-del-msg">This removes the shareholder profile and deactivates their login account. Remaining shareholders' percentages will recalculate automatically.</p>
+      </div>
+      <div class="px-6 py-4 border-t border-slate-100 bg-slate-50 flex items-center justify-end gap-2">
+        <button type="button" onclick="closeShDeleteModal()" class="px-4 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold text-slate-700">Cancel</button>
+        <button type="button" id="sh-del-confirm" onclick="confirmDeleteShareholder()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">Remove</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let shPeriod = 'all';
+    let shList = [];
+    let pendingDeleteShId = null;
+
+    function fmtInr(v) {
+      return '₹' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showShBanner(msg, type) {
+      const el = document.getElementById('sh-banner');
+      if (!el) return;
+      el.className = type === 'success'
+        ? 'px-4 py-3 rounded-xl text-xs font-semibold border bg-emerald-50 border-emerald-200 text-emerald-900'
+        : 'px-4 py-3 rounded-xl text-xs font-semibold border bg-rose-50 border-rose-200 text-rose-800';
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function setShPeriod(p) {
+      shPeriod = p;
+      ['today', 'month', 'all'].forEach(k => {
+        const b = document.getElementById(`sh-period-${k}`);
+        if (!b) return;
+        b.className = k === p
+          ? 'px-3 py-1.5 rounded-lg font-bold bg-[#184737] text-white transition'
+          : 'px-3 py-1.5 rounded-lg font-bold text-slate-600 hover:bg-slate-50 transition';
+      });
+      loadShareholders();
+    }
+
+    async function loadShareholders() {
+      const tbody = document.getElementById('sh-tbody');
+      try {
+        const res = await fetch(`/api/v1/shareholders?period=${shPeriod}`, { credentials: 'same-origin' });
+        if (!res.ok) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-rose-600">Unable to load shareholders (HTTP ${res.status}).</td></tr>`;
+          return;
+        }
+        const data = await res.json();
+        shList = data.items || [];
+        document.getElementById('sh-kpi-count').textContent = data.total_shareholders || 0;
+        document.getElementById('sh-kpi-investment').textContent = fmtInr(data.total_investment);
+        document.getElementById('sh-kpi-percent').textContent = `${Number(data.total_share_percent || 0).toFixed(2)}%`;
+        document.getElementById('sh-kpi-sales').textContent = fmtInr(data.total_sales);
+        document.getElementById('sh-kpi-sales-sub').textContent = `${shPeriod === 'today' ? 'Today' : (shPeriod === 'month' ? 'This month' : 'All time')} · divided by share %`;
+
+        if (shList.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-12 text-center text-slate-400">No shareholders added yet. Click <strong>+ Add Shareholder</strong> to create one.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = shList.map(s => `
+          <tr class="hover:bg-slate-50/80 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-slate-900">${s.full_name}</div>
+              <div class="text-[11px] font-mono text-slate-400">@${s.username}</div>
+            </td>
+            <td class="py-3 px-4 text-slate-600">
+              <div>${s.phone || '—'}</div>
+              <div class="text-[11px] text-slate-400">${s.email || ''}</div>
+            </td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-slate-900">${fmtInr(s.investment_amount)}</td>
+            <td class="py-3 px-4 text-right font-mono font-bold text-violet-800">${Number(s.share_percent || 0).toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-mono font-black text-emerald-900">${fmtInr(s.income)}</td>
+            <td class="py-3 px-4 text-center">
+              <button type="button" onclick="toggleShPermission('${s.id}', ${!s.can_view_dashboard})" class="px-2.5 py-1 rounded-full text-[10px] font-bold border transition ${s.can_view_dashboard ? 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100' : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'}">
+                <i class="fa-solid ${s.can_view_dashboard ? 'fa-check' : 'fa-ban'} mr-1"></i>${s.can_view_dashboard ? 'Allowed' : 'Blocked'}
+              </button>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap">
+              <div class="inline-flex items-center gap-1">
+                <button type="button" title="Edit" onclick="openEditShareholderModal('${s.id}')" class="px-2 py-1 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-800 text-[11px] font-bold"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button type="button" title="Delete" onclick="openDeleteShareholderModal('${s.id}', '${s.full_name.replace(/'/g, '')}')" class="px-2 py-1 rounded-lg bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-[11px] font-bold"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+      } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-rose-600">Network error while loading shareholders.</td></tr>`;
+      }
+    }
+
+    function openCreateShareholderModal() {
+      document.getElementById('sh-modal-title').textContent = 'Add Shareholder';
+      document.getElementById('sh-id').value = '';
+      document.getElementById('sh-name').value = '';
+      document.getElementById('sh-phone').value = '';
+      document.getElementById('sh-email').value = '';
+      document.getElementById('sh-username').value = '';
+      document.getElementById('sh-username').readOnly = false;
+      document.getElementById('sh-password').value = '';
+      document.getElementById('sh-pass-label').textContent = 'Password *';
+      document.getElementById('sh-investment').value = '0';
+      document.getElementById('sh-percent').value = '';
+      document.getElementById('sh-auto-pct').checked = true;
+      document.getElementById('sh-can-view').checked = true;
+      document.getElementById('sh-notes').value = '';
+      document.getElementById('sh-modal').classList.remove('hidden');
+    }
+
+    function openEditShareholderModal(id) {
+      const s = shList.find(x => x.id === id);
+      if (!s) return;
+      document.getElementById('sh-modal-title').textContent = `Edit · ${s.full_name}`;
+      document.getElementById('sh-id').value = s.id;
+      document.getElementById('sh-name').value = s.full_name;
+      document.getElementById('sh-phone').value = s.phone || '';
+      document.getElementById('sh-email').value = s.email || '';
+      document.getElementById('sh-username').value = s.username;
+      document.getElementById('sh-username').readOnly = true;
+      document.getElementById('sh-password').value = '';
+      document.getElementById('sh-pass-label').textContent = 'Reset Password (Optional)';
+      document.getElementById('sh-investment').value = s.investment_amount;
+      document.getElementById('sh-percent').value = s.share_percent;
+      document.getElementById('sh-auto-pct').checked = false;
+      document.getElementById('sh-can-view').checked = !!s.can_view_dashboard;
+      document.getElementById('sh-notes').value = s.notes || '';
+      document.getElementById('sh-modal').classList.remove('hidden');
+    }
+
+    function closeShareholderModal() {
+      document.getElementById('sh-modal').classList.add('hidden');
+    }
+
+    async function saveShareholderModal() {
+      const id = document.getElementById('sh-id').value;
+      const name = document.getElementById('sh-name').value.trim();
+      const inv = parseFloat(document.getElementById('sh-investment').value || '0');
+      const pctRaw = document.getElementById('sh-percent').value.trim();
+      const autoPct = document.getElementById('sh-auto-pct').checked;
+      const canView = document.getElementById('sh-can-view').checked;
+      const pass = document.getElementById('sh-password').value;
+
+      if (!name) { showShBanner('Full name is required.', 'error'); return; }
+      const btn = document.getElementById('sh-save-btn');
+      btn.disabled = true;
+
+      try {
+        let res;
+        if (!id) {
+          const username = document.getElementById('sh-username').value.trim();
+          if (!username || pass.length < 6) {
+            showShBanner('Username and password (min 6 chars) are required.', 'error');
+            btn.disabled = false;
+            return;
+          }
+          res = await fetch('/api/v1/shareholders', {
+            method: 'POST',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              full_name: name,
+              username,
+              password: pass,
+              phone: document.getElementById('sh-phone').value.trim() || null,
+              email: document.getElementById('sh-email').value.trim() || null,
+              investment_amount: inv,
+              share_percent: (!autoPct && pctRaw !== '') ? Number(pctRaw) : null,
+              auto_calculate_percent: autoPct,
+              can_view_dashboard: canView,
+              notes: document.getElementById('sh-notes').value.trim() || null,
+            }),
+          });
+        } else {
+          const body = {
+            full_name: name,
+            phone: document.getElementById('sh-phone').value.trim() || null,
+            email: document.getElementById('sh-email').value.trim() || null,
+            investment_amount: inv,
+            auto_calculate_percent: autoPct,
+            can_view_dashboard: canView,
+            notes: document.getElementById('sh-notes').value.trim() || null,
+          };
+          if (!autoPct && pctRaw !== '') body.share_percent = Number(pctRaw);
+          if (pass.length > 0) body.new_password = pass;
+          res = await fetch(`/api/v1/shareholders/${id}`, {
+            method: 'PATCH',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(body),
+          });
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showShBanner(data.detail || 'Could not save shareholder.', 'error');
+          return;
+        }
+        closeShareholderModal();
+        showShBanner(`Shareholder "${data.full_name}" saved successfully!`, 'success');
+        await loadShareholders();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    async function toggleShPermission(id, allow) {
+      const res = await fetch(`/api/v1/shareholders/${id}`, {
+        method: 'PATCH',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ can_view_dashboard: allow }),
+      });
+      if (res.ok) {
+        showShBanner(`Dashboard access ${allow ? 'granted' : 'revoked'}.`, 'success');
+        await loadShareholders();
+      }
+    }
+
+    function openDeleteShareholderModal(id, name) {
+      pendingDeleteShId = id;
+      document.getElementById('sh-del-title').textContent = `Remove "${name}"?`;
+      document.getElementById('sh-delete-modal').classList.remove('hidden');
+    }
+
+    function closeShDeleteModal() {
+      pendingDeleteShId = null;
+      document.getElementById('sh-delete-modal').classList.add('hidden');
+    }
+
+    async function confirmDeleteShareholder() {
+      if (!pendingDeleteShId) return;
+      const res = await fetch(`/api/v1/shareholders/${pendingDeleteShId}`, { method: 'DELETE', credentials: 'same-origin' });
+      const data = await res.json().catch(() => ({}));
+      closeShDeleteModal();
+      if (!res.ok) { showShBanner(data.detail || 'Failed to remove shareholder.', 'error'); return; }
+      showShBanner(data.message || 'Shareholder removed.', 'success');
+      await loadShareholders();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadShareholders);
+  </script>
+</body>
+</html>

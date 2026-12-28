@@ -849,6 +849,27 @@ async def serve_super_admin_settings(request: Request, db: AsyncSession = Depend
         "GST & Settings - Super Admin - Ayurgreen Spices & Herbals"
     )
 
+@app.get("/super-admin/shareholders", include_in_schema=False)
+async def serve_super_admin_shareholders(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_super_admin_page(
+        request,
+        db,
+        "super_admin_shareholders.html",
+        "super-admin-shareholders",
+        "Shareholders Management - Super Admin - Ayurgreen Spices & Herbals"
+    )
+
+@app.get("/shareholder", include_in_schema=False)
+@app.get("/shareholder/dashboard", include_in_schema=False)
+async def serve_shareholder_dashboard(request: Request, db: AsyncSession = Depends(get_db)):
+    return await _render_manager_page(
+        request,
+        db,
+        "shareholder_dashboard.html",
+        "shareholder-dashboard",
+        "Shareholder Dashboard - Ayurgreen Spices & Herbals"
+    )
+
 @app.get("/admin/users/create", include_in_schema=False)
 @app.get("/super-admin/create-user", include_in_schema=False)
 async def serve_super_admin_create_user(request: Request, db: AsyncSession = Depends(get_db)):

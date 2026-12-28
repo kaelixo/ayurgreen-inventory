@@ -7,6 +7,7 @@ from app.api.v1.endpoints.stock_controls import router as stock_controls_router
 from app.api.v1.endpoints.migration import router as migration_router
 from app.api.v1.endpoints.reports import router as reports_router
 from app.api.v1.endpoints.operations import router as operations_router
+from app.api.v1.endpoints import shareholders
 
 api_router = APIRouter()
 api_router.include_router(cash_bills.router)
@@ -38,3 +39,6 @@ api_router.include_router(reports_router)
 
 # Gate G — Settings, Hardware, Operations & Cutover
 api_router.include_router(operations_router)
+
+# Shareholders Dashboard
+api_router.include_router(shareholders.router)
