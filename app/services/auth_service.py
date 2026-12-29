@@ -47,7 +47,7 @@ ROLES_CONFIG = {
         ("units", ["view", "create", "edit_draft", "export"]),
         ("products", ["view", "create", "edit_draft", "export"]),
         ("purchase_orders", ["view", "create", "edit_draft", "export"]),
-        ("receipts", ["view", "create", "edit_draft"]),
+        ("receipts", ["view", "create", "edit_draft", "approve", "post"]),
         ("stock_adjustments", ["view", "create", "edit_draft", "export"]),
         ("reports", ["view", "export"]),
     ],
