@@ -16,12 +16,20 @@ async def create_supplier(
     data: SupplierCreate,
     user_id: uuid.UUID
 ) -> Supplier:
-    # 1. Check code uniqueness
+    # 1. Check code uniqueness (if auto-generated SUP-XXXX collides with an inactive/existing row, advance sequence)
+    code_to_use = data.code
     existing_code = (await db.execute(
-        select(Supplier).where(Supplier.code == data.code)
+        select(Supplier).where(Supplier.code == code_to_use)
     )).scalar_one_or_none()
     if existing_code:
-        raise HTTPException(status_code=409, detail=f"Supplier with code '{data.code}' already exists.")
+        if code_to_use.startswith("SUP-") and code_to_use[4:].isdigit():
+            all_codes = set((await db.execute(select(Supplier.code))).scalars().all())
+            seq = 1
+            while f"SUP-{seq:04d}" in all_codes:
+                seq += 1
+            code_to_use = f"SUP-{seq:04d}"
+        else:
+            raise HTTPException(status_code=409, detail=f"Supplier with code '{data.code}' already exists.")
 
     # 2. Check normalized name uniqueness
     norm_name = normalize_text(data.name)
@@ -41,7 +49,7 @@ async def create_supplier(
             raise HTTPException(status_code=409, detail=f"Supplier with GST '{gst_clean}' already registered.")
 
     supplier = Supplier(
-        code=data.code,
+        code=code_to_use,
         name=data.name.strip(),
         normalized_name=norm_name,
         contact_person=data.contact_person,

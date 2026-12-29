@@ -174,6 +174,17 @@ DEFAULT_ROLE_MATRICES: Dict[str, List[Dict[str, str]]] = {
         {"module": "Users & permissions", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
         {"module": "Reports", "view": "Billing only", "createEdit": "Not applicable", "approve": "Not applicable", "export": "Not allowed"},
     ],
+    "SHAREHOLDER": [
+        {"module": "Inventory", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Purchases & suppliers", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Stock adjustments", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Billing", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Cash counter", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Delivery", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Incentives & accounts", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Users & roles", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+        {"module": "Reports", "view": "Not allowed", "createEdit": "Not allowed", "approve": "Not allowed", "export": "Not allowed"},
+    ],
 }
 
 
@@ -217,6 +228,7 @@ def get_primary_role_code(user: Any) -> str:
         "ENTRY_STAFF",
         "GUIDE",
         "DOCTOR",
+        "SHAREHOLDER",
         "BILLING_READER",
     ]
     for code in priority:

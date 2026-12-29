@@ -428,6 +428,9 @@ async def serve_manager_logout():
 @app.get("/", include_in_schema=False)
 @app.get("/dashboard", include_in_schema=False)
 async def serve_main_dashboard(request: Request, db: AsyncSession = Depends(get_db)):
+    current_user = await get_manager_from_cookie(request, db)
+    if current_user and get_primary_role_code(current_user) == "SHAREHOLDER":
+        return RedirectResponse(url="/shareholder", status_code=302)
     return await _render_manager_page(request, db, "main_dashboard.html", "dashboard", "Dashboard - Ayurgreen One Core")
 
 @app.get("/overview", include_in_schema=False)
