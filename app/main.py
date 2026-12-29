@@ -65,6 +65,8 @@ async def lifespan(app: FastAPI):
             col_names = {row[1] for row in cols}
             if "default_selling_price" not in col_names:
                 await conn.exec_driver_sql("ALTER TABLE products ADD COLUMN default_selling_price NUMERIC(12, 2)")
+            if "default_purchase_cost" not in col_names:
+                await conn.exec_driver_sql("ALTER TABLE products ADD COLUMN default_purchase_cost NUMERIC(12, 2)")
         except Exception:
             pass
         try:
