@@ -1,3 +1,4 @@
+from decimal import Decimal
 import uuid
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, Body, Depends, HTTPException, Query, status
@@ -8,9 +9,11 @@ from app.core.database import get_db
 from app.api.dependencies import get_current_user, require_permission
 from app.models.audit import AuditHistory
 from app.models.auth import User
+from app.models.batch import Batch
 from app.models.ledger import StockBalance, StockMovement
 from app.models.receipt import GoodsReceiptNote
 from app.schemas.receipt import GRNCreate, GRNOut, StockBalanceOut, StockMovementOut
+from app.services.ledger_service import post_stock_movement
 from app.services.receipt_service import (
     create_grn_draft, post_grn, get_grn_list, GRNLineInput
 )
@@ -154,19 +157,73 @@ async def delete_or_cancel_grn(
         await db.commit()
         return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": True, "message": f"Receipt {grn.grn_number} deleted."}
 
-    if grn.status == "CANCELLED":
-        return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": False, "message": f"Receipt {grn.grn_number} is already cancelled and retained for ledger audit history."}
+    # Reverse any un-reversed posted stock movements idempotently (works for both POSTED force-cancel and previously CANCELLED GRNs)
+    reversed_total = Decimal("0.0000")
+    for line in list(grn.lines or []):
+        rev_key = f"GRN-REV-{grn.id}-LINE-{line.id}"
+        already_rev = (await db.execute(
+            select(StockMovement.id).where(StockMovement.idempotency_key == rev_key)
+        )).scalar_one_or_none()
+        if already_rev:
+            continue
 
+        bal = (await db.execute(
+            select(StockBalance).where(
+                StockBalance.product_id == line.product_id,
+                StockBalance.batch_id == line.batch_id,
+                StockBalance.condition == line.condition,
+                StockBalance.location == line.location,
+            )
+        )).scalar_one_or_none()
+        avail = Decimal(str(bal.quantity)) if bal and bal.quantity else Decimal("0.0000")
+        qty_to_reverse = min(Decimal(str(line.received_quantity or 0)), max(Decimal("0.0000"), avail))
+        if qty_to_reverse > 0:
+            await post_stock_movement(
+                db,
+                idempotency_key=rev_key,
+                document_type="RECEIPT",
+                source_id=grn.id,
+                source_line_id=line.id,
+                product_id=line.product_id,
+                batch_id=line.batch_id,
+                condition=line.condition,
+                location=line.location,
+                quantity_delta=-qty_to_reverse,
+                unit_cost=line.unit_cost,
+                user_id=manager.id,
+            )
+            batch = (await db.execute(select(Batch).where(Batch.id == line.batch_id))).scalar_one_or_none()
+            if batch:
+                batch.received_quantity = max(Decimal("0.0000"), Decimal(str(batch.received_quantity or 0)) - qty_to_reverse)
+            reversed_total += qty_to_reverse
+
+    was_cancelled = grn.status == "CANCELLED"
     grn.status = "CANCELLED"
-    db.add(AuditHistory(
-        actor_id=manager.id,
-        action="CANCEL_GRN",
-        entity_type="GOODS_RECEIPT_NOTE",
-        entity_id=grn_id,
-        after_state={"grn_number": grn.grn_number, "status": "CANCELLED"},
-    ))
-    await db.commit()
-    return {"id": str(grn_id), "grn_number": grn.grn_number, "deleted": False, "message": f"Receipt {grn.grn_number} cancelled (ledger history retained)."}
+    if not was_cancelled or reversed_total > 0:
+        db.add(AuditHistory(
+            actor_id=manager.id,
+            action="CANCEL_GRN",
+            entity_type="GOODS_RECEIPT_NOTE",
+            entity_id=grn_id,
+            after_state={"grn_number": grn.grn_number, "status": "CANCELLED", "reversed_units": str(reversed_total)},
+        ))
+        await db.commit()
+        rev_txt = f"{float(reversed_total):g}"
+        return {
+            "id": str(grn_id),
+            "grn_number": grn.grn_number,
+            "deleted": False,
+            "reversed_units": float(reversed_total),
+            "message": f"Receipt {grn.grn_number} cancelled and {rev_txt} unit(s) reversed from stock.",
+        }
+
+    return {
+        "id": str(grn_id),
+        "grn_number": grn.grn_number,
+        "deleted": False,
+        "reversed_units": 0.0,
+        "message": f"Receipt {grn.grn_number} is already cancelled and its stock has already been reversed.",
+    }
 
 
 # ─── Stock Query Endpoints ────────────────────────────────────────────────────
