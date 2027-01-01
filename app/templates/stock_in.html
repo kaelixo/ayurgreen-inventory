@@ -1262,7 +1262,14 @@
             : g.status === 'CANCELLED'
               ? 'bg-rose-50 text-rose-700 border border-rose-200'
               : 'bg-amber-50 text-amber-700 border border-amber-200';
-          const lineSummary = lines.map(l => `${Number(l.received_quantity || 0)} units @ ₹${Number(l.unit_cost || 0)}`).join('<br>') || 'No lines';
+          const prodNames = lines.map(l => {
+            const p = (grnLiveProducts || []).find(x => x.id === l.product_id);
+            return p ? { name: p.name, sku: p.sku } : { name: 'Product', sku: '' };
+          });
+          const firstProd = prodNames[0] || { name: '-', sku: '' };
+          const extraProdTxt = prodNames.length > 1 ? ` (+${prodNames.length - 1} more)` : '';
+          const safeProdTitle = prodNames.map(x => `${x.name}${x.sku ? ' (' + x.sku + ')' : ''}`).join(', ').replace(/"/g, '&quot;');
+          const lineSummary = lines.map((l, i) => `${prodNames[i].name} — ${Number(l.received_quantity || 0)} units @ ₹${Number(l.unit_cost || 0)}`).join('<br>') || 'No lines';
 
           if (idx === 0) {
             selectGrnDetail(
@@ -1287,9 +1294,9 @@
                 <p class="font-bold text-slate-800">${supLabel}</p>
                 <p class="text-[10px] text-slate-500 font-mono">${g.notes || '-'}</p>
               </td>
-              <td class="py-3 px-3">
-                <p class="font-bold text-slate-900">${lines.length}</p>
-                <p class="text-[10px] text-slate-500">line(s)</p>
+              <td class="py-3 px-3 max-w-[200px]" title="${safeProdTitle}">
+                <p class="font-bold text-slate-900 truncate">${firstProd.name}${extraProdTxt}</p>
+                <p class="text-[10px] text-slate-500 font-mono">${firstProd.sku ? firstProd.sku + ' · ' : ''}${lines.length} line(s)</p>
               </td>
               <td class="py-3 px-3">
                 <p class="font-bold text-slate-900">${totalQty} units</p>
