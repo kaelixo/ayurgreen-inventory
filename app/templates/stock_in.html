@@ -716,11 +716,19 @@
       const modalSel = document.getElementById('modal-product-select');
       const lines = g?.lines || [];
       const lineProdIds = lines.map(l => l.product_id);
-      const productsToShow = (grnLiveProducts || []).slice().sort((a, b) => {
-        const aIn = lineProdIds.includes(a.id) ? 0 : 1;
-        const bIn = lineProdIds.includes(b.id) ? 0 : 1;
-        return aIn - bIn || (a.name || '').localeCompare(b.name || '');
+      const allStockedInIds = new Set();
+      (grnLiveReceipts || []).forEach(rec => {
+        if (rec.status === 'CANCELLED') return;
+        (rec.lines || []).forEach(l => allStockedInIds.add(l.product_id));
       });
+      lineProdIds.forEach(id => allStockedInIds.add(id));
+      const productsToShow = (grnLiveProducts || [])
+        .filter(p => allStockedInIds.has(p.id))
+        .sort((a, b) => {
+          const aIn = lineProdIds.includes(a.id) ? 0 : 1;
+          const bIn = lineProdIds.includes(b.id) ? 0 : 1;
+          return aIn - bIn || (a.name || '').localeCompare(b.name || '');
+        });
 
       if (modalSel) {
         modalSel.innerHTML = productsToShow.map(p => {
