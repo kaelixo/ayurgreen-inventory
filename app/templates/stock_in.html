@@ -832,34 +832,43 @@
 
       const svgEl = document.getElementById('modal-grn-barcode-svg');
       const svgHtml = svgEl ? svgEl.outerHTML : '';
-      const w = window.open('', '_blank', 'width=520,height=420');
+      const w = window.open('', '_blank', 'width=640,height=420');
       if (!w) {
         showToast('Pop-up blocked — allow pop-ups in your browser to open the print dialog.', 'warning');
         return;
       }
-      const stickers = Array.from({ length: copies }, () => `
+      const makeSticker = () => `
         <div class="label">
           <div class="hdr">AYURGREEN SPICES &amp; HERBALS</div>
           <div class="bc">${svgHtml}</div>
           <div class="nm">${title}</div>
           <div class="row"><strong>${priceTxt}</strong><span>${unitTxt}</span></div>
-        </div>`).join('');
+        </div>`;
+      const pages = [];
+      for (let i = 0; i < copies; i += 2) {
+        const second = (i + 1 < copies) ? makeSticker() : '<div class="label empty"></div>';
+        pages.push(`<div class="pair">${makeSticker()}${second}</div>`);
+      }
       w.document.write(`<!DOCTYPE html><html><head><title>Print ${copies} Labels - ${sku}</title>
         <style>
-          @page { size: 50mm 25mm; margin: 0; }
-          body { margin: 0; font-family: Arial, sans-serif; }
-          .label { width: 50mm; height: 25mm; box-sizing: border-box; padding: 1.5mm 2mm; page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
-          .hdr { font-size: 6pt; font-weight: 900; text-align: center; letter-spacing: 0.3px; }
-          .bc { text-align: center; }
-          .bc svg { width: 100%; height: 10mm; }
-          .nm { font-size: 6.5pt; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-          .row { display: flex; justify-content: space-between; font-size: 7.5pt; font-family: monospace; }
-        </style></head><body>${stickers}</body></html>`);
+          @page { size: 102mm 25mm; margin: 0; }
+          * { box-sizing: border-box; }
+          html, body { margin: 0; padding: 0; background: #fff; font-family: Arial, sans-serif; }
+          .pair { width: 102mm; height: 25mm; display: flex; flex-direction: row; align-items: stretch; gap: 2mm; page-break-after: always; break-after: page; overflow: hidden; }
+          .pair:last-child { page-break-after: auto; break-after: auto; }
+          .label { width: 50mm; height: 25mm; padding: 1.5mm 2mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+          .label.empty { visibility: hidden; }
+          .hdr { font-size: 6pt; font-weight: 900; text-align: center; letter-spacing: 0.2px; white-space: nowrap; overflow: hidden; }
+          .bc { text-align: center; line-height: 0; }
+          .bc svg { width: 100%; height: 10mm; max-width: 46mm; }
+          .nm { font-size: 6.2pt; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .row { display: flex; justify-content: space-between; align-items: center; font-size: 7.2pt; font-family: monospace; }
+        </style></head><body>${pages.join('')}</body></html>`);
       w.document.close();
       w.focus();
       setTimeout(() => w.print(), 250);
       closeBarcodeModal();
-      showToast(`Opened print dialog for ${copies} label(s) on BOXP BP 4206e (203 dpi) - TSPL`, 'success');
+      showToast(`Opened 2-up print dialog (${Math.ceil(copies / 2)} row(s) for ${copies} label(s))`, 'success');
     }
 
     function filterGrnTable() {
