@@ -407,7 +407,7 @@
     if (!p) return;
     currentSelectedToken = p.sku;
     const packSizeStr = `${Number(p.pack_size || 0)} ${p.net_content_unit?.code || ''}`.trim();
-    const fullTitle = `${p.name}${packSizeStr ? ' ' + packSizeStr : ''}`;
+    const fullTitle = p.name;
     const skuPack = `SKU: ${p.sku} · Size: ${packSizeStr || '-'}`;
     const priceNum = Number(p.default_selling_price || 0);
     const priceTxt = `Rs: ${priceNum.toFixed(2)}`;

@@ -812,7 +812,7 @@
       const packSizeStr = `${Number(p.pack_size || 0)} ${p.net_content_unit?.code || ''}`.trim();
       const priceNum = Number(p.default_selling_price || 0);
 
-      document.getElementById('modal-product-title').innerText = `${p.name}${packSizeStr ? ' ' + packSizeStr : ''}`;
+      document.getElementById('modal-product-title').innerText = p.name;
       document.getElementById('modal-sku').innerText = p.sku;
       document.getElementById('modal-size').innerText = packSizeStr || '-';
       document.getElementById('modal-mrp').innerText = `Rs: ${priceNum.toFixed(2)}`;
