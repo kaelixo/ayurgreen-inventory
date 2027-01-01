@@ -518,15 +518,15 @@
         @page { size: 102mm 25mm; margin: 0; }
         * { box-sizing: border-box; margin: 0; padding: 0; }
         html, body { margin: 0; padding: 0; background: #fff; font-family: Arial, sans-serif; width: 102mm; }
-        .pair { width: 102mm; height: 25mm; padding: 0.5mm 4mm; display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 4mm; page-break-after: always; break-after: page; overflow: hidden; }
+        .pair { width: 102mm; height: 25mm; padding: 1mm 11mm; display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 4mm; page-break-after: always; break-after: page; overflow: hidden; }
         .pair:last-child { page-break-after: auto; break-after: auto; }
-        .label { flex: 1 1 0; min-width: 0; width: 45mm; height: 24mm; padding: 1.2mm 1.5mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+        .label { flex: 0 0 38mm; width: 38mm; max-width: 38mm; height: 23mm; padding: 1mm 1mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
         .label.empty { visibility: hidden; }
-        .hdr { font-size: 5.3pt; font-weight: 900; text-align: center; letter-spacing: 0.1px; white-space: nowrap; overflow: hidden; line-height: 1.1; }
+        .hdr { font-size: 4.7pt; font-weight: 900; text-align: center; letter-spacing: 0; white-space: nowrap; overflow: hidden; line-height: 1.1; }
         .bc { text-align: center; line-height: 0; width: 100%; }
-        .bc svg { width: 100%; height: 10.5mm; max-width: 41mm; display: block; margin: 0 auto; }
-        .nm { font-size: 5.6pt; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
-        .row { display: flex; justify-content: space-between; align-items: center; font-size: 6.4pt; font-family: monospace; white-space: nowrap; line-height: 1.1; }
+        .bc svg { width: 100%; height: 10mm; max-width: 36mm; display: block; margin: 0 auto; }
+        .nm { font-size: 4.9pt; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+        .row { display: flex; justify-content: space-between; align-items: center; font-size: 5.5pt; font-family: monospace; white-space: nowrap; line-height: 1.1; }
       </style></head><body>${pages.join('')}</body></html>`);
     w.document.close();
     w.focus();
