@@ -99,15 +99,14 @@
             <input type="text" value="Code 128 - Batch token" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
           </div>
           <div>
-            <label class="block text-slate-500 text-[11px] mb-1">Label size - Hardware check pending</label>
-            <input type="text" value="50 × 25 mm - Proposed" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
+            <label class="block text-slate-500 text-[11px] mb-1">Label size · BOXP BP 4206e (203 dpi)</label>
+            <input type="text" value="50 × 25 mm (2-up roll) · TSPL" readonly class="w-full px-3 py-2 text-xs border border-slate-200 rounded-lg bg-slate-50 font-medium text-slate-800 focus:outline-none">
           </div>
           <div>
             <label class="block text-slate-500 text-[11px] mb-1">Printer selection</label>
-            <select class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
-              <option selected>System print dialog</option>
-              <option>BOXP BPS120 Direct Thermal</option>
-              <option>Download Print PDF (24-up A4)</option>
+            <select id="bl-printer-select" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-lg bg-white font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="SYSTEM" selected>BOXP BP 4206e (203 dpi) - System Print Dialog</option>
+              <option value="TSPL">Download Raw TSPL File (.tspl) · 2-up 50×25mm</option>
             </select>
           </div>
         </div>
@@ -225,15 +224,15 @@
           </div>
           <div class="flex justify-between py-0.5">
             <span class="text-slate-400">Printer</span>
-            <span class="font-semibold text-slate-800">BOXP - Model pending</span>
+            <span class="font-semibold text-emerald-800">BOXP BP 4206e (203 dpi) - TSPL</span>
           </div>
           <div class="flex justify-between py-0.5">
             <span class="text-slate-400">Label size</span>
-            <span class="font-semibold text-slate-800">50 × 25 mm · Proposed</span>
+            <span class="font-semibold text-slate-800">50 × 25 mm · 2-up roll</span>
           </div>
           <div class="flex justify-between py-0.5">
-            <span class="text-slate-400">Printer test</span>
-            <span class="font-semibold text-amber-700">Required before launch</span>
+            <span class="text-slate-400">Command language</span>
+            <span class="font-semibold font-mono text-emerald-800">TSPL (USB)</span>
           </div>
         </div>
 
@@ -456,15 +455,106 @@
     if (modal) modal.classList.add('hidden');
   }
 
+  function generateTspl2Up(sku, title, priceTxt, unitTxt, copies) {
+    const clean = s => String(s || '').replace(/"/g, "'").slice(0, 30);
+    const total = Math.max(1, parseInt(copies, 10) || 1);
+    const rows = Math.ceil(total / 2);
+    const lines = [
+      'SIZE 104 mm,25 mm',
+      'GAP 2 mm,0 mm',
+      'DIRECTION 1',
+      'SPEED 4',
+      'DENSITY 8',
+    ];
+    let remaining = total;
+    for (let r = 0; r < rows; r++) {
+      lines.push('CLS');
+      const cols = remaining >= 2 ? [16, 432] : [16];
+      cols.forEach(x => {
+        lines.push(`TEXT ${x},8,"1",0,1,1,"AYURGREEN SPICES & HERBALS"`);
+        lines.push(`BARCODE ${x},28,"128",48,1,0,2,2,"${clean(sku)}"`);
+        lines.push(`TEXT ${x},106,"1",0,1,1,"${clean(title)}"`);
+        lines.push(`TEXT ${x},130,"2",0,1,1,"${clean(priceTxt)}"`);
+        lines.push(`TEXT ${x + 190},134,"1",0,1,1,"${clean(unitTxt)}"`);
+      });
+      lines.push('PRINT 1,1');
+      remaining -= cols.length;
+    }
+    return lines.join('\r\n') + '\r\n';
+  }
+
+  function downloadTsplFile(filename, content) {
+    const blob = new Blob([content], { type: 'application/octet-stream' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  function printThermalBrowserDialog(sku, title, priceTxt, unitTxt, copies) {
+    const svgEl = document.getElementById('barcode-svg');
+    const svgHtml = svgEl ? svgEl.outerHTML : '';
+    const total = Math.max(1, parseInt(copies, 10) || 1);
+    const w = window.open('', '_blank', 'width=520,height=420');
+    if (!w) { showToast('Allow pop-ups to open the thermal print dialog.', 'warning'); return; }
+    const stickers = Array.from({ length: total }, () => `
+      <div class="label">
+        <div class="hdr">AYURGREEN SPICES &amp; HERBALS</div>
+        <div class="bc">${svgHtml}</div>
+        <div class="nm">${title}</div>
+        <div class="row"><strong>${priceTxt}</strong><span>${unitTxt}</span></div>
+      </div>`).join('');
+    w.document.write(`<!DOCTYPE html><html><head><title>Print ${total} Labels - ${sku}</title>
+      <style>
+        @page { size: 50mm 25mm; margin: 0; }
+        body { margin: 0; font-family: Arial, sans-serif; }
+        .label { width: 50mm; height: 25mm; box-sizing: border-box; padding: 1.5mm 2mm; page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+        .hdr { font-size: 6pt; font-weight: 900; text-align: center; letter-spacing: 0.3px; }
+        .bc { text-align: center; }
+        .bc svg { width: 100%; height: 10mm; }
+        .nm { font-size: 6.5pt; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .row { display: flex; justify-content: space-between; font-size: 7.5pt; font-family: monospace; }
+      </style></head><body>${stickers}</body></html>`);
+    w.document.close();
+    w.focus();
+    setTimeout(() => w.print(), 250);
+  }
+
   function handlePrintTestLabel() {
     const title = document.getElementById('pv-title').innerText;
-    showToast(`Sending 50×25mm test label for "${title}" (Token: ${currentSelectedToken}) to thermal printer...`, 'success');
+    const priceTxt = document.getElementById('pv-price')?.innerText || 'Rs: 0.00';
+    const unitTxt = document.getElementById('pv-unit')?.innerText || 'Unit: PACK';
+    const mode = document.getElementById('bl-printer-select')?.value || 'SYSTEM';
+    if (!currentSelectedToken) { showToast('Select a product first.', 'warning'); return; }
+    if (mode === 'TSPL') {
+      const tspl = generateTspl2Up(currentSelectedToken, title, priceTxt, unitTxt, 2);
+      downloadTsplFile(`${currentSelectedToken}-test.tspl`, tspl);
+      showToast(`Downloaded TSPL test file for BOXP BP 4206e (${currentSelectedToken})!`, 'success');
+    } else {
+      printThermalBrowserDialog(currentSelectedToken, title, priceTxt, unitTxt, 1);
+      showToast(`Opened 50×25mm print dialog for BOXP BP 4206e (203 dpi) - TSPL`, 'success');
+    }
   }
 
   function handlePrintAllLabels() {
-    const total = document.getElementById('kpi-total-labels').innerText;
+    const total = Math.max(1, parseInt(document.getElementById('kpi-total-labels').innerText, 10) || 1);
     const title = document.getElementById('pv-title').innerText;
-    showToast(`Dispatching batch of ${total} barcode labels for "${title}" to printer spooler...`, 'success');
+    const priceTxt = document.getElementById('pv-price')?.innerText || 'Rs: 0.00';
+    const unitTxt = document.getElementById('pv-unit')?.innerText || 'Unit: PACK';
+    const mode = document.getElementById('bl-printer-select')?.value || 'SYSTEM';
+    if (!currentSelectedToken) { showToast('Select a product first.', 'warning'); return; }
+    if (mode === 'TSPL') {
+      const tspl = generateTspl2Up(currentSelectedToken, title, priceTxt, unitTxt, total);
+      downloadTsplFile(`${currentSelectedToken}-${total}x.tspl`, tspl);
+      showToast(`Downloaded ${total}-label TSPL file for BOXP BP 4206e!`, 'success');
+    } else {
+      printThermalBrowserDialog(currentSelectedToken, title, priceTxt, unitTxt, total);
+      showToast(`Opened print dialog for ${total} label(s) on BOXP BP 4206e!`, 'success');
+    }
   }
 </script>
 {% endblock %}
