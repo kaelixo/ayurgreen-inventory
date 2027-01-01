@@ -786,12 +786,80 @@
     }
 
     function dispatchPrintLabels() {
-      const copies = document.getElementById('modal-label-copies').value;
+      const copies = Math.max(1, parseInt(document.getElementById('modal-label-copies')?.value, 10) || 1);
+      const sku = document.getElementById('modal-sku')?.innerText?.trim() || '';
+      const title = document.getElementById('modal-product-title')?.innerText?.trim() || '';
+      const priceTxt = document.getElementById('modal-mrp')?.innerText?.trim() || 'Rs: 0.00';
+      const unitTxt = document.getElementById('modal-unit')?.innerText?.trim() || 'Unit: PACK';
+      const printerMode = document.getElementById('modal-printer-select')?.value || '';
+
+      if (!sku || sku === '-') {
+        showToast('Please select a product before printing.', 'warning');
+        return;
+      }
+
+      if (printerMode.includes('Raw TSPL')) {
+        const clean = s => String(s || '').replace(/"/g, "'").slice(0, 30);
+        const rows = Math.ceil(copies / 2);
+        const lines = ['SIZE 104 mm,25 mm', 'GAP 2 mm,0 mm', 'DIRECTION 1', 'SPEED 4', 'DENSITY 8'];
+        let remaining = copies;
+        for (let r = 0; r < rows; r++) {
+          lines.push('CLS');
+          const cols = remaining >= 2 ? [16, 432] : [16];
+          cols.forEach(x => {
+            lines.push(`TEXT ${x},8,"1",0,1,1,"AYURGREEN SPICES & HERBALS"`);
+            lines.push(`BARCODE ${x},28,"128",48,1,0,2,2,"${clean(sku)}"`);
+            lines.push(`TEXT ${x},106,"1",0,1,1,"${clean(title)}"`);
+            lines.push(`TEXT ${x},130,"2",0,1,1,"${clean(priceTxt)}"`);
+            lines.push(`TEXT ${x + 190},134,"1",0,1,1,"${clean(unitTxt)}"`);
+          });
+          lines.push('PRINT 1,1');
+          remaining -= cols.length;
+        }
+        const blob = new Blob([lines.join('\r\n') + '\r\n'], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${sku}-${copies}x.tspl`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        closeBarcodeModal();
+        showToast(`Downloaded ${copies}-label TSPL file for BOXP BP 4206e (${sku})!`, 'success');
+        return;
+      }
+
+      const svgEl = document.getElementById('modal-grn-barcode-svg');
+      const svgHtml = svgEl ? svgEl.outerHTML : '';
+      const w = window.open('', '_blank', 'width=520,height=420');
+      if (!w) {
+        showToast('Pop-up blocked — allow pop-ups in your browser to open the print dialog.', 'warning');
+        return;
+      }
+      const stickers = Array.from({ length: copies }, () => `
+        <div class="label">
+          <div class="hdr">AYURGREEN SPICES &amp; HERBALS</div>
+          <div class="bc">${svgHtml}</div>
+          <div class="nm">${title}</div>
+          <div class="row"><strong>${priceTxt}</strong><span>${unitTxt}</span></div>
+        </div>`).join('');
+      w.document.write(`<!DOCTYPE html><html><head><title>Print ${copies} Labels - ${sku}</title>
+        <style>
+          @page { size: 50mm 25mm; margin: 0; }
+          body { margin: 0; font-family: Arial, sans-serif; }
+          .label { width: 50mm; height: 25mm; box-sizing: border-box; padding: 1.5mm 2mm; page-break-after: always; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+          .hdr { font-size: 6pt; font-weight: 900; text-align: center; letter-spacing: 0.3px; }
+          .bc { text-align: center; }
+          .bc svg { width: 100%; height: 10mm; }
+          .nm { font-size: 6.5pt; font-weight: 800; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+          .row { display: flex; justify-content: space-between; font-size: 7.5pt; font-family: monospace; }
+        </style></head><body>${stickers}</body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 250);
       closeBarcodeModal();
-      showToast(`Printing ${copies} Barcode labels dispatched to BOXP BPS120 Thermal printer!`, 'success');
-      setTimeout(() => {
-        window.location.href = '/barcode-labels';
-      }, 1200);
+      showToast(`Opened print dialog for ${copies} label(s) on BOXP BP 4206e (203 dpi) - TSPL`, 'success');
     }
 
     function filterGrnTable() {
