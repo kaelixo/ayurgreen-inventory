@@ -896,6 +896,7 @@
         <div class="label">
           <div class="hdr">AYURGREEN SPICES &amp; HERBALS</div>
           <div class="bc">${svgHtml}</div>
+          <div class="sku">${sku}</div>
           <div class="nm">${title}</div>
           <div class="row"><strong>${priceTxt}</strong><span>${unitTxt}</span></div>
         </div>`;
@@ -909,15 +910,17 @@
           @page { size: 102mm 25mm; margin: 0; }
           * { box-sizing: border-box; margin: 0; padding: 0; }
           html, body { margin: 0; padding: 0; background: #fff; font-family: Arial, sans-serif; width: 102mm; }
-          .pair { width: 102mm; height: 25mm; padding: 1mm 10mm 1mm 14mm; display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 5mm; page-break-after: always; break-after: page; overflow: hidden; }
+          .pair { width: 102mm; height: 25mm; padding: 0.8mm 10mm 0.8mm 14mm; display: flex; flex-direction: row; align-items: flex-start; justify-content: space-between; gap: 5mm; page-break-after: always; break-after: page; overflow: hidden; }
           .pair:last-child { page-break-after: auto; break-after: auto; }
-          .label { flex: 0 0 36.5mm; width: 36.5mm; max-width: 36.5mm; height: 23mm; padding: 1mm 1.5mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
+          .label { flex: 0 0 36.5mm; width: 36.5mm; max-width: 36.5mm; height: 23.4mm; padding: 0.8mm 1mm; display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; }
           .label.empty { visibility: hidden; }
-          .hdr { font-size: 5.5pt; font-weight: 900; text-align: center; letter-spacing: 0; white-space: nowrap; overflow: hidden; line-height: 1.05; }
+          .hdr { font-size: 5.8pt; font-weight: 900; font-family: 'Arial Narrow', Arial, sans-serif; text-align: center; letter-spacing: -0.25px; white-space: nowrap; overflow: hidden; line-height: 1.05; -webkit-text-stroke: 0.2px #000; }
           .bc { text-align: center; line-height: 0; width: 100%; }
-          .bc svg { width: 100%; height: 9mm; max-width: 33.5mm; display: block; margin: 0 auto; }
-          .nm { font-size: 6.4pt; font-weight: 900; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
-          .row { display: flex; justify-content: space-between; align-items: center; font-size: 7pt; font-weight: 900; font-family: Arial, sans-serif; white-space: nowrap; line-height: 1.1; }
+          .bc svg { width: 100%; height: 7.8mm; max-width: 34mm; display: block; margin: 0 auto; }
+          .bc svg text { display: none !important; }
+          .sku { font-size: 6.2pt; font-weight: 900; font-family: Arial, sans-serif; text-align: center; letter-spacing: 0.4px; line-height: 1.05; color: #000; }
+          .nm { font-size: 6.1pt; font-weight: 900; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.08; }
+          .row { display: flex; justify-content: space-between; align-items: center; font-size: 6.8pt; font-weight: 900; font-family: Arial, sans-serif; white-space: nowrap; line-height: 1.05; }
         </style></head><body>${pages.join('')}</body></html>`);
       w.document.close();
       w.focus();
