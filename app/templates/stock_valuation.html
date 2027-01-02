@@ -113,8 +113,8 @@
           </span>
         </div>
 
-        <div id="sv-formula-steps" class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-4 text-xs text-emerald-950 font-mono leading-relaxed overflow-x-auto">
-          Loading calculation steps...
+        <div id="sv-formula-steps" class="overflow-x-auto rounded-xl border border-emerald-200 bg-white">
+          <div class="p-4 text-xs text-slate-400">Loading calculation steps...</div>
         </div>
 
         <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
@@ -206,18 +206,44 @@
         document.getElementById('sv-verified-split').textContent = `${verifiedCount} verified · ${unverifiedCount} unverified`;
         document.getElementById('sv-formula-grand-total').textContent = fmtInr(svData.total_physical_valuation);
 
-        // Live step-by-step calculation summary
+        // Live step-by-step calculation table
         const stepsEl = document.getElementById('sv-formula-steps');
         const valuedItems = items.filter(i => Number(i.physical_stock_value || 0) > 0);
         if (valuedItems.length === 0) {
-          stepsEl.textContent = 'Total = ₹0.00 (No products currently have both on-hand stock and a cost snapshot > ₹0).';
+          stepsEl.innerHTML = '<div class="p-4 text-xs text-slate-500">Total = ₹0.00 (No products currently have both on-hand stock and a cost snapshot &gt; ₹0).</div>';
         } else {
-          const lines = valuedItems.map(i =>
-            `${i.product_name} (${i.sku}): ${fmtQty(i.physical_on_hand)} × ${fmtInr(i.weighted_unit_cost)} = ${fmtInr(i.physical_stock_value)}`
-          );
-          const sumExpr = valuedItems.map(i => fmtInr(i.physical_stock_value)).join(' + ');
-          stepsEl.innerHTML = lines.map(l => `<div class="py-0.5">${l}</div>`).join('') +
-            `<div class="mt-2 pt-2 border-t border-emerald-200 font-bold text-emerald-950">Total = ${sumExpr} = ${fmtInr(svData.total_physical_valuation)}</div>`;
+          const totalQtyValued = valuedItems.reduce((s, i) => s + Number(i.physical_on_hand || 0), 0);
+          const rowsHtml = valuedItems.map((i, idx) => `
+            <tr class="hover:bg-emerald-50/40 transition">
+              <td class="py-2.5 px-3 text-slate-400 font-mono text-[11px]">${idx + 1}</td>
+              <td class="py-2.5 px-3 font-semibold text-slate-900">${i.product_name}</td>
+              <td class="py-2.5 px-3 font-mono text-[11px] text-slate-500 whitespace-nowrap">${i.sku}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-slate-800 whitespace-nowrap">${fmtQty(i.physical_on_hand)}</td>
+              <td class="py-2.5 px-3 text-right font-mono text-slate-700 whitespace-nowrap">${fmtInr(i.weighted_unit_cost)}</td>
+              <td class="py-2.5 px-3 text-right font-mono font-bold text-emerald-900 whitespace-nowrap">${fmtInr(i.physical_stock_value)}</td>
+            </tr>`).join('');
+          stepsEl.innerHTML = `
+            <table class="w-full text-left text-xs">
+              <thead class="bg-emerald-50 text-emerald-900 uppercase tracking-wider text-[10px] border-b border-emerald-200">
+                <tr>
+                  <th class="py-2.5 px-3 font-bold w-10">#</th>
+                  <th class="py-2.5 px-3 font-bold">Product</th>
+                  <th class="py-2.5 px-3 font-bold">SKU</th>
+                  <th class="py-2.5 px-3 font-bold text-right">On Hand Qty</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Unit Cost (₹)</th>
+                  <th class="py-2.5 px-3 font-bold text-right">Product Value (₹)</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">${rowsHtml}</tbody>
+              <tfoot class="bg-emerald-50/80 border-t-2 border-emerald-200 font-bold text-emerald-950">
+                <tr>
+                  <td colspan="3" class="py-2.5 px-3 text-right uppercase text-[10px] tracking-wider">Total (${valuedItems.length} products)</td>
+                  <td class="py-2.5 px-3 text-right font-mono">${fmtQty(totalQtyValued)}</td>
+                  <td class="py-2.5 px-3 text-right text-slate-400">—</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-sm">${fmtInr(svData.total_physical_valuation)}</td>
+                </tr>
+              </tfoot>
+            </table>`;
         }
 
         renderValuationTable();
