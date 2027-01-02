@@ -314,3 +314,20 @@ async def pay_cash_bill(
             raise HTTPException(409, f"Insufficient saleable stock for {item['sku']}.")
     await db.commit()
     return {**bill_response(bill), "alreadyPaid": False}
+
+
+@router.delete("/{bill_id}")
+async def delete_unpaid_cash_bill(
+    bill_id: BillId,
+    db: AsyncSession = Depends(get_db),
+    user: User = Depends(get_current_user),
+):
+    await check_access(db, user, "pay")
+    bill = await db.get(CashBill, bill_id)
+    if bill is None:
+        raise HTTPException(404, "Bill not found.")
+    if bill.paid_at is not None:
+        raise HTTPException(409, "Paid bills cannot be deleted.")
+    await db.delete(bill)
+    await db.commit()
+    return {"deleted": True, "id": bill_id}

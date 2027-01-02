@@ -360,12 +360,15 @@
                     <i class="fa-solid fa-rotate-left mr-1"></i> Cancel &amp; Resume Payment
                   </button>
                 </div>
-                <div id="amendment-buttons-row" class="flex items-center gap-3">
+                <div id="amendment-buttons-row" class="flex flex-wrap items-center gap-3">
                   <button type="button" onclick="requestBillingAmendment();" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
                     <i class="fa-solid fa-pen-to-square text-xs text-slate-500"></i> Request Billing Amendment
                   </button>
                   <button type="button" onclick="showBillHistoryModal();" class="px-4 py-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
                     <i class="fa-solid fa-clock-rotate-left text-xs text-slate-500"></i> View Bill History
+                  </button>
+                  <button type="button" onclick="deleteAwaitingBill();" class="px-4 py-2 bg-rose-50 border border-rose-200 hover:bg-rose-100 text-rose-700 text-xs font-bold rounded-xl transition shadow-2xs flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash text-xs text-rose-600"></i> Delete Bill
                   </button>
                 </div>
                 <p class="text-[11px] text-slate-400">Item changes are completed at the billing counter before payment.</p>
@@ -3078,6 +3081,34 @@
       setTimeout(() => {
         showToast(`Tax Invoice PDF for ${billNo} downloaded successfully!`, 'success');
       }, 900);
+    }
+
+    // Delete an unpaid bill from the Cash Counter queue
+    async function deleteAwaitingBill() {
+      const key = typeof selectedBillKey !== 'undefined' ? selectedBillKey : null;
+      const b = (key && AWAITING_BILLS && AWAITING_BILLS[key]) || null;
+      const billId = (b && (b.id || b.billId)) || key;
+      if (!billId) {
+        showToast('Select an unpaid bill first.', 'warning');
+        return;
+      }
+      if (!confirm(`Delete unpaid bill ${billId}? This cannot be undone.`)) return;
+      try {
+        const res = await fetch(`/api/v1/cash-bills/${encodeURIComponent(billId)}`, {
+          method: 'DELETE',
+          credentials: 'same-origin',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.detail || `Unable to delete bill (HTTP ${res.status})`, 'error');
+          return;
+        }
+        delete AWAITING_BILLS[key];
+        showToast(`Deleted unpaid bill ${billId}`, 'success');
+        setTimeout(() => window.location.reload(), 450);
+      } catch (err) {
+        showToast('Network error while deleting bill.', 'error');
+      }
     }
 
     // Billing amendment request dynamic flow
