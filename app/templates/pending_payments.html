@@ -323,64 +323,60 @@
           <div class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-xs space-y-4 sticky top-24">
             <!-- Header -->
             <div class="flex items-center justify-between">
-              <h3 id="pending-detail-bill-id" class="text-base font-black text-slate-900 tracking-tight font-mono">BILL-008126</h3>
-              <span id="pending-detail-status-pill" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-50 text-amber-700 border border-amber-200">UNPAID</span>
+              <h3 id="pending-detail-bill-id" class="text-base font-black text-slate-900 tracking-tight font-mono">No bill selected</h3>
+              <span id="pending-detail-status-pill" class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">—</span>
             </div>
 
             <!-- Customer info box -->
             <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-100 space-y-0.5">
-              <p id="pending-detail-customer-header" class="text-xs font-bold text-slate-900">Asha Menon · Customer 01</p>
-              <p id="pending-detail-visit-driver" class="text-[11px] text-slate-600">Visit B30 · Rajan George (DR-00197)</p>
-              <p id="pending-detail-vehicle-staff" class="text-[11px] text-slate-500 font-mono">KL 10 LM 6630 · Staff: Latha Jose</p>
+              <p id="pending-detail-customer-header" class="text-xs font-bold text-slate-900">—</p>
+              <p id="pending-detail-visit-driver" class="text-[11px] text-slate-600">Select a bill from the list to view details</p>
+              <p id="pending-detail-vehicle-staff" class="text-[11px] text-slate-500 font-mono">—</p>
             </div>
 
             <!-- Metadata key-values -->
             <div class="space-y-2 text-xs">
               <div class="flex justify-between py-1 border-b border-slate-100">
                 <span class="text-slate-500">Bill version</span>
-                <span id="pending-detail-version" class="font-bold text-slate-800">V2 · Latest</span>
+                <span id="pending-detail-version" class="font-bold text-slate-800">—</span>
               </div>
               <div class="flex justify-between py-1 border-b border-slate-100">
                 <span class="text-slate-500">Received from</span>
-                <span id="pending-detail-received-from" class="font-bold text-slate-800">Neha · Billing B01</span>
+                <span id="pending-detail-received-from" class="font-bold text-slate-800">—</span>
               </div>
               <div class="flex justify-between py-1 border-b border-slate-100">
                 <span class="text-slate-500">Last updated</span>
-                <span id="pending-detail-updated" class="font-bold text-slate-800">3:12 PM IST</span>
+                <span id="pending-detail-updated" class="font-bold text-slate-800">—</span>
               </div>
               <div class="flex items-baseline justify-between pt-2">
                 <span class="text-xs font-semibold text-slate-600">Amount to collect</span>
-                <span id="pending-detail-amount" class="text-2xl font-black text-slate-900 font-mono">₹1,250</span>
+                <span id="pending-detail-amount" class="text-2xl font-black text-slate-900 font-mono">₹0</span>
               </div>
             </div>
 
             <!-- Callout 1: Green Notice -->
-            <div id="pending-detail-notice-box" class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs">
+            <div id="pending-detail-notice-box" class="hidden p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200/80 text-xs">
               <div class="flex items-center gap-1.5 font-bold text-emerald-900">
                 <i class="fa-regular fa-circle-check text-emerald-600"></i>
-                <span id="pending-detail-notice-title">Latest version is ready</span>
+                <span id="pending-detail-notice-title">—</span>
               </div>
-              <p id="pending-detail-notice-desc" class="text-[11px] text-emerald-800 mt-1 leading-relaxed">
-                Version 2 replaces the earlier ₹1,000 slip. Green Tea was added before payment.
-              </p>
+              <p id="pending-detail-notice-desc" class="text-[11px] text-emerald-800 mt-1 leading-relaxed"></p>
             </div>
 
             <!-- Callout 2: Customer Confirmation -->
-            <div id="pending-detail-confirm-box" class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+            <div id="pending-detail-confirm-box" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs">
               <div class="flex items-center gap-1.5 font-bold text-slate-800">
                 <i class="fa-regular fa-circle-check text-slate-400"></i>
                 <span id="pending-detail-confirm-title">Confirm the correct customer</span>
               </div>
-              <p id="pending-detail-confirm-desc" class="text-[11px] text-slate-600 mt-1 leading-relaxed">
-                Verify Asha Menon and Visit B30 before collecting. Driver identity comes from the visit record.
-              </p>
+              <p id="pending-detail-confirm-desc" class="text-[11px] text-slate-600 mt-1 leading-relaxed"></p>
             </div>
 
             <!-- Actions -->
             <div class="space-y-2 pt-1">
               <button id="pending-btn-open-desk" onclick="openPaymentDeskFromPending()" class="w-full py-3 bg-[#184737] hover:bg-[#13382c] text-white text-xs font-bold rounded-xl shadow-xs flex items-center justify-center gap-2 transition">
                 <i class="fa-solid fa-cash-register text-sm"></i>
-                <span id="pending-btn-open-desk-text">Open Payment Desk · ₹1,250</span>
+                <span id="pending-btn-open-desk-text">Open Payment Desk</span>
               </button>
               <button id="pending-btn-view-bill" onclick="openBillBreakdownModal()" class="w-full py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-bold rounded-xl shadow-2xs flex items-center justify-center gap-2 transition">
                 <i class="fa-regular fa-file-lines text-slate-400"></i>

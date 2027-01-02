@@ -215,7 +215,7 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-receipts-count" class="text-2xl font-black text-slate-900 tracking-tight">68</p>
+            <p id="metric-receipts-count" class="text-2xl font-black text-slate-900 tracking-tight">0</p>
             <p class="text-[11px] text-slate-400 font-medium mt-0.5">Today · Paid payments only</p>
           </div>
         </div>
@@ -229,7 +229,7 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-queued-count" class="text-2xl font-black text-slate-900 tracking-tight">3</p>
+            <p id="metric-queued-count" class="text-2xl font-black text-slate-900 tracking-tight">0</p>
             <p class="text-[11px] text-slate-400 font-medium mt-0.5">Waiting to be sent</p>
           </div>
         </div>
@@ -243,7 +243,7 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-failed-count" class="text-2xl font-black text-amber-700 tracking-tight">2</p>
+            <p id="metric-failed-count" class="text-2xl font-black text-amber-700 tracking-tight">0</p>
             <p class="text-[11px] text-slate-400 font-medium mt-0.5">Retry or print a copy</p>
           </div>
         </div>
@@ -257,7 +257,7 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-printed-count" class="text-2xl font-black text-slate-900 tracking-tight">12</p>
+            <p id="metric-printed-count" class="text-2xl font-black text-slate-900 tracking-tight">0</p>
             <p class="text-[11px] text-slate-400 font-medium mt-0.5">Includes reprints</p>
           </div>
         </div>
@@ -322,7 +322,7 @@
             <!-- Table Header Bar -->
             <div class="p-4 px-5 border-b border-slate-100 flex items-center justify-between">
               <h3 class="text-sm font-bold text-slate-900">Receipt history</h3>
-              <span id="records-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">68 records</span>
+              <span id="records-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0 records</span>
             </div>
 
             <!-- Table -->
@@ -345,7 +345,7 @@
 
             <!-- Pagination Bar -->
             <div class="p-3.5 px-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span id="pagination-info">Showing 1-4 of 68</span>
+              <span id="pagination-info">Showing 0 of 0</span>
               <div class="flex items-center gap-1.5">
                 <button class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-600 disabled:opacity-50">Previous</button>
                 <button class="w-7 h-7 rounded-lg bg-[#143e2f] text-white font-bold flex items-center justify-center text-xs">1</button>
@@ -376,69 +376,56 @@
 
             <!-- Receipt Header & Status Badge -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 id="panel-receipt-id" class="text-base font-black text-slate-900 tracking-tight">RCPT-006216</h3>
-              <span id="panel-paid-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">
-                PAID
+              <h3 id="panel-receipt-id" class="text-base font-black text-slate-900 tracking-tight">No receipt selected</h3>
+              <span id="panel-paid-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">
+                —
               </span>
             </div>
 
             <!-- Conditional WhatsApp Failure Banner -->
-            <div id="panel-failure-alert" class="p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/80 flex items-start gap-3">
+            <div id="panel-failure-alert" class="hidden p-3.5 rounded-xl bg-rose-50/80 border border-rose-200/80 flex items-start gap-3">
               <i class="fa-solid fa-triangle-exclamation text-rose-500 text-sm mt-0.5 shrink-0"></i>
               <div>
-                <p id="panel-alert-title" class="text-xs font-bold text-rose-800">WhatsApp delivery failed</p>
-                <p id="panel-alert-desc" class="text-[11px] text-rose-700 mt-0.5 leading-relaxed">
-                  Temporary sending error. A printed copy can be issued while the digital message is retried.
-                </p>
+                <p id="panel-alert-title" class="text-xs font-bold text-rose-800">—</p>
+                <p id="panel-alert-desc" class="text-[11px] text-rose-700 mt-0.5 leading-relaxed"></p>
               </div>
             </div>
 
             <!-- Customer Details Block -->
             <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100">
-              <p id="panel-customer-name" class="text-sm font-bold text-slate-900">Mohammed Ali</p>
-              <p id="panel-customer-phone" class="text-xs text-slate-500 mt-0.5">+91 9XXXX XX118 · Consent recorded</p>
+              <p id="panel-customer-name" class="text-sm font-bold text-slate-900">—</p>
+              <p id="panel-customer-phone" class="text-xs text-slate-500 mt-0.5">Select a receipt from the list to view details</p>
             </div>
 
             <!-- Metadata Key-Value Grid -->
             <div class="space-y-2.5 text-xs">
               <div class="flex items-center justify-between">
                 <span class="text-slate-400 font-medium">Bill</span>
-                <span id="panel-bill-id" class="font-bold text-slate-900">BILL-008124</span>
+                <span id="panel-bill-id" class="font-bold text-slate-900">—</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-400 font-medium">Visit / Customer</span>
-                <span id="panel-visit-customer" class="font-semibold text-slate-700">B27 · Customer 05</span>
+                <span id="panel-visit-customer" class="font-semibold text-slate-700">—</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-400 font-medium">Payment</span>
-                <span id="panel-payment-method" class="font-semibold text-slate-700">Card · Approved</span>
+                <span id="panel-payment-method" class="font-semibold text-slate-700">—</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-400 font-medium">Cashier / Generated</span>
-                <span id="panel-cashier-time" class="font-semibold text-slate-700">Arun · 3:08 PM</span>
+                <span id="panel-cashier-time" class="font-semibold text-slate-700">—</span>
               </div>
               <div class="flex items-center justify-between pt-2 border-t border-slate-100">
                 <span class="text-xs font-bold text-slate-800">Receipt amount</span>
-                <span id="panel-receipt-amount" class="text-xl font-black text-slate-900">₹850</span>
+                <span id="panel-receipt-amount" class="text-xl font-black text-slate-900">₹0</span>
               </div>
             </div>
 
             <!-- Delivery History Timeline Box -->
             <div class="space-y-2 pt-1">
               <p class="text-xs font-bold text-slate-800">Delivery history</p>
-              <div id="panel-delivery-history" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs text-slate-600">
-                <div class="flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                  <span>3:08 PM · Paid receipt generated</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
-                  <span>3:08 PM · WhatsApp message queued</span>
-                </div>
-                <div id="panel-history-failed-item" class="flex items-center gap-2 text-rose-600 font-medium">
-                  <span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>
-                  <span>3:09 PM · Send failed · Retry available</span>
-                </div>
+              <div id="panel-delivery-history" class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5 text-xs text-slate-400">
+                No delivery events recorded yet.
               </div>
             </div>
 
@@ -595,7 +582,7 @@
     const initialReceipts = [];
 
     let receiptsData = [];
-    let selectedReceiptId = "RCPT-006216"; // Default selected in Figma
+    let selectedReceiptId = null;
 
     function initReceipts() {
       const stored = localStorage.getItem('ayurgreen_receipts_records');

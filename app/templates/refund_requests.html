@@ -210,8 +210,8 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-awaiting-approval" class="text-2xl font-black text-slate-900 tracking-tight">2</p>
-            <p id="metric-awaiting-amount" class="text-[11px] text-slate-400 font-medium mt-0.5">₹500 requested</p>
+            <p id="metric-awaiting-approval" class="text-2xl font-black text-slate-900 tracking-tight">0</p>
+            <p id="metric-awaiting-amount" class="text-[11px] text-slate-400 font-medium mt-0.5">₹0 requested</p>
           </div>
         </div>
 
@@ -224,8 +224,8 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-draft-count" class="text-2xl font-black text-slate-900 tracking-tight">1</p>
-            <p id="metric-draft-subtext" class="text-[11px] text-slate-400 font-medium mt-0.5">₹300 · Not submitted</p>
+            <p id="metric-draft-count" class="text-2xl font-black text-slate-900 tracking-tight">0</p>
+            <p id="metric-draft-subtext" class="text-[11px] text-slate-400 font-medium mt-0.5">₹0 · Not submitted</p>
           </div>
         </div>
 
@@ -238,8 +238,8 @@
             </div>
           </div>
           <div class="mt-2">
-            <p id="metric-refunds-completed" class="text-2xl font-black text-slate-900 tracking-tight">₹1,600</p>
-            <p class="text-[11px] text-slate-400 font-medium mt-0.5">4 approved requests</p>
+            <p id="metric-refunds-completed" class="text-2xl font-black text-slate-900 tracking-tight">₹0</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-0.5">0 approved requests</p>
           </div>
         </div>
       </div>
@@ -303,7 +303,7 @@
             <!-- Table Header Bar -->
             <div class="p-4 px-5 border-b border-slate-100 flex items-center justify-between">
               <h3 class="text-sm font-bold text-slate-900">Refund request history</h3>
-              <span id="records-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">8 records</span>
+              <span id="records-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">0 records</span>
             </div>
 
             <!-- Table -->
@@ -326,7 +326,7 @@
 
             <!-- Pagination Bar -->
             <div class="p-3.5 px-5 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-              <span id="pagination-info">Showing 1-4 of 8</span>
+              <span id="pagination-info">Showing 0 of 0</span>
               <div class="flex items-center gap-1.5">
                 <button class="px-2.5 py-1 rounded-lg border border-slate-200 text-slate-400 hover:text-slate-600 disabled:opacity-50">Previous</button>
                 <button class="w-7 h-7 rounded-lg bg-[#143e2f] text-white font-bold flex items-center justify-center text-xs">1</button>
@@ -357,24 +357,24 @@
 
             <!-- Request Header & Status Badge -->
             <div class="flex items-center justify-between pb-3 border-b border-slate-100">
-              <h3 id="panel-request-id" class="text-base font-black text-slate-900 tracking-tight">RF-00124</h3>
-              <span id="panel-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
-                Draft
+              <h3 id="panel-request-id" class="text-base font-black text-slate-900 tracking-tight">No request selected</h3>
+              <span id="panel-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600 border border-slate-200">
+                —
               </span>
             </div>
 
             <!-- Customer & Visit Information Card -->
             <div class="p-3.5 rounded-xl bg-slate-50/80 border border-slate-100 space-y-1">
-              <p id="panel-customer-visit" class="text-sm font-bold text-slate-900">Asha Menon · Visit B30</p>
-              <p id="panel-bill-rcpt-refs" class="text-xs text-slate-500">BILL-008126 · RCPT-006218</p>
-              <p id="panel-driver-ref" class="text-xs text-slate-500">Driver: Rajan George · DR-00197</p>
+              <p id="panel-customer-visit" class="text-sm font-bold text-slate-900">—</p>
+              <p id="panel-bill-rcpt-refs" class="text-xs text-slate-500">Select a refund request to view details</p>
+              <p id="panel-driver-ref" class="text-xs text-slate-500">—</p>
             </div>
 
             <!-- Financials Summary & Available to Refund Highlight -->
             <div class="space-y-2 text-xs">
               <div class="flex items-center justify-between">
                 <span class="text-slate-400 font-medium">Original payment</span>
-                <span id="panel-orig-payment" class="font-semibold text-slate-800">Cash · ₹1,250</span>
+                <span id="panel-orig-payment" class="font-semibold text-slate-800">—</span>
               </div>
               <div class="flex items-center justify-between">
                 <span class="text-slate-400 font-medium">Previously refunded</span>
@@ -383,7 +383,7 @@
               <!-- Green Available to Refund Banner -->
               <div class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50/80 border border-emerald-100">
                 <span class="font-bold text-emerald-900 text-xs">Available to refund</span>
-                <span id="panel-avail-refund" class="font-black text-emerald-900 text-sm">₹1,250</span>
+                <span id="panel-avail-refund" class="font-black text-emerald-900 text-sm">₹0</span>
               </div>
             </div>
 
@@ -394,7 +394,8 @@
                 <input
                   id="input-refund-amount"
                   type="number"
-                  value="300"
+                  value=""
+                  placeholder="0"
                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-bold text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none transition"
                 >
               </div>
@@ -404,24 +405,25 @@
                 <input
                   id="input-refund-reason"
                   type="text"
-                  value="Sealed item returned"
+                  value=""
+                  placeholder="Enter reason for refund"
                   class="w-full px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-900 focus:bg-white focus:border-emerald-500 focus:outline-none transition"
                 >
               </div>
 
               <!-- Returned Item Spec -->
-              <p id="panel-returned-item-desc" class="text-xs text-slate-600 font-medium">
-                Returned item: <span class="font-bold text-slate-800">Black Pepper (100g) · 1 × ₹300</span>
+              <p id="panel-returned-item-desc" class="text-xs text-slate-400 font-medium">
+                Returned item: —
               </p>
             </div>
 
             <!-- Incentive Adjustment Warning Box -->
-            <div id="panel-incentive-alert" class="p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
+            <div id="panel-incentive-alert" class="hidden p-3.5 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-3">
               <i class="fa-solid fa-triangle-exclamation text-amber-500 text-sm mt-0.5 shrink-0"></i>
               <div>
-                <p id="panel-incentive-title" class="text-xs font-bold text-amber-800">Incentive adjustment · -₹15</p>
+                <p id="panel-incentive-title" class="text-xs font-bold text-amber-800">Incentive adjustment · ₹0</p>
                 <p class="text-[11px] text-amber-700 mt-0.5 leading-relaxed">
-                  On refund completion, reduce the eligible driver incentive by ₹15. Accounts keeps the adjustment history.
+                  On refund completion, eligible driver incentive is adjusted automatically.
                 </p>
               </div>
             </div>
@@ -466,7 +468,7 @@
     const initialRefunds = [];
 
     let refundsData = [];
-    let selectedRequestId = "RF-00124";
+    let selectedRequestId = null;
 
     function initRefunds() {
       const stored = localStorage.getItem('ayurgreen_refunds_records');
