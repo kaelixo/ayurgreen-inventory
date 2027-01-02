@@ -29,9 +29,21 @@
   </script>
   <style>
     @media print {
+      @page { size: 80mm auto; margin: 0; }
+      html, body { margin: 0 !important; padding: 0 !important; background: #fff !important; width: 80mm !important; }
       body * { visibility: hidden; }
       #printable-receipt-container, #printable-receipt-container * { visibility: visible; }
-      #printable-receipt-container { position: absolute; left: 0; top: 0; width: 100%; display: block !important; }
+      #printable-receipt-container {
+        position: absolute; left: 0; top: 0;
+        width: 80mm !important; max-width: 80mm !important;
+        padding: 3mm 4mm !important;
+        border: none !important; border-radius: 0 !important;
+        box-shadow: none !important;
+        display: block !important;
+        color: #000 !important;
+        background: #fff !important;
+        font-family: Arial, Helvetica, sans-serif !important;
+      }
     }
   </style>
 </head>
@@ -486,50 +498,76 @@
         </button>
       </div>
 
-      <!-- Printable Thermal Paper Format (80mm) -->
-      <div id="printable-receipt-container" class="font-mono text-xs bg-white text-black p-4 border border-dashed border-slate-300 rounded-lg space-y-2">
+      <!-- Printable Thermal Paper Format (80mm Exact Shop Tax Invoice) -->
+      <div id="printable-receipt-container" class="bg-white text-black mx-auto p-3 border border-dashed border-slate-300 rounded-lg text-[11px] leading-snug" style="width: 80mm; max-width: 100%; font-family: Arial, Helvetica, sans-serif;">
         <div class="text-center space-y-0.5">
-          <p class="font-black text-sm uppercase">AYURGREEN</p>
-          <p class="text-[10px]">SPICES &amp; HERBALS</p>
-          <p class="text-[10px]">Kumily Road, Thekkady, Kerala</p>
-          <p class="text-[10px]">GSTIN: 32AABCU9603R1ZM</p>
-          <p class="text-[10px] font-bold border-y border-dashed border-slate-400 py-1 my-1">TAX INVOICE / CASH RECEIPT</p>
+          <p class="font-bold text-[12.5px] uppercase tracking-tight">AYURGREEN SPICES &amp; HERBALS</p>
+          <p class="text-[10.5px] font-medium">14TH MILE, ADIMALY 685561</p>
+          <p class="text-[10.5px] font-semibold mt-1">9846922333</p>
+          <p class="text-[11px] font-bold">GSTIN :32ACQFA5917N1ZY</p>
+          <p class="text-[11px] font-bold underline underline-offset-2 pt-0.5">TAX INVOICE</p>
         </div>
 
-        <div class="text-[11px] space-y-0.5 pt-1">
-          <div class="flex justify-between"><span class="text-slate-600">Receipt:</span><span id="modal-rcpt-id" class="font-bold">RCPT-006216</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Bill Ref:</span><span id="modal-bill-id" class="font-bold">BILL-008124</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Customer:</span><span id="modal-customer" class="font-bold">Mohammed Ali</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Phone:</span><span id="modal-phone">+91 9XXXX XX118</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Date/Time:</span><span>21/10/2026 3:08 PM</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Counter:</span><span>C01 · Arun</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Payment:</span><span id="modal-payment" class="font-bold">Card</span></div>
+        <div class="flex justify-between items-baseline text-[10.5px] mt-1.5 pb-1 border-b border-black">
+          <span><strong>Inv.No:</strong><span id="modal-bill-id">6228</span></span>
+          <span><strong>Dt:</strong><span id="modal-datetime">01-January-27, 2:45 pm</span></span>
         </div>
 
-        <div class="border-t border-dashed border-slate-400 pt-2 space-y-1">
-          <div class="flex justify-between font-bold text-[11px]">
-            <span>Item</span>
-            <span>Total</span>
-          </div>
-          <div id="modal-items-list" class="space-y-1 text-[11px]">
-            <div class="flex justify-between"><span>1x Green Tea (250g)</span><span>₹300.00</span></div>
-            <div class="flex justify-between"><span>1x Cardamom (50g)</span><span>₹550.00</span></div>
-          </div>
+        <div class="text-[10.5px] py-1 space-y-0.5">
+          <p id="modal-payment" class="font-semibold uppercase">CASH</p>
+          <p class="border-b border-black pb-1">GSTIN:<span id="modal-customer-gstin"></span></p>
         </div>
 
-        <div class="border-t border-dashed border-slate-400 pt-1.5 space-y-0.5 text-[11px]">
-          <div class="flex justify-between"><span class="text-slate-600">Subtotal:</span><span id="modal-subtotal">₹850.00</span></div>
-          <div class="flex justify-between"><span class="text-slate-600">Discount:</span><span>₹0.00</span></div>
-          <div class="flex justify-between font-black text-sm pt-1 border-t border-slate-400">
-            <span>TOTAL:</span>
-            <span id="modal-total">₹850.00</span>
-          </div>
+        <table class="w-full text-[10.5px] border-collapse">
+          <thead>
+            <tr class="border-b border-black font-bold">
+              <th class="text-left py-1 pr-1 font-bold">Name</th>
+              <th class="text-right py-1 px-1 font-bold w-10">Qty</th>
+              <th class="text-right py-1 px-1 font-bold w-10">Rate</th>
+              <th class="text-right py-1 px-1 font-bold w-9">Tax%</th>
+              <th class="text-right py-1 pl-1 font-bold w-14">Amount</th>
+            </tr>
+          </thead>
+          <tbody id="modal-items-list" class="align-top">
+            <tr>
+              <td class="py-0.5 pr-1">Sample Item</td>
+              <td class="py-0.5 px-1 text-right">1.00</td>
+              <td class="py-0.5 px-1 text-right">100</td>
+              <td class="py-0.5 px-1 text-right">5</td>
+              <td class="py-0.5 pl-1 text-right">100.00</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="border-t border-b border-black py-1 mt-1 flex justify-between text-[10.5px] font-semibold">
+          <span>TOTAL :</span>
+          <span id="modal-total-qty" class="text-right pr-8">1.00</span>
+          <span id="modal-subtotal" class="text-right">100.00</span>
         </div>
 
-        <div class="text-center text-[10px] text-slate-500 pt-2 border-t border-dashed border-slate-400">
-          <p>Thank you for shopping at Ayurgreen!</p>
-          <p>Goods once sold can be exchanged within 7 days.</p>
+        <div class="text-[10.5px] text-right space-y-0.5 py-1 border-b border-black">
+          <p>CGST :<span id="modal-cgst">2.38</span></p>
+          <p>SGST :<span id="modal-sgst">2.38</span></p>
         </div>
+
+        <div class="text-[10.5px] text-right py-1 border-b border-black font-medium">
+          TOTAL TAX :<span id="modal-total-tax">4.76</span>
+        </div>
+
+        <div class="text-[13px] text-right font-bold py-1.5 border-b border-dashed border-black">
+          Grand Total:<span id="modal-total">100.00</span>
+        </div>
+
+        <div class="text-[10.5px] pt-1.5 space-y-1">
+          <p>Biller:<span id="modal-biller">ADMIN</span></p>
+          <p>Consultant:<span id="modal-consultant">-</span></p>
+          <p class="text-center font-medium pt-1">Thank You !! Visit again!!</p>
+        </div>
+
+        <!-- Hidden refs kept for backward compatibility -->
+        <span id="modal-rcpt-id" class="hidden"></span>
+        <span id="modal-customer" class="hidden"></span>
+        <span id="modal-phone" class="hidden"></span>
       </div>
 
       <div class="flex items-center gap-2 pt-2">
@@ -807,32 +845,47 @@
       const receipt = receiptsData.find(r => r.receiptId === selectedReceiptId);
       if (!receipt) return;
 
+      const amt = Number(receipt.amount || 0);
+      const gstRate = Number(receipt.gstRate || 5);
+      const totalTax = Math.round((amt * gstRate / (100 + gstRate)) * 100) / 100;
+      const halfTax = Math.floor((totalTax / 2) * 100) / 100;
+
       document.getElementById('modal-rcpt-id').textContent = receipt.receiptId;
       document.getElementById('modal-bill-id').textContent = receipt.billId;
       document.getElementById('modal-customer').textContent = receipt.customer;
       document.getElementById('modal-phone').textContent = receipt.phone;
-      document.getElementById('modal-payment').textContent = receipt.paymentMethod;
-      document.getElementById('modal-subtotal').textContent = `₹${receipt.amount.toLocaleString()}.00`;
-      document.getElementById('modal-total').textContent = `₹${receipt.amount.toLocaleString()}.00`;
+      document.getElementById('modal-payment').textContent = String(receipt.paymentMethod || 'CASH').toUpperCase();
+      document.getElementById('modal-datetime').textContent = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'long', year: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true
+      });
+      document.getElementById('modal-subtotal').textContent = amt.toFixed(2);
+      document.getElementById('modal-cgst').textContent = halfTax.toFixed(2);
+      document.getElementById('modal-sgst').textContent = halfTax.toFixed(2);
+      document.getElementById('modal-total-tax').textContent = (halfTax * 2).toFixed(2);
+      document.getElementById('modal-total').textContent = amt.toFixed(2);
+      document.getElementById('modal-biller').textContent = receipt.cashier || 'STAFF';
+      document.getElementById('modal-consultant').textContent = receipt.consultant || receipt.guide || '-';
 
-      // Mock item breakdown based on bill amount
       const itemsList = document.getElementById('modal-items-list');
-      if (receipt.amount === 850) {
-        itemsList.innerHTML = `
-          <div class="flex justify-between"><span>1x Green Tea (250g)</span><span>₹300.00</span></div>
-          <div class="flex justify-between"><span>1x Cardamom (50g)</span><span>₹550.00</span></div>
-        `;
-      } else if (receipt.amount === 1250) {
-        itemsList.innerHTML = `
-          <div class="flex justify-between"><span>1x Organic Honey (500g)</span><span>₹450.00</span></div>
-          <div class="flex justify-between"><span>2x Cardamom (50g)</span><span>₹800.00</span></div>
-        `;
-      } else {
-        itemsList.innerHTML = `
-          <div class="flex justify-between"><span>1x Turmeric Powder (100g)</span><span>₹200.00</span></div>
-          <div class="flex justify-between"><span>1x Black Pepper (100g)</span><span>₹400.00</span></div>
-        `;
-      }
+      const items = Array.isArray(receipt.items) && receipt.items.length > 0
+        ? receipt.items
+        : [{ name: receipt.customer || 'Items', qty: 1, rate: amt, tax: gstRate, amount: amt }];
+      const totalQty = items.reduce((s, it) => s + Number(it.qty || 1), 0);
+      document.getElementById('modal-total-qty').textContent = totalQty.toFixed(2);
+      itemsList.innerHTML = items.map(it => {
+        const q = Number(it.qty || 1);
+        const r = Number(it.rate || it.amount || 0);
+        const t = Number(it.tax ?? gstRate);
+        const a = Number(it.amount != null ? it.amount : q * r);
+        return `
+          <tr>
+            <td class="py-0.5 pr-1 uppercase">${it.name}</td>
+            <td class="py-0.5 px-1 text-right">${q.toFixed(2)}</td>
+            <td class="py-0.5 px-1 text-right">${r % 1 === 0 ? r : r.toFixed(2)}</td>
+            <td class="py-0.5 px-1 text-right">${t}</td>
+            <td class="py-0.5 pl-1 text-right">${a.toFixed(2)}</td>
+          </tr>`;
+      }).join('');
 
       document.getElementById('receipt-modal').classList.remove('hidden');
 

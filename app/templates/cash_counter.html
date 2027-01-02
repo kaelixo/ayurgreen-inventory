@@ -2963,10 +2963,113 @@
       }
     }
 
-    // Print thermal receipt simulation
+    // Real 80mm Thermal Tax Invoice print popup matching Ayurgreen's shop receipt
     function printThermalReceipt(billNo) {
-      showToast(`Printing paid receipt for ${billNo} on BOXP BPS120 / POS thermal printer...`, 'success');
-      playPaymentBeep();
+      const b = (AWAITING_BILLS && AWAITING_BILLS[billNo])
+        || (PAID_BILLS && Object.values(PAID_BILLS).find(x => x.id === billNo || x.receiptNo === billNo))
+        || (typeof selectedBillKey !== 'undefined' && AWAITING_BILLS && AWAITING_BILLS[selectedBillKey])
+        || null;
+      const invNo = (b && (b.id || b.billNo || billNo)) || billNo || 'BILL';
+      const payMode = String((b && (b.paymentMethod || b.method)) || 'CASH').toUpperCase();
+      const biller = (b && (b.cashier || b.biller || b.staffName)) || 'STAFF';
+      const consultant = (b && (b.guideName || b.consultant || b.staffName)) || '-';
+      const dtStr = new Date().toLocaleString('en-IN', {
+        day: '2-digit', month: 'long', year: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true
+      });
+      const rawItems = (b && Array.isArray(b.items) && b.items.length > 0)
+        ? b.items
+        : [{ name: (b && b.customer) || 'Items', qty: 1, rate: Number((b && (b.grandTotal ?? b.amount ?? b.total)) || 0), tax: 5, amount: Number((b && (b.grandTotal ?? b.amount ?? b.total)) || 0) }];
+      const gstRate = Number((b && (b.gstRate ?? b.taxRate)) ?? 5);
+      const grandTotal = Number((b && (b.grandTotal ?? b.amount ?? b.total)) ?? rawItems.reduce((s, it) => s + Number(it.amount != null ? it.amount : (Number(it.qty || 1) * Number(it.rate || it.price || 0))), 0));
+      const totalQty = rawItems.reduce((s, it) => s + Number(it.qty || it.quantity || 1), 0);
+      const totalTax = Math.round((grandTotal * gstRate / (100 + gstRate)) * 100) / 100;
+      const halfTax = Math.floor((totalTax / 2) * 100) / 100;
+      const rowsHtml = rawItems.map(it => {
+        const q = Number(it.qty || it.quantity || 1);
+        const r = Number(it.rate != null ? it.rate : (it.price != null ? it.price : (it.amount || 0)));
+        const t = Number(it.tax ?? it.gstRate ?? gstRate);
+        const a = Number(it.amount != null ? it.amount : q * r);
+        return `<tr>
+          <td class="nm">${String(it.name || it.product_name || 'Item').toUpperCase()}</td>
+          <td class="num">${q.toFixed(2)}</td>
+          <td class="num">${r % 1 === 0 ? r : r.toFixed(2)}</td>
+          <td class="num">${t}</td>
+          <td class="num">${a.toFixed(2)}</td>
+        </tr>`;
+      }).join('');
+
+      const w = window.open('', '_blank', 'width=360,height=640');
+      if (!w) {
+        showToast('Pop-up blocked — allow pop-ups in your browser to print the 80mm Tax Invoice.', 'warning');
+        return;
+      }
+      w.document.write(`<!DOCTYPE html><html><head><title>Tax Invoice - ${invNo}</title>
+        <style>
+          @page { size: 80mm auto; margin: 0; }
+          * { box-sizing: border-box; margin: 0; padding: 0; }
+          html, body { width: 80mm; background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 10.5px; line-height: 1.3; }
+          .wrap { width: 80mm; padding: 3mm 4mm; }
+          .c { text-align: center; }
+          .title { font-size: 12.5px; font-weight: 800; letter-spacing: -0.2px; }
+          .gstin { font-size: 11px; font-weight: 700; margin-top: 2px; }
+          .inv-lbl { font-size: 11px; font-weight: 700; text-decoration: underline; margin-top: 2px; }
+          .meta { display: flex; justify-content: space-between; margin-top: 6px; padding-bottom: 4px; border-bottom: 1px solid #000; font-size: 10px; }
+          .sub { padding: 4px 0; border-bottom: 1px solid #000; font-size: 10.5px; }
+          table { width: 100%; border-collapse: collapse; font-size: 10px; }
+          th { border-bottom: 1px solid #000; padding: 4px 2px; font-weight: 700; text-align: right; }
+          th:first-child { text-align: left; }
+          td { padding: 2px 2px; vertical-align: top; }
+          td.nm { text-align: left; word-break: break-word; padding-right: 4px; }
+          td.num { text-align: right; white-space: nowrap; }
+          .tot-row { border-top: 1px solid #000; border-bottom: 1px solid #000; margin-top: 4px; padding: 4px 2px; display: flex; justify-content: space-between; font-weight: 700; font-size: 10.5px; }
+          .tax-box { text-align: right; padding: 4px 2px; border-bottom: 1px solid #000; font-size: 10.5px; }
+          .tax-tot { text-align: right; padding: 4px 2px; border-bottom: 1px solid #000; font-size: 10.5px; font-weight: 600; }
+          .grand { text-align: right; padding: 6px 2px; border-bottom: 1px dashed #000; font-size: 13.5px; font-weight: 800; }
+          .foot { padding-top: 6px; font-size: 10.5px; }
+          .foot p { margin-bottom: 3px; }
+          .thanks { text-align: center; margin-top: 6px; font-weight: 600; }
+        </style></head><body><div class="wrap">
+          <div class="c">
+            <div class="title">AYURGREEN SPICES &amp; HERBALS</div>
+            <div>14TH MILE, ADIMALY 685561</div>
+            <div style="margin-top:4px;font-weight:600;">9846922333</div>
+            <div class="gstin">GSTIN :32ACQFA5917N1ZY</div>
+            <div class="inv-lbl">TAX INVOICE</div>
+          </div>
+          <div class="meta">
+            <span><strong>Inv.No:</strong>${invNo}</span>
+            <span><strong>Dt:</strong>${dtStr}</span>
+          </div>
+          <div class="sub">
+            <div style="font-weight:700;">${payMode}</div>
+            <div style="margin-top:2px;">GSTIN:</div>
+          </div>
+          <table>
+            <thead><tr><th>Name</th><th style="width:11mm;">Qty</th><th style="width:11mm;">Rate</th><th style="width:9mm;">Tax%</th><th style="width:15mm;">Amount</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+          <div class="tot-row">
+            <span>TOTAL :</span>
+            <span>${totalQty.toFixed(2)}</span>
+            <span>${grandTotal.toFixed(2)}</span>
+          </div>
+          <div class="tax-box">
+            <div>CGST :${halfTax.toFixed(2)}</div>
+            <div>SGST :${halfTax.toFixed(2)}</div>
+          </div>
+          <div class="tax-tot">TOTAL TAX :${(halfTax * 2).toFixed(2)}</div>
+          <div class="grand">Grand Total:${grandTotal.toFixed(2)}</div>
+          <div class="foot">
+            <p>Biller:${biller}</p>
+            <p>Consultant:${consultant}</p>
+            <p class="thanks">Thank You !! Visit again!!</p>
+          </div>
+        </div></body></html>`);
+      w.document.close();
+      w.focus();
+      setTimeout(() => w.print(), 250);
+      showToast(`Opened 80mm Tax Invoice print dialog for ${invNo}`, 'success');
+      if (typeof playPaymentBeep === 'function') playPaymentBeep();
     }
 
     // PDF receipt download simulation
